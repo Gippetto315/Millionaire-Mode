@@ -19,6 +19,17 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@500;600;700;800&display=swap">
 <style>
 /* Layout: one phone-width column, sticky cash bar on top, five-tab dock fixed to the bottom, bottom sheets for details */
+.stodoor{position:relative;height:190px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 75%,#6b5530 0,#1a1610 55%,#0b0a08 100%);margin:6px 0 12px}
+.stoin{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:flex-end;align-content:flex-end;height:100%;padding:18px;font-size:40px}.stoin .q{filter:brightness(.3)}
+.sroll{position:absolute;inset:0;background:repeating-linear-gradient(#9aa0a8 0 15px,#70767e 15px 17px);animation:sroll 6s ease-in-out forwards}
+@keyframes sroll{0%{transform:translateY(0)}10%{transform:translateY(-100%)}88%{transform:translateY(-100%)}100%{transform:translateY(0)}}
+.stogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sbox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;padding:8px 4px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);color:var(--text);font:inherit;text-align:center}
+.sbox i{font-style:normal;font-size:30px}.sbox b{font-size:11px;line-height:1.2}.sbox span{font-size:12px;color:var(--em);font-weight:700}.sbox small{font-size:9px;color:var(--muted)}
+button.sbox{cursor:pointer}button.sbox b{font-size:18px;color:var(--gold)}.sbox.op{animation:sbpop .35s ease-out}.sbox.big{border-color:var(--gold);box-shadow:0 0 18px rgba(228,185,91,.45)}
+@keyframes sbpop{0%{transform:scale(.7)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+.jpban{text-align:center;font-weight:900;font-size:26px;letter-spacing:2px;color:#1a1206;background:linear-gradient(135deg,#ffe08a,#e4b95b 50%,#c98f1c);border-radius:12px;padding:10px 8px 8px;box-shadow:0 0 22px rgba(228,185,91,.5);animation:jpglow 1.6s ease-in-out infinite alternate}.jpban small{display:block;font-size:11px;letter-spacing:3px;font-weight:700;opacity:.75;text-transform:uppercase}
+@keyframes jpglow{from{box-shadow:0 0 12px rgba(228,185,91,.35)}to{box-shadow:0 0 28px rgba(228,185,91,.7)}}
 :root{
   --bg:#090c0b;--surface:#121715;--surface2:#19201d;--line:#24302b;
   --text:#f1f5f2;--muted:#8b9a92;--dim:#5f6d66;
@@ -1295,11 +1306,13 @@ function advance(t){
 /* ================= progression ================= */
 const LVF = [["💼","Spreadsheets fear you now."],["🚀","You have a business card. It's laminated."],["🍽️","Your usual table is always ready."],["🔔","The bell on the door is your favorite sound."],["⭐","People are starting to say your name correctly."],["🏃","You went and got it."],["🔍","You can smell a bargain through a wall."],["🏪","Your name is on the door. The gutters are also on you."],["🛣️","Half the street waves. The other half owes you."],["📰","The paper spelled your name right this time."],["🔑","Tenants text you at 2 a.m. about the sink."],["📈","You say \"diversified\" at dinner now."],["🧠","Your money went to a good school."],["📊","Your portfolio has a portfolio."],["🤝","You haggle at gas stations. Politely."],["🖊️","Handshake, signature, victory lap."],["🐟","The pond is getting a little cozy."],["🏏","You swing. The numbers go over the fence."],["🌧️","Wherever you stand, it pays."],["🎓","Mogul school has no summer break."],["👑","Someone called you sir without sarcasm."],["🧭","You can see seven figures from here."],["🔢","Count the zeros. Count them again."],["🎉","A MILLION. Frame the first dollar."],["🛋️","You've stopped checking prices. Mostly."],["🥂","You own a blazer for no reason."],["✌️","Million, but twice. Then some."],["🏡","You have a gate. The gate has a name."],["🏙️","Part of the skyline is yours. Wave at it."],["🎰","The casino sends you gifts now."],["📞","Your phone calls get returned."],["🎩","The top hat is on order."],["🧲","Money is magnetically attracted to you."],["🏛️","You read the manual. Then you wrote a chapter."],["🏴‍☠️","Other companies lock their doors when you drive by."],["🏭","Smoke stacks, but profitable."],["🚢","Your ships come in. All of them."],["💎","Fully trained. The top hat arrived."],["🌊","You sneeze and a market catches a cold."],["🤴","Halfway to the top, and the top is nervous."],["🏦","You lend money to banks. They say thanks."],["⚡","Someone is measuring you for a statue."],["🏰","Your title is older than your suit."],["🌳","You planted the family tree. It has a vault."],["🔋","Fully charged. Dangerously charged."],["🏢","Your company owns companies that own companies."],["🧙","Eight figures. The legend grows."],["🍷","You say \"one\" instead of \"I\" now."],["🏗️","Rome took longer. Rome had worse tools."],["🌍","Time zones work for you now."],["🪑","They're repainting the family portrait. Bigger frame."],["🏯","Your grandkids' grandkids are set."],["🫅","Currencies almost salute you."],["🗽","There's a building with your name. Pigeons love it."],["🏃‍♂️","You can hear the billion breathing."],["😮","One more push. Inhale."],["🎆","BILLION. With a B. Say it slowly."],["🥃","The club's secret handshake is a wire transfer."],["✌️","Two billion. The accountants cried."],["🔟","Ten digits. One legend."],["📖","They keep your photo on file."],["🏅","You made the list. The list noticed."],["🥉","Climbing the list, one yacht at a time."],["💯","Triple digits. Triple threat."],["🌟","Half of the top hundred. Twice the headaches."],["🎯","Twenty-five spots. All gold."],["🏆","Top ten. Your mom tells everybody."],["⛵","One yacht was lonely."],["🏝️","Your island has a name. It's yours."],["✈️","Your jets have jets."],["🏟️","You can fire the coach. Please don't."],["📺","The headline says whatever you like."],["🛰️","You own a rocket. Casual."],["🧑‍🚀","Gravity is optional now."],["🌌","Mega with a capital M."],["🕴️","Your name is shorter than your net worth."],["🦅","Czar of what? Everything, apparently."],["💰","A hundred billion. The zeros hold hands."],["🪄","Scientists want to study you."],["🧮","You don't follow the market. It follows you."],["🏔️","Whole countries check your mood."],["🖐️","Five fingers. All gold."],["🥇","A podium with your name on every step."],["🥈","Silver is for people who only rule half the world."],["🌐","The planet has a leaderboard. You're on top."],["📜","History books just got a new chapter."],["⚖️","Half a trillion. Do the math twice."],["😬","Don't blink. Don't breathe. Don't sneeze."],["🔥","The last step is the biggest."],["👑","You did it. The game has nothing left to give you. Maybe heirs."]];
 const PBANDS = [["#1d6b3a","#6dffa6","🪙"],["#1b4a8a","#7fc4ff","🎊"],["#5a2a8f","#d3a5ff","✨"],["#8a6a10","#ffd966","🎆"],["#8a3a10","#ffa066","🔥"],["#0f6b6b","#7ffff0","💎"],["#8a1f5a","#ff9fd0","📸"],["#2a2f8f","#9fb0ff","🚀"],["#8a6a10","#fff1a8","👑"]];
+const BILL_LINES = ["💵 {n} bills on the floor. Leave them, the help gets bonuses too.","💵 {n} bills. The ceiling owed you money.","💵 It's raining {n} bills. Forecast: smug.","💵 {n} bills. Don't bend over, you're rich now.","💵 {n} bills fell. Your accountant felt it.","💵 {n} bills. Somewhere a mint just sighed.","💵 {n} bills. Not one of them is a coupon.","💵 Dropped {n} bills. Didn't even check the couch.","💵 {n} bills. Your wallet asked for a bigger wallet.","💵 {n} bills. That's not a tip, that's weather.","💵 {n} bills. The IRS has entered the chat.","💵 {n} bills. Vacuum on standby.","💵 {n} bills hit the floor. The floor is fine with it.","💵 {n} bills. Your piggy bank filed for overtime.","💵 {n} bills. Somebody call a broom with a license.","💵 {n} bills. Gravity works for you now.","💵 {n} bills. Pretend you didn't count them.","💵 {n} bills. Finders keepers, and you found them all.","💵 {n} bills. Each one thinks it's the favorite.","💵 {n} bills. The bank wants to be your friend now.","💵 {n} bills. Static cling is a luxury problem.","💵 {n} bills. Frame one, spend the rest.","💵 {n} bills. Your shoes are now wallets.","💵 {n} bills. Somewhere, a vending machine feels seen.","💵 {n} bills. Legally that's a parade."];
+function billLine(n){ let bag = []; try { bag = JSON.parse(localStorage.getItem("mmBillBag")||"[]"); } catch(e){} if (!bag.length){ bag = BILL_LINES.map((_,i)=>i).sort(()=>Math.random()-.5); } const i = bag.shift(); try { localStorage.setItem("mmBillBag", JSON.stringify(bag)); } catch(e){} return BILL_LINES[i].replace("{n}", n); }
 function showParty(lv, jump){ const old = document.getElementById("party"); if (old) old.remove(); const i = Math.max(0, Math.min(89, lv-11)), fun = LVF[i], band = PBANDS[Math.min(8, Math.floor(i/10))], rk = lv-1, el = document.createElement("div"); el.id = "party"; el.style.setProperty("--pc1", band[0]); el.style.setProperty("--pc2", band[1]);
   let bills = ""; const R = (a,b) => a + Math.random()*(b-a);
   for (let k = 0; k < lv; k++) bills += `<span class="pbill" style="--x:${R(0,96).toFixed(1)}%;--z:${R(24,40).toFixed(0)}px;--d:${R(3,5.5).toFixed(2)}s;--w:${R(0,4.5).toFixed(2)}s;--sx:${R(-40,40).toFixed(0)}px;--r0:${R(-40,40).toFixed(0)}deg;--r1:${R(60,200).toFixed(0)}deg">💵</span>`;
   for (let k = 0; k < 14; k++) bills += `<span class="pbill" style="--x:${R(0,96).toFixed(1)}%;--z:${R(20,34).toFixed(0)}px;--d:${R(3.5,6).toFixed(2)}s;--w:${R(0,5).toFixed(2)}s;--sx:${R(-30,30).toFixed(0)}px;--r0:0deg;--r1:${R(40,160).toFixed(0)}deg">${band[2]}</span>`;
-  const nx = RANKS[rk+1]; el.innerHTML = bills+`<div class="pcard"><div class="pico">${fun[0]}</div><div class="plv">LEVEL</div><div class="pnum">${lv}</div><div class="prank">${RANKS[rk][1]}</div><div class="pline">${fun[1]}</div>${jump>1?`<div class="pcount">+${jump} levels at once</div>`:""}<div class="pcount">💵 ${lv} bills, one for every level</div><div class="pnext">${nx?`Next: Level ${lv+1}, ${nx[1]}, at ${nwMoney(nx[0])}`:"That's the top. Your heirs have questions."}</div><button class="btn gold" id="partyx" style="width:100%">Keep going</button></div>`;
+  const nx = RANKS[rk+1]; el.innerHTML = bills+`<div class="pcard"><div class="pico">${fun[0]}</div><div class="plv">LEVEL</div><div class="pnum">${lv}</div><div class="prank">${RANKS[rk][1]}</div><div class="pline">${fun[1]}</div>${jump>1?`<div class="pcount">+${jump} levels at once</div>`:""}<div class="pcount">${billLine(lv)}</div><div class="pnext">${nx?`Next: Level ${lv+1}, ${nx[1]}, at ${nwMoney(nx[0])}`:"That's the top. Your heirs have questions."}</div><button class="btn gold" id="partyx" style="width:100%">Keep going</button></div>`;
   document.body.appendChild(el); document.getElementById("partyx").onclick = () => el.remove(); }
 function progress(){
   const nw = netWorth(); if (nw > S.peak) S.peak = nw;
@@ -1490,6 +1503,10 @@ const RIVALS = {
   rita:{n:"Retro Rita",e:"📻",lo:.6,hi:.85,love:/vint/,llo:1,lhi:1.3,fold:.3,spd:1,q:"They don't make them like this anymore."},
   carlos:{n:"Car Guy Carlos",e:"🏎️",lo:.6,hi:.85,love:/veh/,llo:1,lhi:1.25,fold:.3,spd:.9,jump:.2,q:"Listen to that engine."},
   hunter:{n:"The Antique Hunter",e:"🔍",lo:.8,hi:1.05,love:/vint|wood|art/,llo:.95,lhi:1.15,fold:.35,spd:1.3,q:"Hm. Interesting."},
+  frank:{n:"Flea Market Frank",e:"🧢",lo:.45,hi:.7,love:/box/,llo:.6,lhi:.95,fold:.5,spd:.8,sto:1,q:"I'd buy it for the boxes alone."},
+  diva:{n:"The Dumpster Diva",e:"💅",lo:.4,hi:.65,love:/box/,llo:.55,lhi:.9,fold:.6,spd:.7,jump:.2,sto:1,q:"One person's trash, honey."},
+  twins:{n:"The Reseller Twins",e:"👯",lo:.5,hi:.75,love:/box/,llo:.65,lhi:1,fold:.35,spd:.6,jump:.25,sto:1,q:"We'll flip it by Tuesday."},
+  pete:{n:"Pallet Pete",e:"🛻",lo:.45,hi:.7,love:/box/,llo:.6,lhi:.92,fold:.55,spd:1,sto:1,q:"Truck's already running."},
   lawyer:{n:"The Lawyer",e:"⚖️",lo:.8,hi:1,fold:.4,spd:1.4,q:"Objection."},
   lotto:{n:"The Lottery Winner",e:"🎰",lo:.5,hi:1.5,fold:.5,spd:.6,jump:.45,q:"I'm feeling lucky!"},
   oliver:{n:"Old Money Oliver",e:"🎩",lo:.95,hi:1.2,fold:.1,spd:1.6,q:"Quite."},
@@ -1504,8 +1521,9 @@ const RKEYS = Object.keys(RIVALS);
 const FAR = 1e15;
 function itemCat(d, mystery){ if (mystery) return "box"; if (d.c==="veh") return "veh"; if (d.set==="watch") return "watch"; if (d.id==="paint") return "art"; if (d.id==="fossil") return "vint"; const m=/^g-([a-z]+)-/.exec(d.id); return m ? m[1] : "misc"; }
 function pickRivals(cat, head, sec){
-  const R = Math.random, n = head ? 3+Math.floor(R()*3) : sec==="priv" ? 2+Math.floor(R()*3) : [1,2,2,3,3,3,4,4,5][Math.floor(R()*9)];
-  let pool = RKEYS.filter(k => !RIVALS[k].rare || head || (sec==="priv" ? R() < .5 : sec==="main" && R() < .12));
+  const R = Math.random, n = sec==="sto" ? 2+Math.floor(R()*3) : head ? 3+Math.floor(R()*3) : sec==="priv" ? 2+Math.floor(R()*3) : [1,2,2,3,3,3,4,4,5][Math.floor(R()*9)];
+  let pool = RKEYS.filter(k => !RIVALS[k].sto && (!RIVALS[k].rare || head || (sec==="priv" ? R() < .2 : sec==="main" && R() < .05)));
+  if (sec==="sto") pool = RKEYS.filter(k => RIVALS[k].sto || ["pawn","carl","rook","bargain","hunter","rita","influ"].includes(k));
   if (sec==="bin") pool = pool.filter(k => RIVALS[k].lo < .8 && !RIVALS[k].rare);
   if (sec==="priv") pool = pool.filter(k => RIVALS[k].hi >= .95);
   const out = [];
@@ -1514,14 +1532,35 @@ function pickRivals(cat, head, sec){
   while (out.length < n){ const k = pool[Math.floor(R()*pool.length)]; if (!out.includes(k)) out.push(k); }
   return out;
 }
-function rivalMax(k, cat, ref){ const v = RIVALS[k], R = Math.random(); return v.love && v.love.test(cat) ? ref*(v.llo+(v.lhi-v.llo)*R) : ref*(v.lo+(v.hi-v.lo)*R); }
+function rivalMax(k, cat, ref){ const v = RIVALS[k], R = Math.random();
+  if (v.love && v.love.test(cat)) return ref*(v.llo+(v.lhi-v.llo)*R)*.93;
+  const hi = v.rare ? v.hi : Math.min(v.hi, .98), lo = Math.min(v.lo, hi-.05); return ref*(lo+(hi-lo)*R)*(v.rare ? 1 : .9); }
 function step(c){ const raw=c*.04; return raw<=2.5 ? 2.5 : Math.round(raw*100)/100; }
 function nice(x){ return Math.max(1, Math.round(x*100)/100); }
-const SECS = {bin:{n:"Bargain Bin",d:"Below your rank. Cheap lots and quick flips.",q:1}, main:{n:"Main Floor",d:"Lots at your rank. Fair fights.",q:2}, priv:{n:"Private Sale",d:"Above your rank. Big money and big spenders.",q:1}};
+const ROOMS = [{n:"Pocket Room",e:"🪙",lo:0,hi:1e4,d:"Under $10K"},{n:"Main Room",e:"🎟️",lo:1e4,hi:1.5e5,d:"$10K to $150K"},{n:"Collector Room",e:"🧐",lo:1.5e5,hi:2e6,d:"$150K to $2M"},{n:"High Roller Room",e:"🎩",lo:2e6,hi:3e7,d:"$2M to $30M"},{n:"Penthouse",e:"👑",lo:3e7,hi:4e8,d:"$30M and up"}];
+const ACATS = [["all","Everything"],["box","Storage units"],["veh","Vehicles"],["watch","Watches"],["art","Art"],["gem","Gems"],["comic","Comics"],["kicks","Sneakers"],["vint","Vintage"],["sig","Signed sports"],["wood","Woodwork"]];
+let aucRm = 1, aucCat = "all"; try { aucRm = Math.max(0, Math.min(4, +(localStorage.getItem("mm-arm")||1))); aucCat = localStorage.getItem("mm-acat") || "all"; if (!ACATS.some(c=>c[0]===aucCat)) aucCat = "all"; } catch(e){}
+const roomHas = (rm, cat) => { const B = ROOMS[rm]; return cat==="all" || cat==="box" || ITEMS.some(i => !i.hidden && itemCat(i,false)===cat && i.base*1.1>=B.lo && i.base*.78<B.hi); };
+function pickRoomCat(rm){ const cs = ACATS.slice(1).filter(c => roomHas(rm,c[0])), w = cs.map(c => c[0]==="box" ? .8 : 1); let r = Math.random()*w.reduce((a,b)=>a+b,0), i = 0; while (i < cs.length-1 && r >= w[i]){ r -= w[i]; i++; } return cs[i][0]; }
+function newRoomLot(t, rm, cat){
+  if (cat==="all") cat = pickRoomCat(rm); const B = ROOMS[rm], R = Math.random;
+  if (cat==="box"){ const lo = Math.max(150, B.lo), ref = Math.exp(Math.log(lo)+R()*(Math.log(B.hi)-Math.log(lo)));
+    const u = newUnit(t, Math.min(rm,3), ref); u.rm = rm; return u; }
+  const pool = ITEMS.filter(i => !i.hidden && itemCat(i,false)===cat && i.base*1.1>=B.lo && i.base*.78<B.hi); if (!pool.length) return null;
+  let d, cm, val, ok = false;
+  for (let g = 0; g < 40 && !ok; g++){ d = pool[Math.floor(R()*pool.length)]; cm = COND[Math.floor(R()*4)][0]; val = d.base*cm*wob(d.id,t); ok = val >= B.lo && val < B.hi; }
+  if (!ok) return null;
+  const repo = cat==="veh" && rm<=2 && R() < .12, lo = nice(val*(.6+.3*R())), hi = nice(val*(1.08+.5*R())), light = repo || R() < .18;
+  const ks = pickRivals(cat, false, rm>=3 ? "priv" : rm===0 ? "bin" : "main");
+  return {id:uid(), sec:"rm", rm, mystery:false, head:false, item:d.id, cm, val, lo, hi, cat, appr:false, fee:Math.max(5, nice((lo+hi)/2*.03)), open:Math.max(5, nice(lo*.45)),
+    light, repo, rivals:ks.map(k => ({k, max:rivalMax(k,cat,val)*(repo?.4+.2*R():light?.55+.25*R():1)})), exp:t+(5+R()*6)*MIN};
+}
+const SECS = {sto:{n:"Storage Row",d:"Peek in, bid blind, pop the boxes.",q:3}, bin:{n:"Bargain Bin",d:"Below your rank. Cheap lots and quick flips.",q:1}, main:{n:"Main Floor",d:"Lots at your rank. Fair fights.",q:2}, priv:{n:"Private Sale",d:"Above your rank. Big money and big spenders.",q:1}};
 function secTiers(sec){ const l = S.lvl; return sec==="bin" ? [0, Math.max(0,l-2)] : sec==="priv" ? [Math.min(8,l+1), Math.min(8,l+2)] : [Math.max(0,l-1), l]; }
 function newLot(t, head, sec){
+  if (sec==="sto") return newUnit(t, stoTier());
   sec = head ? "priv" : (sec || "main");
-  const R = Math.random, mystery = !head && sec==="main" && R() < .2, [a,b] = head ? [Math.min(8,S.lvl+1),Math.min(8,S.lvl+1)] : secTiers(sec);
+  const R = Math.random, mystery = false, [a,b] = head ? [Math.min(8,S.lvl+1),Math.min(8,S.lvl+1)] : secTiers(sec);
   let pool = ITEMS.filter(i => !i.hidden && i.t >= a && i.t <= b);
   if (sec==="bin" && S.lvl < 2){ pool = ITEMS.filter(i => !i.hidden && i.t === 0).sort((x,y)=>x.base-y.base); pool = pool.slice(0, Math.ceil(pool.length/2)); }
   if (!pool.length) pool = ITEMS.filter(i => !i.hidden && i.t <= S.lvl+1);
@@ -1537,22 +1576,24 @@ function newLot(t, head, sec){
     fee:Math.max(5, nice((lo+hi)/2*.03)), open:Math.max(5, nice(lo*.45)),
     light, repo, rivals:ks.map(k => ({k, max:rivalMax(k,cat,ref)*(repo?.4+.2*R():light?.55+.25*R():1)})), exp:t+(head?30:5+R()*6)*MIN};
 }
-function lotName(L){ return L.mystery ? "Mystery Storage Unit" : (L.repo ? "Repo: " : "") + ITEMM[L.item].n; }
-function lotIcon(L){ return L.mystery ? "📦" : ITEMM[L.item].e; }
+function lotName(L){ return L.sec==="sto" ? STO_T[L.sto].n : L.mystery ? "Mystery Storage Unit" : (L.repo ? "Repo: " : "") + ITEMM[L.item].n; }
+function lotIcon(L){ return L.sec==="sto" ? STO_T[L.sto].e : L.mystery ? "📦" : ITEMM[L.item].e; }
 function lotsTick(t){
   let ch = false;
   if (!S.lots){ S.lots = []; delete S.auc; }
   if (!S.nextHead) S.nextHead = t + (25+Math.random()*20)*MIN;
   if (!S.secNext || typeof S.secNext !== "object") S.secNext = {};
   S.lots.forEach(L => { if (!L.sec) L.sec = L.head ? "priv" : "main"; });
-  const n0 = S.lots.length; S.lots = S.lots.filter(L => L.exp > t); if (S.lots.length !== n0) ch = true;
+  const n0 = S.lots.length; S.lots = S.lots.filter(L => L.exp > t && (L.head || L.vault || L.rm !== undefined)); if (S.lots.length !== n0) ch = true;
   if (t >= S.nextHead && !S.lots.some(L => L.head)){ S.lots.unshift(newLot(t, true)); S.nextHead = t + (2.5+Math.random()*1.5)*H; ch = true; toast("A headline lot just arrived in Private Sale"); }
-  Object.keys(SECS).forEach(sec => {
-    const have = () => S.lots.filter(L => L.sec===sec && !L.head).length, gap = sec==="priv" ? [6,4] : [3,2];
-    if (S.secNext[sec] === undefined){ while (have() < SECS[sec].q) S.lots.push(newLot(t, false, sec)); S.secNext[sec] = t + (gap[0]+Math.random()*gap[1])*MIN; ch = true; }
-    while (have() < SECS[sec].q && t >= S.secNext[sec]){ S.lots.push(newLot(t, false, sec)); S.secNext[sec] = Math.max(S.secNext[sec], t-10*MIN) + (gap[0]+Math.random()*gap[1])*MIN; ch = true; }
-    if (have() >= SECS[sec].q && S.secNext[sec] < t) S.secNext[sec] = t + (gap[0]+Math.random()*gap[1])*MIN;
-  });
+  if (!S.vaultAt) S.vaultAt = t;
+  if (t >= S.vaultAt && !S.lots.some(L => L.vault) && !(S.room && S.room.vault)){ const u = newUnit(t, 4); u.vault = true; u.exp = t + 60*MIN; S.lots.unshift(u); S.vaultAt = t + 24*H; ch = true; toast("🔐 Today's Sealed Vault just hit Storage Row", true); }
+  const vk = "rm|"+aucRm+"|"+aucCat, q = aucCat==="all" ? 4 : 3, gap = [3,2];
+  const have = () => S.lots.filter(L => !L.head && !L.vault && L.rm===aucRm && (aucCat==="all" || L.cat===aucCat)).length;
+  const spawn = () => { const L = newRoomLot(t, aucRm, aucCat); if (L){ S.lots.push(L); return true; } return false; };
+  if (S.secNext[vk] === undefined){ let g = 0; while (have() < q && g++ < 12 && spawn()); S.secNext[vk] = t + (gap[0]+Math.random()*gap[1])*MIN; ch = true; }
+  while (have() < q && t >= S.secNext[vk]){ if (!spawn()){ S.secNext[vk] = t + 30*MIN; break; } S.secNext[vk] = Math.max(S.secNext[vk], t-10*MIN) + (gap[0]+Math.random()*gap[1])*MIN; ch = true; }
+  if (have() >= q && S.secNext[vk] < t) S.secNext[vk] = t + (gap[0]+Math.random()*gap[1])*MIN;
   return ch;
 }
 function appraise(id){
@@ -1604,6 +1645,8 @@ function finishRoom(t){
   const R = S.room, name = lotName(R);
   if (R.top==="you"){
     const pay = Math.min(R.cur, S.cash); S.cash -= pay; tx("buy",`Won auction: ${name}`,-pay); S.aucWins++;
+    if (R.sec==="sto"){ S.reveal = {ti:R.sto, name:lotName(R), pay, val:R.val, boxes:R.boxes, open:[], got:0}; const q = pay/R.val;
+      R.done = {won:true, pay, val:R.val, sto:true, good:q<=1, verdict:q<=.8?"You stole it":q<=1?"Good buy":q<=1.15?"Fair price":"You overpaid"}; S.aucLog.unshift({t, n:lotName(R), won:true, a:pay, v:R.val, verdict:q<=.8?"You stole it":q<=1?"Good buy":"You overpaid"}); if (S.aucLog.length > 12) S.aucLog.length = 12; rlog(R,"SOLD!"); return; }
     const nm = R.mystery ? `Storage find (${["vintage guitar","antique clock","coin collection","arcade cabinet","signed jersey","crate of vinyl","old safe"][Math.floor(Math.random()*7)]})` : undefined;
     S.items.push({uid:uid(), id:R.item, cm:R.mystery?1:R.cm, base:R.val/wob(R.item,t), at:t, paid:pay, name:nm});
     const q = pay/R.val, verdict = q<=.8 ? "You stole it" : q<=1 ? "Good buy" : q<=1.15 ? "Fair price" : "You overpaid";
@@ -1629,6 +1672,74 @@ function leaveRoom(){
   if (!R.done){ if (R.top==="you") return; if (R.top) S.aucLog.unshift({t:Date.now(), n:lotName(R), won:false, a:R.cur, v:R.val}); }
   S.room = null; closeSheet();
 }
+
+/* ================= storage row ================= */
+const STO_T = [
+  {n:"Neighborhood Unit",e:"🏚️",f:.004,jp:.06,d:"Garage overflow. Mostly junk, now and then a gem."},
+  {n:"Estate Unit",e:"🏡",f:.012,jp:.08,d:"Somebody's whole house in a 10x20."},
+  {n:"Celebrity Unit",e:"🌟",f:.03,jp:.1,d:"Unpaid rent from someone famous-ish."},
+  {n:"Port Container",e:"🚢",f:.07,jp:.13,d:"Seized at the docks. Nobody's claimed it."},
+  {n:"Sealed Vault",e:"🔐",f:.15,jp:.4,d:"One a day. Sealed since the '70s."}];
+const STO_JUNK = [["📼","Box of VHS tapes"],["🛋️","Couch with a story"],["🧦","Bag of single socks"],["💡","Lamp, no shade"],["🏋️","Treadmill (clothes rack)"],["🧸","Bin of stuffed animals"],["📚","Encyclopedias, A to M"],["🎄","Fake Christmas tree"],["🗿","Garden gnome army"],["🗂️","Tax returns from 1994"],["🪑","Folding chairs"],["🎳","Monogrammed bowling ball"],["🖨️","Printer that never worked"],["🧳","Suitcase full of hats"],["🥫","Doomsday canned beans"],["🎿","One ski"],["🪞","Mirror, mildly haunted"],["📺","Tube TV, 90 pounds"]];
+const STO_FIND = [["🎸","Vintage guitar"],["🕰️","Antique clock"],["🪙","Coin collection"],["🕹️","Arcade cabinet"],["🏈","Signed jersey"],["💿","Crate of rare vinyl"],["⌚","Watch in a sock"],["📕","First-edition comics"],["🪑","Mid-century chair"],["🖼️","Painting in bubble wrap"],["🎰","Pinball machine"],["📻","Old jukebox"],["🏺","Very old vase"],["💍","Ring box, not empty"],["🎮","Sealed game consoles"],["🃏","Binder of trading cards"],["🏆","Championship trophy"],["🧥","Fur coat, real"]];
+function stoTier(){ const r = Math.random(); return r < .4 ? 0 : r < .7 ? 1 : r < .9 ? 2 : 3; }
+function stoBoxes(total, ti, jp, t){
+  const R = Math.random, out = [], pk = a => a[Math.floor(R()*a.length)];
+  let big = 0; if (jp){ big = total*(.6+.2*R());
+    const cars = ITEMS.filter(i => i.c==="veh" && !i.hidden && i.base > big*.4 && i.base < big*2.5);
+    if (cars.length && R() < .5){ const d = pk(cars), v = d.base*wob(d.id,t); big = v; out.push({e:d.e||"🚗", n:"Barn-find "+d.n, v, k:"car", car:d.id, big:1}); }
+    else { const o = pk([["💰","Safe full of cash","cash"],["🥇","Gold bars under a tarp","cash"],["💎","Diamonds in a cereal box","find"]]); out.push({e:o[0], n:o[1], v:big, k:o[2], big:1}); } }
+  const rest = Math.max(total-big, total*.25), nf = 1+Math.floor(R()*3), nj = 4+Math.floor(R()*3)+Math.min(ti,3);
+  const split = (amt, n) => { const w = Array.from({length:n}, () => .3+R()); const s = w.reduce((a,b)=>a+b,0); return w.map(x => amt*x/s); };
+  const used = new Set(), uniq = a => { let x, g = 0; do { x = pk(a); } while (used.has(x[1]) && g++ < 20); used.add(x[1]); return x; };
+  split(rest*.75, nf).forEach(v => { const x = uniq(STO_FIND); out.push({e:x[0], n:x[1], v, k:"find"}); });
+  split(rest*.25, nj).forEach(v => { const x = uniq(STO_JUNK); out.push({e:x[0], n:x[1], v, k:"junk"}); });
+  for (let i = out.length-1; i > 0; i--){ const j = Math.floor(R()*(i+1)); [out[i],out[j]] = [out[j],out[i]]; }
+  return out;
+}
+function newUnit(t, ti, refO){
+  const R = Math.random, T = STO_T[ti], ref = refO ? nice(Math.max(100, refO)) : nice(Math.max(250*(ti+1), (S.peak||100)*T.f*(.75+.5*R())));
+  const jp = R() < T.jp, boxes = stoBoxes(ref*(.35+R()*1.3+(jp?2+R()*4:0)), ti, jp, t), val = boxes.reduce((a,b)=>a+b.v,0);
+  const ks = pickRivals("box", false, "sto"), gl = boxes.map((_,i)=>i).sort(()=>R()-.5).slice(0,3);
+  return {id:uid(), sec:"sto", sto:ti, mystery:true, head:false, item:"storage", cm:1, val, ref, lo:nice(ref*.5), hi:nice(ref*1.6), cat:"box", appr:false,
+    fee:nice(ref*.04), open:Math.max(5, nice(ref*.2)), buy:nice(ref*1.35), light:false, repo:false, boxes, gl, peeked:false, scout:[],
+    rivals:ks.map(k => ({k, max:rivalMax(k,"box",ref)})), exp:t+(8+R()*6)*MIN};
+}
+function stoScout(id){ const L = S.lots.find(x => x.id===id); if (!L || L.scout.length >= 2) return;
+  const left = L.boxes.map((_,i)=>i).filter(i => !L.scout.includes(i)); if (!left.length) return;
+  if (!spend(L.fee,"buy",`Scout: ${lotName(L)}`)) return; L.scout.push(left[Math.floor(Math.random()*left.length)]); }
+function stoBuy(id){ const L = S.lots.find(x => x.id===id); if (!L || S.reveal) return;
+  if (!spend(L.buy,"buy",`Bought outright: ${lotName(L)}`)) return; S.aucWins++;
+  S.lots = S.lots.filter(x => x.id!==id); S.reveal = {ti:L.sto, name:lotName(L), pay:L.buy, val:L.val, boxes:L.boxes, open:[], got:0};
+  S.aucLog.unshift({t:Date.now(), n:lotName(L), won:true, a:L.buy, v:L.val, verdict:L.buy<=L.val?"Good buy":"You overpaid"}); if (S.aucLog.length > 12) S.aucLog.length = 12; }
+function stoOpen(i){ const V = S.reveal; if (!V || V.open.includes(i)) return; const b = V.boxes[i], t = Date.now(), paid = V.val ? b.v/V.val*V.pay : 0; V.open.push(i); V.got += b.v;
+  if (b.k==="junk") gain(b.v,"income",`Sold storage junk: ${b.n}`);
+  else if (b.k==="cash") gain(b.v,"income",`Storage find: ${b.n}`);
+  else if (b.k==="car") S.items.push({uid:uid(), id:b.car, cm:1, base:b.v/wob(b.car,t), at:t, paid, name:b.n});
+  else S.items.push({uid:uid(), id:"storage", cm:1, base:b.v/wob("storage",t), at:t, paid, name:`Storage find (${b.n})`}); }
+const STO_DONE = [[3,"🎰 JACKPOT. Somebody's going to regret missing rent."],[1.5,"💰 Big haul. Tell nobody."],[1,"👍 In the green. The boxes paid off."],[.7,"😬 A little short. The socks didn't sell."],[0,"🗑️ Ouch. You bought a very expensive pile of hats."]];
+let peekId = "", peekAt = 0;
+function sheetPeek(){ return () => { const L = S.lots.find(x => x.id===peekId); if (!L) return `<p class="note">That unit's gone.</p><button class="btn ghost" data-act="close" style="width:100%">Close</button>`;
+  const dl = -((Date.now()-peekAt)/1000).toFixed(2);
+  return `<div class="shead"><div class="tile gold">${lotIcon(L)}</div><div><h3>${lotName(L)}</h3><p>The door goes up for five seconds. Look fast.</p></div></div>
+  <div class="stodoor"><div class="stoin">${L.gl.map(i=>`<span>${L.boxes[i].e}</span>`).join("")}${`<span class="q">📦</span>`.repeat(Math.max(0,Math.min(5,L.boxes.length-3)))}</div><div class="sroll" style="animation-delay:${dl}s"></div></div>
+  <button class="btn ghost" data-act="close" style="width:100%">Close</button>`; }; }
+function sheetReveal(){ return () => { const V = S.reveal; if (!V) return null; const all = V.open.length===V.boxes.length, r = V.pay ? V.got/V.pay : 9;
+  const hit = V.boxes.find((b,i) => b.big && V.open.includes(i));
+  return `<div class="shead"><div class="tile gold">${STO_T[V.ti].e}</div><div><h3>${esc(V.name)}</h3><p>${all?"Every box is open":"Tap a box to open it"}</p></div></div>
+  ${hit?`<p class="note" style="text-align:center;color:var(--gold);font-weight:700;margin:0 0 8px">${hit.k==="car"?"🚗 There's a whole car under that tarp.":"✨ Oh. Oh my."}</p>`:""}
+  <div class="stogrid">${V.boxes.map((b,i)=>V.open.includes(i)?`<div class="sbox op${b.big?" big":""}"><i>${b.e}</i><b>${esc(b.n)}</b><span class="num">${money(b.v)}</span><small>${b.k==="junk"?"Sold to the pawn guy":b.k==="cash"?"Straight to cash":b.k==="car"?"In your garage":"Added to your stuff"}</small></div>`:`<button class="sbox" data-act="stoOpen" data-arg="${i}"><i>📦</i><b>?</b></button>`).join("")}</div>
+  <div class="lines" style="margin-top:10px"><div><span>You paid</span><b class="num">${money(V.pay)}</b></div><div><span>Found so far</span><b class="num ${V.got>=V.pay?"up":""}">${money(V.got)}</b></div>${all?`<div><span>${V.got>=V.pay?"Profit":"Loss"}</span><b class="num ${V.got>=V.pay?"up":"down"}">${money(Math.abs(V.got-V.pay))}</b></div>`:""}</div>
+  ${all?`<p class="note" style="text-align:center">${STO_DONE.find(x=>r>=x[0])[1]}</p><button class="btn" data-act="stoDone" style="width:100%">Done</button>`:`<button class="btn ghost" data-act="stoAll" style="width:100%">Open them all</button>`}`; }; }
+function stoCard(L){ const T = STO_T[L.sto], afford = L.open <= S.cash;
+  return `<div class="card lot${L.vault?" head":""}">${L.vault?`<div class="jpban">🎰 JACKPOT UNIT 🎰<small>One a day</small></div>`:""}
+    <div class="shead"><div class="tile gold">${T.e}</div><div style="flex:1;min-width:0"><h3 style="font-size:${L.vault?"22px":"15px"}">${T.n}${L.vault?` <button data-act="vaultinfo" style="background:none;border:0;padding:0;cursor:pointer;vertical-align:middle"><span class="info">i</span></button>`:""}</h3><p>${T.d}</p></div><div class="rside"><span>Leaves in</span><b class="timer num" data-live="lot:${L.id}"></b></div></div>
+    ${kv([["Estimate",estTxt(L)],["Boxes inside",String(L.boxes.length)],["Bidding opens at",money(L.open)],["Bidders",String(L.rivals.length)]])}
+    ${L.peeked?`<p class="note" style="margin:0">You saw <span style="font-size:20px;letter-spacing:4px">${L.gl.map(i=>L.boxes[i].e).join("")}</span> and a lot of boxes</p>`:""}
+    ${L.scout.map(i=>`<p class="note" style="margin:0;color:var(--gold)">🔦 Your scout spotted ${L.boxes[i].e} ${esc(L.boxes[i].n)}, worth about ${money(L.boxes[i].v,{whole:true})}</p>`).join("")}
+    <div class="rivals" style="justify-content:flex-start">${L.rivals.map(r=>`<span class="rv${lotRival===L.id+"|"+r.k?" sel":""}" data-act="lotrival" data-arg="${L.id}|${r.k}">${RIVALS[r.k].e} ${RIVALS[r.k].n}</span>`).join("")}</div>${lotRival.startsWith(L.id+"|")?rivalCard(L,lotRival.split("|")[1]):""}
+    <div class="btns three"><button class="btn ghost stk" data-act="stoPeek" data-arg="${L.id}" ${L.peeked?"disabled":""}><span>${L.peeked?"Peeked":"Peek"}</span><small>${L.peeked?"Door's shut":"Free, 5 sec"}</small></button><button class="btn ghost stk" data-act="stoScout" data-arg="${L.id}" ${L.scout.length>=2||L.fee>S.cash?"disabled":""}><span>Scout</span><small>${L.scout.length>=2?"Out of tips":money(L.fee)}</small></button><button class="btn ghost stk" data-act="stoBuy" data-arg="${L.id}" ${L.buy>S.cash||S.reveal?"disabled":""}><span>Buy it</span><small>${money(L.buy)}</small></button></div>
+    <button class="btn" data-act="lotEnter" data-arg="${L.id}" ${!afford?"disabled":""}>${afford?"Bid on it":"Need "+money(L.open)}</button></div>`; }
 let AC = null;
 function sfxInit(){ return; try { AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if (AC.state==="suspended") AC.resume(); } catch(e){} }
 function sfx(k){ return; if (!AC || !k) return; try { const t0 = AC.currentTime;
@@ -2085,16 +2196,19 @@ function lotCard(L){
     <div class="btns"><button class="btn ghost" data-act="lotAppr" data-arg="${L.id}" ${L.appr||L.mystery||L.fee>S.cash?"disabled":""}>${L.mystery?"Can't appraise":L.appr?"Appraised":"Appraise "+money(L.fee)}</button><button class="btn" data-act="lotEnter" data-arg="${L.id}" ${L.open>S.cash?"disabled":""}>${L.open>S.cash?"Need "+money(L.open):"Enter the room"}</button></div></div>`;
 }
 function viewAuctions(){
-  const head = S.lots.some(L=>L.head);
-  const sect = sec => { const ls = S.lots.filter(L=>L.sec===sec).sort((a,b)=>(b.head?1:0)-(a.head?1:0)), short = ls.filter(L=>!L.head).length < SECS[sec].q;
-    return `<section class="sec"><div class="sechead"><h2>${SECS[sec].n}</h2><small>${SECS[sec].d}</small></div>
-    ${ls.length?`<div class="list">${ls.map(lotCard).join("")}</div>`:""}
-    ${short?`<div class="empty">Next ${SECS[sec].n.toLowerCase()} lot in <b class="num goldt" data-live="nlot:${sec}">${dur(S.secNext[sec]-Date.now())}</b></div>`:""}
-    ${sec==="priv"&&!head?`<p class="note">Next headline lot in <b class="num goldt" data-live="head"></b>. Rare, top-condition pieces.</p>`:""}</section>`; };
+  const vault = S.lots.find(L=>L.vault), head = S.lots.find(L=>L.head), rm = aucRm, vc = aucCat, B = ROOMS[rm], vk = "rm|"+rm+"|"+vc, q = vc==="all" ? 4 : 3;
+  const ls = S.lots.filter(L=>!L.head&&!L.vault&&L.rm===rm&&(vc==="all"||L.cat===vc)).sort((a,b)=>a.exp-b.exp), can = roomHas(rm, vc);
+  const sel = (id, opts, cur) => `<select id="${id}" style="width:100%;padding:11px;margin:0 0 8px;border-radius:12px;background:var(--surface2);color:var(--text);border:1px solid var(--line);font:700 13px var(--body)">${opts.map(o=>`<option value="${o[0]}"${String(o[0])===String(cur)?" selected":""}>${o[1]}</option>`).join("")}</select>`;
   return `<section class="sec" style="margin-top:4px"><div class="sechead"><h2>Auction house</h2><small>Cash <b class="num em" data-live="cash"></b></small></div>
   ${S.room?`<button class="btn gold" data-act="roomBack">Back to the live auction</button>`:""}
-  <p class="note">Pick a lot and enter the room. The auction starts then and takes a minute or two. The estimate is a guess; the true value shows after the gavel. You pay only if you win.</p></section>
-  ${sect("bin")}${sect("main")}${sect("priv")}
+  ${S.reveal?`<button class="btn gold" data-act="stoGo" style="width:100%;margin-top:6px">📦 You have boxes to open</button>`:""}
+  ${sel("aucrm", ROOMS.map((r,i)=>[i,`${r.e} ${r.n} · ${r.d}`]), rm)}${sel("auccat", ACATS.map(c=>[c[0],c[1]]), vc)}
+  <p class="note" style="margin:0">Pick a room by price, then a category. The estimate is a guess; the true value shows after the gavel. You pay only if you win.</p></section>
+  ${vault?`<section class="sec"><div class="list">${stoCard(vault)}</div></section>`:`<p class="note">Next Sealed Vault in <b class="num goldt">${dur(S.vaultAt-Date.now())}</b>. One a day, jackpots are common.</p>`}
+  <section class="sec"><div class="sechead"><h2>${B.e} ${B.n}</h2><small>${B.d}</small></div>
+  ${ls.length?`<div class="list">${ls.map(L=>L.sec==="sto"?stoCard(L):lotCard(L)).join("")}</div>`:""}
+  ${!can?`<div class="empty">No ${esc(ACATS.find(c=>c[0]===vc)[1].toLowerCase())} at this price. Try another room.</div>`:ls.length<q?`<div class="empty">Next lot in <b class="num goldt" data-live="nlot:${vk}">${dur((S.secNext[vk]||0)-Date.now())}</b></div>`:""}</section>
+  ${head?`<section class="sec"><div class="sechead"><h2>Headline lot</h2><small>Rare, top-condition pieces</small></div><div class="list">${lotCard(head)}</div></section>`:`<p class="note">Next headline lot in <b class="num goldt" data-live="head"></b>. Rare, top-condition pieces.</p>`}
   <section class="sec"><div class="sechead"><h2>Results</h2></div>${S.aucLog.length?`<div class="list">${S.aucLog.map(r=>`<div class="row" style="min-height:0"><div class="rmain"><strong style="font-size:14px">${esc(r.n)}</strong><span>${ago(r.t)}${r.v?` · worth ${money(r.v)}`:""}</span></div><div class="rside"><b class="num ${r.won?"up":""}">${money(r.a)}</b><span class="pill ${r.won?(r.verdict==="You overpaid"?"r":"g"):"m"}">${r.won?(r.verdict||"Won"):"Sold to rival"}</span></div></div>`).join("")}</div>`:`<div class="empty">Finished auctions show here, with what each lot was really worth.</div>`}</section>`;
 }
 
@@ -2281,9 +2395,9 @@ function sheetRoom(){ return () => {
     const q = d.pay/d.val;
     return `${top}<div class="sold">SOLD</div>
     <p class="sub">${d.won?"To you":"To "+RIVALS[d.to].n} for <b class="num" style="color:var(--text)">${money(d.pay)}</b></p>
-    ${d.won?`<div style="text-align:center"><span class="pill ${d.good?"g":"r"}" style="font-size:13px;padding:6px 12px">${d.verdict}</span></div>`:""}
-    <div class="lines"><div><span>True value</span><b class="num">${money(d.val)}</b></div><div><span>${d.won?"You paid":"They paid"}</span><b class="num">${money(d.pay)}</b></div><div><span>${d.won?(d.val-d.pay>=0?"Instant profit":"Overpaid by"):"Price paid"}</span><b class="num ${d.won?(d.val-d.pay>=0?"up":"down"):""}">${d.won?money(Math.abs(d.val-d.pay)):Math.round(q*100)+"% of its value"}</b></div></div>
-    <button class="btn" data-act="roomLeave">${d.won?"Collect it":"Continue"}</button>`;
+    ${d.won&&!d.sto?`<div style="text-align:center"><span class="pill ${d.good?"g":"r"}" style="font-size:13px;padding:6px 12px">${d.verdict}</span></div>`:""}
+    ${d.sto&&d.won?`<p class="sub">What's inside? Only one way to find out.</p>`:`<div class="lines"><div><span>True value</span><b class="num">${money(d.val)}</b></div><div><span>${d.won?"You paid":"They paid"}</span><b class="num">${money(d.pay)}</b></div><div><span>${d.won?(d.val-d.pay>=0?"Instant profit":"Overpaid by"):"Price paid"}</span><b class="num ${d.won?(d.val-d.pay>=0?"up":"down"):""}">${d.won?money(Math.abs(d.val-d.pay)):Math.round(q*100)+"% of its value"}</b></div></div>`}
+    <button class="btn${d.sto?" gold":""}" data-act="roomLeave">${d.sto?"Roll up the door":d.won?"Collect it":"Continue"}</button>`;
   }
   const lead = R.top==="you", inc = step(R.cur);
   const call = R.stage===1 ? "Going once..." : R.stage===2 ? "Going twice..." : R.top ? "Any more bids?" : "Who'll open the bidding?";
@@ -2299,7 +2413,7 @@ function sheetRoom(){ return () => {
 };}
 let roomFn = null, rivalOpen = "", lotRival = "";
 function rivalCard(R, k){ const v = RIVALS[k===undefined?rivalOpen:k]; if (!v) return ""; const p = x => Math.round(x*100)+"%";
-  const loves = v.love ? v.love.source.replace(/\|/g,", ") : "", onLot = v.love && v.love.test(R.cat);
+  const loves = v.love ? v.love.source.replace(/\|/g,", ").replace("box","storage units") : "", onLot = v.love && v.love.test(R.cat);
   const row = (a,b) => `<div><span>${a}</span><b>${b}</b></div>`;
   return `<div class="lines" style="margin:8px 0">${row(v.e+" "+v.n,`<i style="font-weight:500;color:var(--muted)">"${esc(v.q)}"</i>`)}${row("Usually pays",p(v.lo)+" to "+p(v.hi)+" of its value")}${v.love?row("Loves",esc(loves)+" · pays "+p(v.llo)+" to "+p(v.lhi)):""}${onLot?row("This lot","Loves it, will bid high"):""}${row("Bidding speed",v.spd<.8?"Fast":v.spd<=1.1?"Normal":"Slow")}${row("Big jumps",(v.jump||0)>=.35?"Often":(v.jump||0)>0?"Sometimes":"Never")}${row("Scared off by a jump",v.fold>=.6?"Easily":v.fold>=.25?"Somewhat":"Hard to scare")}${v.rare?row("Shows up","Rarely"):""}</div>`; }
 function openRoom(){ roomFn = sheetRoom(); openSheet(roomFn, true); }
@@ -2566,6 +2680,7 @@ document.addEventListener("change", e => { if (e.target.id==="advsel"){ advSel=+
 function syncAmts(){ const g = id => { const el = document.getElementById(id); return el && typeof el.value === "string" ? el.value : null; }, set = (id, f) => { const v = g(id); if (v !== null) f(v); };
   set("chtc", v => chtVal = v); set("loanamt", v => loanAmt = v); set("acctamt", v => acctAmtV = v); set("mortx", v => mortXV = v); set("upn", v => upNV = v); set("loanpay", v => loanPayV = v); set("loanone", v => loanOneV = v); set("taxgive", v => taxGiveV = v);
   set("projamt", v => projAmtV = v); set("mortamt", v => mortAmtV = v); set("savamt", v => savAmt = v); set("savdays", v => { const n = parseInt(v); if (n>=1 && n<=30) savDays = n; }); set("stkamt", v => stkAmt = v); set("stksell", v => stkSellAmt = v); }
+document.addEventListener("change", e => { if (e.target.id==="aucrm" || e.target.id==="auccat"){ if (e.target.id==="aucrm") aucRm = +e.target.value; else aucCat = e.target.value; try{localStorage.setItem("mm-arm",aucRm);localStorage.setItem("mm-acat",aucCat)}catch(_){} lotsTick(Date.now()); save(); render(); } });
 document.addEventListener("input", e => { if (e.target.id==="chtc") chtVal = e.target.value; if (e.target.id==="loanamt") loanAmt = e.target.value; if (e.target.id==="acctamt") acctAmtV = e.target.value; if (e.target.id==="mortx") mortXV = e.target.value; if (e.target.id==="upn") upNV = e.target.value; if (e.target.id==="loanpay") loanPayV = e.target.value; if (e.target.id==="loanone") loanOneV = e.target.value; if (e.target.id==="taxgive") taxGiveV = e.target.value; if (e.target.id==="projamt") projAmtV = e.target.value; if (e.target.id==="mortamt") mortAmtV = e.target.value; if (e.target.id==="savamt") savAmt = e.target.value; if (e.target.id==="savdays"){ const n=parseInt(e.target.value); if (n>=1&&n<=30) savDays=n; } if (e.target.id==="savamt"||e.target.id==="savdays") liveTick(); if (e.target.id==="stkamt") stkAmt = e.target.value; if (e.target.id==="stksell") stkSellAmt = e.target.value; });
 document.addEventListener("keydown", e => { if (e.key==="Enter"){ const m={loanamt:"loanTakeC",loanpay:"loanPayC",loanone:"loanPayOneC",projamt:"projPutC",mortamt:"propMortC",savamt:"savPutC",acctamt:"acctDepC",mortx:"propMortXC",lprice:"lcustom",bqin:"bqset",stkamt:"stkBuyAmt",stksell:"stkSellAmt"}[e.target.id]; const b=m&&document.querySelector(`[data-act="${m}"]`); if (b){ e.preventDefault(); b.click(); } } });
 /* confirmation step for every Market buy and sell */
@@ -2723,7 +2838,18 @@ document.addEventListener("click", e => {
     case "msgrp": msOpen = msOpen===+arg ? -1 : +arg; render(); break;
     case "lotrival": lotRival = lotRival===arg ? "" : arg; render(); break;
     case "rival": rivalOpen = rivalOpen===arg ? "" : arg; drawSheet(); break;
-    case "roomLeave": rivalOpen = ""; leaveRoom(); progress(); save(); render(); break;
+    case "roomLeave": rivalOpen = ""; leaveRoom(); progress(); save(); render(); if (S.reveal) openSheet(sheetReveal()); break;
+    case "stoPeek": { const L = S.lots.find(x => x.id===arg); if (!L || L.peeked) break; L.peeked = true; peekId = arg; peekAt = Date.now(); save(); render(); openSheet(sheetPeek()); break; }
+    case "stoScout": run(()=>stoScout(arg)); break;
+    case "stoBuy": run(()=>stoBuy(arg)); if (S.reveal) openSheet(sheetReveal()); break;
+    case "vaultinfo": openSheet(() => `<div class="shead"><div class="tile gold">🔐</div><div><h3>Sealed Vault</h3><p>Today's jackpot unit</p></div></div>
+      <div class="lines"><div><span>How often</span><b>One a day</b></div><div><span>Open for</span><b>1 hour, then it's gone</b></div><div><span>Jackpot odds</span><b>About 4 in 10</b></div><div><span>Regular units</span><b>About 1 in 10</b></div><div><span>Size</span><b>Biggest unit on the Row</b></div></div>
+      <p class="note">Nobody's opened it since the '70s. A jackpot means one box holds most of the value: a safe full of cash, gold bars, diamonds or a barn-find car. The rest is still junk. Peek, scout or bid like any other unit.</p>
+      <button class="btn ghost" data-act="close" style="width:100%">Got it</button>`); break;
+    case "stoGo": if (S.reveal) openSheet(sheetReveal()); break;
+    case "stoOpen": stoOpen(+arg); progress(); save(); drawSheet(); break;
+    case "stoAll": if (S.reveal) S.reveal.boxes.forEach((_,i) => stoOpen(i)); progress(); save(); drawSheet(); break;
+    case "stoDone": S.reveal = null; save(); closeSheet(); render(); break;
     case "evc": if (evChoose) evChoose(+arg); break;
     case "evBank": evResume = evReopen; loanAmt=""; loanPayV=""; openSheet(sheetBank()); break;
     case "help": openHelp(); break;
@@ -2794,7 +2920,7 @@ document.addEventListener("click", e => {
     case "heir": chooseHeir(arg); break;
     case "cheatopen": chtVal = ""; openSheet(sheetCheat()); break;
     case "cheat": { const c = ($("chtc").value||"").trim().toLowerCase();
-      if (c === "bigdaddy"){ gain(10000,"income","Cheat code"); chtVal = ""; progress(); save(); closeSheet(); render(); toast("+$10,000. Spend it wisely.", true); }
+      if (c === "bigdaddy"){ gain(5000000,"income","Cheat code"); chtVal = ""; progress(); save(); closeSheet(); render(); toast("+$5,000,000. Spend it wisely.", true); }
       else if (/^party( \d+)?$/.test(c)){ const n = Math.max(11, Math.min(100, +(c.split(" ")[1]||rankIdx()+1))); chtVal = ""; closeSheet(); showParty(n, 0); }
       else if (c === "oldage"){ ensureLife(); S.life.ms = (S.life.end-S.life.age0-.0002)*12*H; chtVal = ""; save(); closeSheet(); toast("Almost 80", true); }
       else if (c === "nonstop"){ S.nocap = !S.nocap; chtVal = ""; save(); closeSheet(); toast(S.nocap ? "Always earning: no offline limit" : "Offline limit back on", true); }
