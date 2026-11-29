@@ -901,7 +901,7 @@ const CAR_NOTE = {
   20:["🚶","You're 20 and carless","Your businesses now earn 5% less because you can't get around freely, and the rideshare fees keep running. Drive a car with a business bonus to end both. Renting a car out doesn't count."]};
 function carCheck(){ const L = S.life; if (L.dead || sheetOpen()) return; L.cn = L.cn||{}; const a = Math.floor(lifeAge());
   for (const k of [18,19,20]){ if (L.cn[k]) continue; if (a < k) break; L.cn[k] = 1; if (a === k && (k === 18 || noCar())){ const n = CAR_NOTE[k]; openSheet(() => `<div class="shead"><div class="tile gold">${n[0]}</div><div><h3>${n[1]}</h3><p>Getting around</p></div></div><p style="margin:0 0 14px;line-height:1.5">${n[2]}</p>${k>18?`<p class="note" style="margin:0 0 14px">Right now: <b class="down num">${money(uberH())}/h</b> in fees${noRide()?" and 5% off your business income":""}.</p>`:""}<button class="btn gold" data-act="goVeh" style="width:100%;margin-bottom:8px">Show me vehicles</button><button class="btn ghost" data-act="close" style="width:100%">Okay</button>`); save(); break; } } }
-function lifeCheck(){ ensureLife(); carCheck(); advCheck(); trusteeCheck(); trustGoals(); const a = Math.floor(lifeAge()); if (lastAge >= 0 && a > lastAge && !S.life.dead){ toast("🎂 Happy birthday. You're "+a, true); if (tab==="home") needRender = true; } lastAge = a;
+function lifeCheck(){ ensureLife(); carCheck(); advCheck(); saleCheck(); trusteeCheck(); trustGoals(); const a = Math.floor(lifeAge()); if (lastAge >= 0 && a > lastAge && !S.life.dead){ toast("🎂 Happy birthday. You're "+a, true); if (tab==="home") needRender = true; } lastAge = a;
   if (S.life.dead && (!heirFn || sheetFn !== heirFn)){ heirFn = sheetHeir(); heirFn.life = true; openSheet(heirFn, true); return; }
   lifeEvents(); }
 function sheetHeir(){ return () => { const nw = netWorth(), L = S.life, rk = rankIdx(), wi = willItem(), hv = wi ? wi.v : 0, gain = famGain(S.peak||nw);
@@ -962,7 +962,7 @@ function vehBonus(){ const m = topCars().reduce((a,i)=>a + (ITEMM[i.id].vb||0), 
 const rideX = () => 1 + topRides().reduce((a,i)=>a + hustleX(ITEMM[i.id]) - 1, 0);
 const hasRide = () => rideX() > 1;
 const rentedH = (i,t) => (i.rh||0) + (i.rent ? Math.max(0,(t-i.rentAt))/H : 0);
-const payH = (cost, net) => net > .0001 ? Math.round(cost/net).toLocaleString() + "h to earn it back" : "never earns it back";
+const payH = (cost, net, got) => { const left = cost - (got||0); if (got !== undefined && left <= 0) return `<span class="up">Paid itself off</span>`; return net > .0001 ? Math.round(left/net).toLocaleString() + (got > 0 ? "h left to earn it back" : "h to earn it back") : "never earns it back"; };
 const carRent = (i,t) => i.rent ? itemVal(i,t)*RENT_RATE : 0;
 const rentAll = t => S.items.reduce((a,i)=>a+carRent(i,t),0);
 function bizRev(id){ const o=S.biz[id]; return o ? BIZM[id].rev*sumM(o)*setBonus()*vehBonus()*homeBonus()*lifePow()*famMult()*tm("deal",1.15) : 0; }
@@ -1353,10 +1353,10 @@ let poOpen = {};
 let voOpen = {};
 function ownVehList(veh, row){ const t = Date.now(); if (veh.length <= 4) return `<div class="list">${veh.map(row).join("")}</div>`;
   return `<div style="display:flex;flex-direction:column;gap:6px">${VCATS.map(g => { const ls = veh.filter(i=>vCat(i.id)===g); if (!ls.length) return ""; const o = !!voOpen[g], v = ls.reduce((a,i)=>a+itemVal(i,t),0), inc = ls.reduce((a,i)=>a+(i.rent?carRent(i,t):0),0);
-    return `<button class="msg${o?" open":""}" data-act="vocat" data-arg="${esc(g)}"><b>${g}</b><span>${ls.length} · ${nwMoney(v)}${inc>.005?" · "+signed(inc)+"/h":""} ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(row).join("")}</div>`:""); }).join("")}</div>`; }
+    return `<button class="msg${o?" open":""}" data-act="vocat" data-arg="${esc(g)}"><b>${g}${grpDot(ls)}</b><span>${ls.length} · ${nwMoney(v)}${inc>.005?" · "+signed(inc)+"/h":""} ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(row).join("")}</div>`:""); }).join("")}</div>`; }
 function ownPropList(row){ const t = Date.now(); if (S.props.length <= 4) return `<div class="list">${S.props.map(row).join("")}</div>`;
   return `<div style="display:flex;flex-direction:column;gap:6px">${PCATS.map(g => { const ls = S.props.filter(p=>hcat(p)===g); if (!ls.length) return ""; const o = !!poOpen[g], v = ls.reduce((a,p)=>a+propVal(p,t),0), inc = ls.reduce((a,p)=>a+(p.rented&&!(p.renoUntil>t)?propRent(p,t):0)-propCost(p),0);
-    return `<button class="msg${o?" open":""}" data-act="pocat" data-arg="${esc(g)}"><b>${g}</b><span>${ls.length} · ${nwMoney(v)} · ${signed(inc)}/h ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(row).join("")}</div>`:""); }).join("")}</div>`; }
+    return `<button class="msg${o?" open":""}" data-act="pocat" data-arg="${esc(g)}"><b>${g}${grpDot(ls)}</b><span>${ls.length} · ${nwMoney(v)} · ${signed(inc)}/h ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(row).join("")}</div>`:""); }).join("")}</div>`; }
 const vCat = id => VCATS.find(c => VSET[c] && VSET[c].split(" ").includes(id)) || "Cars";
 function vCatList(L, c){ if (!L.length) return `<div class="empty">No listings right now.</div>`;
   const row = l => { const d = ITEMM[l.id]; return rowHtml({e:d.e,title:d.n,sub:`${condName(l.cm)} · worth ${money(l.val)}${d.vb?` · <span class="up">+${d.vb}% income</span>`:d.hx?` · <span class="up">${d.hx}x side hustle</span>`:""}`,right:`<b class="num">${money(l.ask)}</b>${l.steal?`<span class="pill g">STEAL</span>`:l.ask<l.val?`<span class="pill">Deal</span>`:`<span>asking</span>`}`,act:"openListing",arg:c+"|"+l.lid}); };
@@ -1586,7 +1586,7 @@ function lotsTick(t){
   S.lots.forEach(L => { if (!L.sec) L.sec = L.head ? "priv" : "main"; });
   const n0 = S.lots.length; S.lots = S.lots.filter(L => L.exp > t && (L.head || L.vault || L.rm !== undefined)); if (S.lots.length !== n0) ch = true;
   if (t >= S.nextHead && !S.lots.some(L => L.head)){ S.lots.unshift(newLot(t, true)); S.nextHead = t + (2.5+Math.random()*1.5)*H; ch = true; toast("A headline lot just arrived in Private Sale"); }
-  if (!S.vaultAt) S.vaultAt = t;
+  if (!S.vaultAt || !S.vaultRst1){ S.vaultRst1 = 1; if (!S.lots.some(L => L.vault)) S.vaultAt = t; }
   if (t >= S.vaultAt && !S.lots.some(L => L.vault) && !(S.room && S.room.vault)){ const u = newUnit(t, 4); u.vault = true; u.exp = t + 60*MIN; S.lots.unshift(u); S.vaultAt = t + 24*H; ch = true; toast("🔐 Today's Sealed Vault just hit Storage Row", true); }
   const vk = "rm|"+aucRm+"|"+aucCat, q = aucCat==="all" ? 4 : 3, gap = [3,2];
   const have = () => S.lots.filter(L => !L.head && !L.vault && L.rm===aucRm && (aucCat==="all" || L.cat===aucCat)).length;
@@ -1705,9 +1705,13 @@ function newUnit(t, ti, refO){
     fee:nice(ref*.04), open:Math.max(5, nice(ref*.2)), buy:nice(ref*1.35), light:false, repo:false, boxes, gl, peeked:false, scout:[],
     rivals:ks.map(k => ({k, max:rivalMax(k,"box",ref)})), exp:t+(8+R()*6)*MIN};
 }
-function stoScout(id){ const L = S.lots.find(x => x.id===id); if (!L || L.scout.length >= 2) return;
-  const left = L.boxes.map((_,i)=>i).filter(i => !L.scout.includes(i)); if (!left.length) return;
-  if (!spend(L.fee,"buy",`Scout: ${lotName(L)}`)) return; L.scout.push(left[Math.floor(Math.random()*left.length)]); }
+function stoScout(id, i){ const L = S.lots.find(x => x.id===id); if (!L || L.scout.length >= 2 || L.scout.includes(i) || !L.boxes[i]) return;
+  if (!spend(L.fee,"buy",`Scout: ${lotName(L)}`)) return; L.scout.push(i); }
+function sheetScout(id){ return () => { const L = S.lots.find(x => x.id===id); if (!L) return null; const left = 2 - L.scout.length;
+  return `<div class="shead"><div class="tile gold">🔦</div><div><h3>Scout a box</h3><p>${left?`Pick ${left===2?"up to two boxes":"one more box"}. ${money(L.fee)} each.`:"Both scouts used."}</p></div></div>
+  <div class="stogrid">${L.boxes.map((b,i)=>L.scout.includes(i)?`<div class="sbox op"><i>${b.e}</i><b>${esc(b.n)}</b><span class="num">${money(b.v,{whole:true})}</span><small>Scouted</small></div>`:`<button class="sbox" data-act="stoScout" data-arg="${id}|${i}" ${left<=0||L.fee>S.cash?"disabled":""}><i>${L.peeked&&L.gl.includes(i)?b.e:"📦"}</i><b>${L.peeked&&L.gl.includes(i)?"Seen it":"?"}</b>${L.peeked&&L.gl.includes(i)?`<small>You glimpsed this one</small>`:""}</button>`).join("")}</div>
+  <div class="lines" style="margin-top:10px"><div><span>Total scouted</span><b class="num">${money(L.scout.reduce((a,i)=>a+L.boxes[i].v,0),{whole:true})}</b></div><div><span>Boxes scouted</span><b class="num">${L.scout.length} of ${L.boxes.length}</b></div></div>
+  <button class="btn ghost" data-act="close" style="width:100%;margin-top:8px">${left?"Done":"Close"}</button>`; }; }
 function stoBuy(id){ const L = S.lots.find(x => x.id===id); if (!L || S.reveal) return;
   if (!spend(L.buy,"buy",`Bought outright: ${lotName(L)}`)) return; S.aucWins++;
   S.lots = S.lots.filter(x => x.id!==id); S.reveal = {ti:L.sto, name:lotName(L), pay:L.buy, val:L.val, boxes:L.boxes, open:[], got:0};
@@ -1734,9 +1738,8 @@ function sheetReveal(){ return () => { const V = S.reveal; if (!V) return null; 
 function stoCard(L){ const T = STO_T[L.sto], afford = L.open <= S.cash;
   return `<div class="card lot${L.vault?" head":""}">${L.vault?`<div class="jpban">🎰 JACKPOT UNIT 🎰<small>One a day</small></div>`:""}
     <div class="shead"><div class="tile gold">${T.e}</div><div style="flex:1;min-width:0"><h3 style="font-size:${L.vault?"22px":"15px"}">${T.n}${L.vault?` <button data-act="vaultinfo" style="background:none;border:0;padding:0;cursor:pointer;vertical-align:middle"><span class="info">i</span></button>`:""}</h3><p>${T.d}</p></div><div class="rside"><span>Leaves in</span><b class="timer num" data-live="lot:${L.id}"></b></div></div>
-    ${kv([["Estimate",estTxt(L)],["Boxes inside",String(L.boxes.length)],["Bidding opens at",money(L.open)],["Bidders",String(L.rivals.length)]])}
+    ${kv([["Estimate",estTxt(L)],["Boxes inside",String(L.boxes.length)],["Bidding opens at",money(L.open)],["Bidders",String(L.rivals.length)]].concat([["Total scouted",L.scout.length?money(L.scout.reduce((a,i)=>a+L.boxes[i].v,0),{whole:true}):"$0"],["Boxes scouted",`${L.scout.length} of ${L.boxes.length}`]]))}
     ${L.peeked?`<p class="note" style="margin:0">You saw <span style="font-size:20px;letter-spacing:4px">${L.gl.map(i=>L.boxes[i].e).join("")}</span> and a lot of boxes</p>`:""}
-    ${L.scout.map(i=>`<p class="note" style="margin:0;color:var(--gold)">🔦 Your scout spotted ${L.boxes[i].e} ${esc(L.boxes[i].n)}, worth about ${money(L.boxes[i].v,{whole:true})}</p>`).join("")}
     <div class="rivals" style="justify-content:flex-start">${L.rivals.map(r=>`<span class="rv${lotRival===L.id+"|"+r.k?" sel":""}" data-act="lotrival" data-arg="${L.id}|${r.k}">${RIVALS[r.k].e} ${RIVALS[r.k].n}</span>`).join("")}</div>${lotRival.startsWith(L.id+"|")?rivalCard(L,lotRival.split("|")[1]):""}
     <div class="btns three"><button class="btn ghost stk" data-act="stoPeek" data-arg="${L.id}" ${L.peeked?"disabled":""}><span>${L.peeked?"Peeked":"Peek"}</span><small>${L.peeked?"Door's shut":"Free, 5 sec"}</small></button><button class="btn ghost stk" data-act="stoScout" data-arg="${L.id}" ${L.scout.length>=2||L.fee>S.cash?"disabled":""}><span>Scout</span><small>${L.scout.length>=2?"Out of tips":money(L.fee)}</small></button><button class="btn ghost stk" data-act="stoBuy" data-arg="${L.id}" ${L.buy>S.cash||S.reveal?"disabled":""}><span>Buy it</span><small>${money(L.buy)}</small></button></div>
     <button class="btn" data-act="lotEnter" data-arg="${L.id}" ${!afford?"disabled":""}>${afford?"Bid on it":"Need "+money(L.open)}</button></div>`; }
@@ -1763,25 +1766,37 @@ function listThing(u, price){ const th = thingOf(u); if (!th || price <= 0) retu
   const t = Date.now(); th.ls = {p:price, at:t, chk:Math.floor(t/MIN), off:null}; tx("list",`Listed ${thingName(th)} for ${money(price)}`,0); }
 function unlistThing(u){ const th = thingOf(u); if (th){ th.ls = null; } }
 function completeSale(th, amt, how){
-  const prop = isProp(th);
+  const prop = isProp(th), m0 = prop ? mortOf(th.uid) : null;
   if (prop){ if (amt > th.paid + th.reno) S.flips++; S.props = S.props.filter(x=>x!==th); const m=mortOf(th.uid); if (m){ amt -= mortBal(m); S.mort=S.mort.filter(x=>x!==m); } if (isHome(th.uid)) S.homes=homesOf().filter(x=>x!==th.uid); }
   else S.items = S.items.filter(x=>x!==th);
+  const nm = thingName(th), em = prop ? (PROPM[th.type]||{}).e||"🏠" : (ITEMM[th.id]||{}).e||"📦", cost = prop ? (th.paid||0)+(th.reno||0) : th.paid;
+  if (how !== "accepted offer") saleNews({k:"sold", n:nm, e:em, a:amt, gain:cost>0 ? amt-cost : null, mort:prop && !!m0});
   S.cash += amt; tx("sell",`Sold ${thingName(th)}${how?" ("+how+")":""}`,amt);
   toast(`Sold ${thingName(th)} for ${money(amt)}`, true); needRender = true;
 }
+const LIST_HOURS = 12;
+function saleNews(x){ (S.saleNews = S.saleNews || []).push({...x, at:Date.now()}); if (S.saleNews.length > 12) S.saleNews.shift(); }
+function saleCheck(){ const q = S.saleNews; if (!q || !q.length || document.getElementById("salewrap") || document.getElementById("advwrap") || document.getElementById("splash") || document.getElementById("party")) return;
+  const line = x => x.k==="sold" ? `<div class="row" style="min-height:0;text-align:left"><div class="tile gold">${x.e}</div><div class="rmain"><strong>${esc(x.n)}</strong><span><b class="up">Sold</b> for ${money(x.a)}${x.mort?" after the mortgage":""}${x.gain!==null&&x.gain!==undefined?` · ${x.gain>=0?"made":"lost"} ${money(Math.abs(x.gain))}`:""}</span></div></div>`
+    : x.k==="offer" ? `<div class="row" style="min-height:0;text-align:left"><div class="tile gold">${x.e}</div><div class="rmain"><strong>${esc(x.n)}</strong><span><b style="color:var(--gold)">Offer</b> of ${money(x.a)}. Find it in your stuff and accept or decline.</span></div></div>`
+    : `<div class="row" style="min-height:0;text-align:left"><div class="tile">${x.e}</div><div class="rmain"><strong>${esc(x.n)}</strong><span><b class="down">Didn't sell.</b> Nobody bit at ${money(x.p)} in ${LIST_HOURS} hours. It's worth about ${money(x.v)} now.</span></div></div>`;
+  const sold = q.filter(x=>x.k==="sold").length, d = document.createElement("div"); d.id = "salewrap"; d.style.cssText = "position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:24px";
+  d.innerHTML = `<div class="card" style="max-width:360px;width:100%;max-height:80vh;overflow:auto;padding:22px 20px;text-align:center;display:flex;flex-direction:column;gap:12px"><div style="font-size:40px">${sold?"🤝":"📬"}</div><h3 style="margin:0">${sold?"Something sold":"Sale news"}</h3><div class="list">${q.map(line).join("")}</div><button class="btn gold" data-act="saleOk" style="width:100%;margin-top:4px">Got it</button></div>`;
+  document.body.appendChild(d); }
 function acceptOffer(u){ const th = thingOf(u); if (!th || !th.ls || !th.ls.off) return; completeSale(th, th.ls.off.a, "accepted offer"); closeSheet(); }
 function declineOffer(u){ const th = thingOf(u); if (th && th.ls) th.ls.off = null; }
 function listingsTick(t){
   const now = Math.floor(t/MIN); let ch = false;
   [...S.items, ...S.props].filter(th => th.ls).forEach(th => {
     const L = th.ls, prop = isProp(th); if (L.off && L.off.exp <= t){ L.off = null; ch = true; }
+    if (!L.off && t - L.at >= LIST_HOURS*3600000){ saleNews({k:"nosale", n:thingName(th), e:prop ? (PROPM[th.type]||{}).e||"🏠" : (ITEMM[th.id]||{}).e||"📦", p:L.p, v:thingVal(th,t)}); th.ls = null; ch = true; return; }
     let m = Math.max(L.chk, now - 1440);
     while (m < now){ m++;
       const at = m*MIN, ratio = L.p / thingVal(th, at), rate = saleRate(ratio, prop);
       if (r01(th.uid, L.at, m, "s") < rate){ L.chk = m; completeSale(th, L.p, ""); return; }
-      if (!L.off && ratio > 1 && r01(th.uid, L.at, m, "o") < rate*1.5 + .004){
+      if (!L.off && ratio > 1 && r01(th.uid, L.at, m, "o") < rate*2.5 + .012){
         const v = thingVal(th, at), a = nice(Math.min(L.p*.97, v*(.95 + r01(th.uid,m,"oa")*.12)));
-        if (a > 0 && t - at < 30*MIN){ L.off = {a, exp:at + 30*MIN}; ch = true; toast(`Offer on ${thingName(th)}: ${money(a)}`); }
+        if (a > 0 && t - at < 180*MIN){ L.off = {a, exp:at + 180*MIN}; ch = true; toast(`Offer on ${thingName(th)}: ${money(a)}`); saleNews({k:"offer", n:thingName(th), e:prop ? (PROPM[th.type]||{}).e||"🏠" : (ITEMM[th.id]||{}).e||"📦", a}); }
       }
     }
     L.chk = now;
@@ -1800,7 +1815,7 @@ function sellPanel(th){
       <div class="btns"><button class="btn ghost" data-act="relist" data-arg="${u}">Change price</button><button class="btn ghost" data-act="unlist" data-arg="${u}">Take it down</button></div></div>`; }
   const cp = listCustom[u] ? parseAmt(listCustom[u]) : 0, pk = cp ? cp/v : (listPick[u] || 1.1), price = cp || nice(v*pk);
   return `<div class="lbl">Put it up for sale</div>
-    <p class="note" style="margin-top:-8px;color:var(--muted)">Pick your asking price. The higher you go, the longer buyers take, and some prices never sell. Buyers may also send offers.</p>
+    <p class="note" style="margin-top:-8px;color:var(--muted)">Pick your asking price. The higher you go, the longer buyers take, and some prices never sell. Buyers may also send offers. A listing runs 12 hours, and you get a notice either way.</p>
     <div class="btns three">${LIST_PCTS.map(f=>`<button class="btn stk ${!cp&&pk===f?"gold":"ghost"}" data-act="lpick" data-arg="${u}|${f}"><span>${Math.round(f*100)}%</span><small>${mny(nice(v*f))}</small></button>`).join("")}</div>
     <div class="lines"><div><span>Asking price</span><b class="num">${mny(price)}</b></div><div><span>Odds</span><b>${sellOdds(pk,prop)}</b></div><div><span>${price-basis>=0?"Profit if it sells":"Loss if it sells"}</span><b class="num ${price-basis>=0?"up":"down"}">${prop?psigned(price-basis):signed(price-basis)}</b></div></div>
     <div class="amtrow"><span class="dollar">$</span><input id="lprice" data-u="${u}" type="text" inputmode="decimal" placeholder="Or type your own price" value="${listCustom[u]||""}" autocomplete="off"><button class="btn ghost" data-act="lcustom" data-arg="${u}">Set</button></div>
@@ -1885,6 +1900,7 @@ let evResume = null, evReopen = null;
 function closeSheet(){ sheetFn=null; cfm=null; $("sheetroot").innerHTML=""; if (evResume){ const f=evResume; evResume=null; f(); } }
 function drawSheet(){ if (!sheetFn) return; const html = cfm ? cfmHtml() : sheetFn(); if (html===null){ closeSheet(); return; } const sc = $("sheetroot").querySelector(".sheet"); const st = sc ? sc.scrollTop : 0; $("sheetroot").innerHTML = `<div class="scrim${sc?" still":""}" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><div class="stop"><span style="width:36px"></span><div class="grab"></div>${sheetLocked?'<span style="width:36px"></span>':'<button class="xbtn" data-act="close" aria-label="Close">✕</button>'}</div>${html}</div></div>`; const ns=$("sheetroot").querySelector(".sheet"); if (ns) ns.scrollTop = st; }
 
+const grpDot = ls => { const n = ls.filter(th => offerOn(th) || needOn(th)).length; return n ? ` <i class="ndot" style="position:static;display:inline-block;vertical-align:middle;margin-left:4px"></i>` : ""; };
 const offerOn = th => !!(th && th.ls && th.ls.off && th.ls.off.exp > Date.now());
 const needOn = th => !!(th && th.type && !(th.renoUntil > Date.now()) && (th.turn || brokenParts(th).length));
 const anyOffer = () => [...S.items, ...S.props].some(offerOn) || S.props.some(needOn);
@@ -2326,7 +2342,7 @@ function propUpkeep(p){ const t = Date.now(); if (p.renoUntil > t) return ""; en
 function sheetProp(u){ return () => {
   const p=S.props.find(x=>x.uid===u); if (!p) return null; const d=PROPM[p.type], reno=p.renoUntil>Date.now(), v=propVal(p), into=p.paid+p.reno;
   return `<div class="shead"><div class="tile">${d.e}</div><div><h3>${p.name}</h3><p>${d.n} · ${propCond(p.cond)} · ${p.rented?"Rented out":"Vacant"}</p></div></div>
-  ${kv([["Market value",`<span data-live="pv:${u}"></span><br><small>${mktTag(hm(p,Date.now())-1)}</small>`],["You put in",pm(into)],["Rent ("+Math.round(occAt(p,Date.now())*100)+"% occupied)",pm(propRent(p))+"/h<br><small>"+payH(into,propRent(p)-propCost(p))+"</small>"],["Upkeep & taxes",pm(propCost(p))+"/h"],["Condition",Math.round(p.cond)+" / 100"],["Gain",`<span class="${v-into>=0?"up":"down"}">${psigned(v-into)}</span>`]])}
+  ${kv([["Market value",`<span data-live="pv:${u}"></span><br><small>${mktTag(hm(p,Date.now())-1)}</small>`],["You put in",pm(into)],["Rent ("+Math.round(occAt(p,Date.now())*100)+"% occupied)",pm(propRent(p))+"/h<br><small>"+payH(into,propRent(p)-propCost(p),(p.rentTot||0)-(p.upTot||0))+"</small>"],["Upkeep & taxes",pm(propCost(p))+"/h"],["Condition",Math.round(p.cond)+" / 100"],["Gain",`<span class="${v-into>=0?"up":"down"}">${psigned(v-into)}</span>`]])}
   ${propUpkeep(p)}
   ${whyBtn(u)}${whyOpen[u]?whyProp(p):""}
   ${(()=>{const m=mortOf(u), re=p.rentTot||0, up=p.upTot||0, rn=re-up, dn=p.down!=null?p.down:(m?Math.max(0,p.paid-m.p0):p.paid), cin=dn+p.reno, mp=m?(m.pp||0)+mortPaid(m,m.at,Date.now()):(p.mdone||0), out=cin+mp, net=out-rn; return `<div class="lbl">What it's cost you so far</div>${kv([[m?"Down payment":"Purchase price",pm(dn)],["Renovations",pm(p.reno)],["Mortgage payments",pm(mp)],["Total paid in",pm(out)],["Rent earned (after upkeep)",`<span class="${rn>=0?"up":"down"}">${psigned(rn)}</span>`],[net>0?"Still to earn back":"Ahead by",`<span class="${net>0?"down":"up"}">${pm(Math.abs(net))}</span>`]])}<p class="note">${net<=0?"It has paid for itself. Everything from here is profit.":"Rent counts from the day this update went live."}</p>`;})()}
@@ -2364,7 +2380,7 @@ function sheetListing(c,lid){ return () => {
 function sheetItem(u){ return () => {
   const i=S.items.find(x=>x.uid===u); if (!i) return null; const d=ITEMM[i.id], v=itemVal(i);
   return `<div class="shead"><div class="tile${d.c==="col"?" gold":""}">${d.e}</div><div><h3>${esc(i.name||d.n)}</h3><p>${condName(i.cm)} · held ${ago(i.at).replace(" ago","")}</p></div></div>
-  ${kv([["Value now",`<span data-live="iv:${u}">${money(v)}</span><br><small>${mktTag(wob(i.id,Date.now())-1)}</small>`],["You paid",money(i.paid)],["Gain",`<span class="${v-i.paid>=0?"up":"down"}">${signed(v-i.paid)}</span>`],["Carrying cost",d.carry?money(itemCarry(i))+"/h":"None"]].concat(d.c==="veh"?[["Rental income",(i.rent?`<span class="up">+${money(carRent(i,Date.now()))}/h</span>`:"Not rented")+`<br><small>${payH(i.paid,itemVal(i)*RENT_RATE-itemCarry(i))}</small><br><small>Collected so far: <span class="up">${money(i.rtot||0)}</span></small>`]]:[]).concat((d.vb||d.hx)?[["Bonuses",(i.rent?"Paused while rented":`<span class="up">${d.vb?"+"+d.vb+"% income · ":""}${hustleX(d)}x hustle</span>`)+`<br><small>Earned so far: <span class="up">${money(i.bon||0)}</span></small>`]]:[]))}
+  ${kv([["Value now",`<span data-live="iv:${u}">${money(v)}</span><br><small>${mktTag(wob(i.id,Date.now())-1)}</small>`],["Carrying cost",d.carry?money(itemCarry(i))+"/h":"None"],["You paid",(()=>{ const h=[...String(i.uid)].reduce((a,c)=>a+c.charCodeAt(0)*7,0), r=.055+(h%40)/1000, pr=i.paid/(1+r), tx=i.paid-pr, tot=(v-i.paid)+(i.rtot||0)+(i.bon||0); return `${money(i.paid)}<br><small>Price ${money(pr,{whole:true})}</small><br><small>Tax (${(r*100).toFixed(1)}%) ${money(tx,{whole:true})}</small><br><small>Earned back <span class="${tot>=0?"up":"down"}">${i.paid>0?Math.round(tot/i.paid*100):0}%</span></small>`; })()],["Total made",(()=>{ const g=v-i.paid, r=i.rtot||0, b=i.bon||0, tot=g+r+b; return `<span class="${tot>=0?"up":"down"}">${signed(tot)}</span><br><small>Value ${signed(g)}</small>${d.c==="veh"?`<br><small>Rent ${signed(r)}</small>`:""}${b?`<br><small>Bonus ${signed(b)}</small>`:""}`; })()]].concat(d.c==="veh"?[["Rental income",(i.rent?`<span class="up">+${money(carRent(i,Date.now()))}/h</span>`:"Not rented")+`<br><small>${payH(i.paid,itemVal(i)*RENT_RATE-itemCarry(i),i.rtot||0)}</small><br><small>Collected so far: <span class="up">${money(i.rtot||0)}</span></small>`]]:[]).concat((d.vb||d.hx)?[["Bonuses",(i.rent?"Paused while rented":`<span class="up">${d.vb?"+"+d.vb+"% income · ":""}${hustleX(d)}x hustle</span>`)+`<br><small>Earned so far: <span class="up">${money(i.bon||0)}</span></small>`]]:[]))}
   ${whyBtn(u)}${whyOpen[u]?whyItem(i):""}
   ${d.c==="veh"?`<button class="btn ${i.rent?"ghost":"gold"}" data-act="carRent" data-arg="${u}" style="margin:10px 0 4px">${i.rent?"Bring it back":`Rent it out (+${money(itemVal(i)*RENT_RATE)}/h)`}</button><p class="note">Rented cars earn every hour, even while you're away, but wear down faster. While rented, they don't count for your side hustle or business bonus.</p>`:""}
   ${(d.vb||d.hx)&&!i.rent?`<p class="note">Your best two vehicles count toward the bonuses.</p>`:""}
@@ -2840,7 +2856,7 @@ document.addEventListener("click", e => {
     case "rival": rivalOpen = rivalOpen===arg ? "" : arg; drawSheet(); break;
     case "roomLeave": rivalOpen = ""; leaveRoom(); progress(); save(); render(); if (S.reveal) openSheet(sheetReveal()); break;
     case "stoPeek": { const L = S.lots.find(x => x.id===arg); if (!L || L.peeked) break; L.peeked = true; peekId = arg; peekAt = Date.now(); save(); render(); openSheet(sheetPeek()); break; }
-    case "stoScout": run(()=>stoScout(arg)); break;
+    case "stoScout": { const [id, i] = String(arg).split("|"); if (i === undefined){ openSheet(sheetScout(id)); break; } run(()=>stoScout(id, +i)); } break;
     case "stoBuy": run(()=>stoBuy(arg)); if (S.reveal) openSheet(sheetReveal()); break;
     case "vaultinfo": openSheet(() => `<div class="shead"><div class="tile gold">🔐</div><div><h3>Sealed Vault</h3><p>Today's jackpot unit</p></div></div>
       <div class="lines"><div><span>How often</span><b>One a day</b></div><div><span>Open for</span><b>1 hour, then it's gone</b></div><div><span>Jackpot odds</span><b>About 4 in 10</b></div><div><span>Regular units</span><b>About 1 in 10</b></div><div><span>Size</span><b>Biggest unit on the Row</b></div></div>
@@ -2910,6 +2926,7 @@ document.addEventListener("click", e => {
     case "devopen": devPick=-1; devAt=0; openSheet(sheetDev()); break;
     case "legacy": openSheet(sheetLegacy()); break;
     case "nmSex": case "nmSave": case "wedOk": case "nmLast": case "kidSave": nmAct(act, arg); break;
+    case "saleOk": { S.saleNews = []; save(); const o = document.getElementById("salewrap"); if (o) o.remove(); } break;
     case "advOk": { delete S.advBase; save(); const o = document.getElementById("advwrap"); if (o) o.remove(); } break;
     case "popOk": { const o = document.getElementById("popwrap"); if (o) o.remove(); } break;
     case "willPick": { const [kk,id] = String(arg).split("|"); S.will = kk==="none" ? null : {k:kk,id}; S.life.willed = true; save(); closeSheet(); render(); const wi = willItem(); toast(wi?`📜 ${wi.n.replace(/^\S+ /,"")} goes to your heir`:"📜 Will written", true); } break;
