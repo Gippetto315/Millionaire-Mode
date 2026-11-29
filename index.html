@@ -1476,7 +1476,7 @@ const A = {
 const HUSTLE = [3, 10, 30, 80, 200, 550, 1500, 5000, 18000, 75000];
 const hustleBase = l => HUSTLE[Math.min(l, HUSTLE.length-1)];
 const hustleSure = () => Math.round(hustleBase(S.lvl)*rideX()*100)/100;
-const HS_GRACE = 105000, HS_STREAK = 8, HS_OT = 4;
+const HS_GRACE = 120000, HS_STREAK = 8, HS_OT = 4;
 const hsAlive = () => !!S.shiftAt && Date.now()-S.shiftAt <= HS_GRACE;
 const hsUrgent = () => hsAlive() && ((S.hsStreak||0)>0 || (S.hsOT||0)>0) && Date.now()-S.shiftAt >= 60000;
 const hsOT = () => (S.hsOT||0) > 0 && hsAlive();
@@ -2449,7 +2449,7 @@ function sheetHustle(){ return () => {
     <p style="margin:0 0 9px;font-size:14px;line-height:1.5;color:#e6e8ec">Once a minute you can work a shift and get paid on the spot. No business needed. It's the one paycheck that's all yours, and it keeps growing as you climb the ranks.</p>
     <p style="margin:0 0 9px;font-size:14px;line-height:1.5;color:#e6e8ec">Since owning a car helps you get around faster and more conveniently, you'll receive a bonus applied to your shift when you purchase and drive one. The faster the car, the better the bonus.</p>
     <p style="margin:0 0 9px;font-size:14px;line-height:1.5;color:#e6e8ec">No two shifts pay the same. A waiter has a slow night, then a table that tips big. A rich man's paycheck moves with a good quarter or a surprise bonus. Your average per shift is listed right below.</p>
-    <p style="margin:0;font-size:14px;line-height:1.5;color:#e6e8ec">Keep it going. Work ${HS_STREAK} shifts in a row and the next ${HS_OT} are <b style="color:var(--gold)">overtime at time and a half</b>. You have 45 seconds after each shift is ready to clock in, or the streak starts over.</p>
+    <p style="margin:0;font-size:14px;line-height:1.5;color:#e6e8ec">Keep it going. Work ${HS_STREAK} shifts in a row and the next ${HS_OT} are <b style="color:var(--gold)">overtime at time and a half</b>. You have 60 seconds after each shift is ready to clock in, or the streak starts over.</p>
     <div style="margin:11px 0 0;padding:9px 12px;border-left:3px solid var(--gold);background:rgba(255,255,255,.03);border-radius:0 10px 10px 0"><div style="font-size:14px;font-style:italic;color:#e6e8ec">"If you're not early, you're late."</div><div style="font-size:12px;color:#9aa0ac;margin-top:3px">- Bryan Dismore</div></div>
     <div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:13px;color:var(--gold);font-weight:700" data-live="hstreak"></div>
   </div>
