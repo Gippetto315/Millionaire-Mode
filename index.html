@@ -1129,7 +1129,8 @@ function projListings(){ const t=Date.now(), slot=Math.floor(t/PROJ_SLOT), done=
 const projTiers = () => { const nw=Math.max(netWorth(),100); return [.02,.05,.10].map(f=>Math.max(20,Math.round(nw*f))); };
 const projSmall = () => [20,100,1000,10000,100000].filter(a=>a<projTiers()[0]).slice(-3);
 const savVal = (t) => savVal0(t) + acctBal(t);
-const grossWorth = () => S.cash + assetsVal() + bizVal() + savVal() + projLocked() + ((S.life&&S.life.trust)||0) + ((S.tax&&S.tax.lock)||0);
+const grossWorth = () => S.cash + assetsVal() + bizVal() + savVal() + projLocked() + ((S.life&&S.life.trust)||0) + ((S.tax&&S.tax.lock)||0) + crewHeld();
+const crewHeld = () => S.crew ? Object.values(S.crew).reduce((a,j)=>a+(j&&j.held?j.left:0),0) : 0;
 function netWorth(){ return grossWorth() - (S.debt||0) - mortDebt(); }
 const loanRatioAt = l => Math.min(2.5, .5 + .2*l);
 const loanRatio = () => loanRatioAt(S.lvl);
@@ -1447,7 +1448,7 @@ const A = {
   bizUpMax(id){ const o=S.biz[id]; if (!o) return; const L=migrateLocs(o); for(;;){ let k=-1; L.forEach((l,i)=>{ if (l<5 && (k<0 || l<L[k])) k=i; }); if (k<0) break; const c=upCost(id,L[k]); if (c>S.cash+1e-6) break; if (!spend(c,"buy",`Upgraded ${BIZM[id].n} #${k+1} to level ${L[k]+1}`)) break; L[k]++; o.spent+=c; } },
   bizUpLoc(id,i){ const o=S.biz[id]; if (!o) return; const L=migrateLocs(o); i=+i; if (!(i>=0 && i<L.length)) return; while (L[i]<5){ const c=upCost(id,L[i]); if (c>S.cash+1e-6 || !spend(c,"buy",`Upgraded ${BIZM[id].n} #${i+1} to level ${L[i]+1}`)) break; L[i]++; o.spent+=c; } },
   bizUp(id,i){ const o=S.biz[id]; if (!o) return; const L=migrateLocs(o); i=+i; if (!(i>=0 && i<L.length) || L[i]>=5) return; const c=upCost(id,L[i]); if (!spend(c,"buy",`Upgraded ${BIZM[id].n} #${i+1} to level ${L[i]+1}`)) return; L[i]++; o.spent+=c; },
-  crewHire(arg){ const [k,v,pp] = String(arg).split("|"), p = +pp||0, a = parseAmt(v), fee = crewFee(a,p), w = CREW[k]; if (!w || a < 1 || crewJob(k) || fee > S.cash + .005) return; if (!spend(fee,"buy",`${w.who}'s fee (${w.role.toLowerCase()})`)) return; S.crew = S.crew||{}; S.crew[k] = {left:a, spent:0, n:0, next:Date.now(), ms:CREW_PACE[p][0]*1000}; crewAmt = ""; crewStep(Date.now()); toast(`${w.e} ${w.who} is on it`); },
+  crewHire(arg){ const [k,v,pp] = String(arg).split("|"), p = +pp||0, a = parseAmt(v), fee = crewFee(a,p), w = CREW[k]; if (!w || a < 1 || crewJob(k) || fee > S.cash + .005) return; if (a + fee > S.cash + .005){ toast(`You need ${money(a+fee)}: the budget plus the ${money(fee)} fee`); return; } if (!spend(fee,"buy",`${w.who}'s fee (${w.role.toLowerCase()})`)) return; S.crew = S.crew||{}; S.cash -= a; S.crew[k] = {left:a, held:true, spent:0, n:0, next:Date.now(), ms:CREW_PACE[p][0]*1000}; crewAmt = ""; crewStep(Date.now()); toast(`${w.e} ${w.who} is on it`); },
   crewStop(k){ const j = crewJob(k); if (!j) return; crewDone(k); },
   bizBuyN(id,k){ for (let i=0;i<k;i++){ const o=S.biz[id]; if ((o?o.n:0)>=25 || unitCost(id)>S.cash+1e-6) break; A.bizBuy(id); } },
   bizSellN(id,k){ for (let i=0;i<k && S.biz[id];i++) A.bizSell(id); },
@@ -2659,12 +2660,12 @@ function crewTop(k){
   const f = setBonus()*vehBonus()*homeBonus()*lifePow(), out = [];
   Object.keys(S.biz).forEach(id => { const b = BIZM[id], L = migrateLocs(S.biz[id]); let i = -1; L.forEach((l,j) => { if (l < 5 && (i < 0 || l < L[i])) i = j; }); if (i < 0) return; const gain = b.rev*.5*f - b.exp*.3; if (gain <= 0) return; const c = upCost(id,L[i]); out.push({id, i, c, pay:c/gain}); });
   return out.sort((a,b) => a.pay-b.pay).slice(0,3); }
-function crewDone(k){ const j = crewJob(k), w = CREW[k]; S.crew[k] = null; S.crewLast = S.crewLast||{}; S.crewLast[k] = {n:j.n, spent:j.spent, left:j.left}; toast(`${w.e} ${w.who} is done: ${j.n} ${w.unit}${j.n===1?"":"s"} for ${money(j.spent)}. ${money(j.left)} of the budget went unused`); }
-function crewStep(t){ let did = false; ["b","u"].forEach(k => { const j = crewJob(k); if (!j) return; let g = 0;
+function crewDone(k){ const j = crewJob(k), w = CREW[k]; if (j.held && j.left > 0) S.cash += j.left; S.crew[k] = null; S.crewLast = S.crewLast||{}; S.crewLast[k] = {n:j.n, spent:j.spent, left:j.left}; toast(`${w.e} ${w.who} is done: ${j.n} ${w.unit}${j.n===1?"":"s"} for ${money(j.spent)}. ${money(j.left)} of the budget went unused`); }
+function crewStep(t){ let did = false; ["b","u"].forEach(k => { const j = crewJob(k); if (!j) return; let g = 0; if (!j.held){ const h = Math.min(j.left, Math.max(0,S.cash)); S.cash -= h; j.left = h; j.held = true; }
   while (j.next <= t && g++ < 600){ const p = crewTop(k).filter(x => x.c*(1+CREW_CUT) <= j.left + 1e-6).sort((x,y) => y.c - x.c)[0]; if (!p){ crewDone(k); did = true; return; }
-    if (p.c*(1+CREW_CUT) > S.cash + 1e-6){ j.next = t + (j.ms||MIN); break; }
+    const cut = Math.round(p.c*CREW_CUT*100)/100; S.cash += p.c + cut;
     if (k === "b") A.bizBuy(p.id); else A.bizUp(p.id, p.i);
-    const cut = Math.round(p.c*CREW_CUT*100)/100; spend(cut,"buy",`${CREW[k].who}'s ${CREW_CUT*100}% cut`); j.left -= p.c + cut; j.spent += p.c + cut; j.cut = (j.cut||0) + cut; j.n++; j.next += (j.ms||MIN); did = true; } });
+    spend(cut,"buy",`${CREW[k].who}'s ${CREW_CUT*100}% cut`); j.left -= p.c + cut; j.spent += p.c + cut; j.cut = (j.cut||0) + cut; j.n++; j.next += (j.ms||MIN); did = true; } });
   return did; }
 function crewCard(){ return ["b","u"].map(k => { const w = CREW[k], j = crewJob(k); return `<button class="msg" data-act="crew" data-arg="${k}" style="margin-bottom:8px"><b>${w.e} ${w.who} · ${w.role}</b><span>${j ? `<span data-live="crew:${k}"></span> ›` : "Hire ›"}</span></button>`; }).join("") + `<div style="height:2px"></div>`; }
 function sheetCrew(k){ return () => { const w = CREW[k], j = crewJob(k), a = parseAmt(crewAmt), l = S.crewLast && S.crewLast[k];
@@ -2672,7 +2673,7 @@ function sheetCrew(k){ return () => { const w = CREW[k], j = crewJob(k), a = par
   if (j) return head + `<div class="lines"><div><span>Budget left</span><b class="num">${money(j.left)}</b></div><div><span>${w.unit[0].toUpperCase()+w.unit.slice(1)}s bought</span><b>${j.n}</b></div><div><span>Spent so far</span><b class="num">${money(j.spent)}</b></div><div><span>${w.who}'s cut so far</span><b class="num">${money(j.cut||0)}</b></div><div><span>Next buy in</span><b data-live="crewn:${k}"></b></div></div>
     <p class="note">${w.who} takes the priciest of the top 3 by payback each time and stops when none of them fit what's left. If your cash runs short, they wait and try again.</p>
     <button class="btn" data-act="crewStop" data-arg="${k}" style="background:var(--red,#e5484d);color:#fff">Fire ${w.who}</button>`;
-  return head + `<p class="note">Give ${w.who} a budget. On the schedule you pick, ${w.who} ${w.does}, always the priciest of the 3 that pay themselves back fastest right now. The job ends when none of those 3 fit what's left of the budget. The money stays in your cash until it's spent. Their cut comes out of the budget.</p>
+  return head + `<p class="note">Give ${w.who} a budget. On the schedule you pick, ${w.who} ${w.does}, always the priciest of the 3 that pay themselves back fastest right now. The job ends when none of those 3 fit what's left of the budget. The budget comes out of your cash when you hire, and anything unused comes back when the job ends. Their cut comes out of the budget.</p>
   <div class="lbl">How often</div><select id="crewpace" style="width:100%;padding:12px;margin-bottom:10px;border-radius:12px;background:var(--surface2);color:var(--text);border:1px solid var(--line);font:700 14px var(--body)">${CREW_PACE.map((x,i)=>`<option value="${i}" ${crewPace===i?"selected":""}>${x[2]} · ${x[1]}x the advisor rate</option>`).join("")}</select>
   <div class="lines"><div><span>Advisor's Top 3 rate</span><b class="num">${money(advFee(3))}</b></div><div><span>${w.who}'s fee up front</span><b>${CREW_PACE[crewPace][1]}x that</b></div><div><span>Plus on every buy</span><b>${CREW_CUT*100}% cut</b></div><div><span>Up front at this pace</span><b class="num">${money(crewFee(a))}</b></div><div><span>Your cash</span><b class="num">${money(S.cash)}</b></div></div>
   <div class="amtrow" style="margin:12px 0 8px"><span class="dollar">$</span><input id="crewamt" type="text" inputmode="decimal" placeholder="Type a budget" value="${esc(crewAmt)}" autocomplete="off"><button class="btn gold" data-act="crewC" data-arg="${k}">Hire</button></div>
