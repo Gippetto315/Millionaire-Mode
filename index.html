@@ -1914,7 +1914,7 @@ function rowHtml(o){ const th = typeof o.arg === "string" ? thingOf(o.arg) : nul
     <div class="rmain"><strong>${esc(o.title)}</strong><span>${o.sub}</span></div>
     <div class="rside">${o.right||""}</div></button>`;
 }
-function kv(pairs){ return `<div class="kv">${pairs.map(([k,v])=>`<div><span>${k}</span><b class="num">${v}</b></div>`).join("")}</div>`; }
+function kv(pairs){ return `<div class="kv">${pairs.map(([k,v,act])=>`<div${act?` data-act="${act}" style="cursor:pointer"`:""}><span>${k}</span><b class="num">${v}</b></div>`).join("")}</div>`; }
 
 function sparkSvg(vals, color, times, tStart){
   if (vals.length < 2) vals = [vals[0]||0, vals[0]||0];
@@ -2042,7 +2042,8 @@ const LIVE = {
   gph: () => signed(grossHour()),
   nph: () => signed(netHour()),
   lcash: () => { ownCash(); return money(S.lb||0); },
-  savOut: () => { const ai=document.getElementById("savamt"), di=document.getElementById("savdays"), amt=parseAmt(ai?ai.value:savAmt), dd=parseInt(di?di.value:savDays), d=dd>=1&&dd<=30?dd:savDays; return amt>=.01 ? money(amt*(1+savRate(d)))+" · +"+money(amt*savRate(d)) : "Type an amount below"; },
+  savOut: () => { const ai=document.getElementById("savamt"), di=document.getElementById("savdays"), amt=parseAmt(ai?ai.value:savAmt), dd=parseInt(di?di.value:savDays), d=dd>=1&&dd<=30?dd:savDays; return amt>=.01 ? money(amt*(1+savRate(d))) : "Type an amount below"; },
+  savGain: () => { const ai=document.getElementById("savamt"), di=document.getElementById("savdays"), amt=parseAmt(ai?ai.value:savAmt), dd=parseInt(di?di.value:savDays), d=dd>=1&&dd<=30?dd:savDays; return amt>=.01 ? "+"+money(amt*savRate(d)) : "$0.00"; },
   dripT: () => { const g=graceLoans(); return g.length ? dur(Math.max(0,Math.min(...g.map(l=>dripEnd(l)-Date.now())))) : ""; },
   dripD: () => { const d=dripLoans(); return d.length ? dur(Math.max(0,Math.min(...d.map(l=>dripEnd(l)-Date.now())))) : ""; },
   dripL: () => money(dripLoans().reduce((a,l)=>a+l.d,0)),
@@ -2711,7 +2712,7 @@ function sheetBank(){ return () => { const d=S.debt||0, room=loanRoom(), pay=Mat
   <p class="note">Your money earns interest every hour, even while you're away, and it compounds. The longer it sits, the better the rate: Basic 6% a day, Silver 7.2% after 2 days, Gold 8.4% after 5 days, Platinum 9.6% after 10 days. Higher tiers also boost your business income (Silver +1.5%, Gold +3%, Platinum +5%) while the account holds at least 5% of your net worth. You can't save while you owe a loan. Add as much as you like and your tier stays. Take out more than 10% and you drop one tier, not back to zero. Empty it and you start over.</p>
   <div class="lbl">Vaults · lock it for a better rate</div>
   ${(S.sav||[]).length?`<div class="lines">${S.sav.map((v,i)=>`<div><span>${money(v.p)} · ${v.d} day${v.d>1?"s":""} at ${(v.r*100).toFixed(1).replace(/\.0$/,"")}%<br><small style="color:var(--muted)">Pays ${money(v.p*(1+v.r))} in ${dur(v.end-Date.now())}</small></span><button class="btn ghost" data-act="savBreak" data-arg="${i}" style="padding:6px 14px;flex:none;width:auto;height:auto;min-height:0;align-self:center">Break</button></div>`).join("")}</div>`:`<p class="note" style="margin-top:0">Nothing saved yet.</p>`}
-  ${kv([["Locked in savings",money(savLocked())],["Interest waiting",`<span class="up">${money((S.sav||[]).reduce((x,v)=>x+v.p*v.r,0))}</span>`],["Your own cash",money(Math.max(0,ownCash()))],["Loan money (can't be saved)",money(S.lb||0)],["You can deposit",money(Math.max(0,Math.min(ownCash(),savCap())))],["Rate for "+savDays+" day"+(savDays>1?"s":""),(savRate(savDays)*100).toFixed(1).replace(/\.0$/,"")+"%"],["You walk away with",`<span class="up" data-live="savOut">${LIVE.savOut()}</span>`]])}
+  ${kv([["Locked in savings",money(savLocked())],["Interest waiting",`<span class="up">${money((S.sav||[]).reduce((x,v)=>x+v.p*v.r,0))}</span>`],["Your own cash",money(Math.max(0,ownCash()))],["Loan money (can't be saved)",money(S.lb||0)],["You can deposit",money(Math.max(0,Math.min(ownCash(),savCap())))],["Rate for "+savDays+" day"+(savDays>1?"s":""),(savRate(savDays)*100).toFixed(1).replace(/\.0$/,"")+"%"],["Total you get back <span class=\"info\">i</span>",`<span class="up" data-live="savOut">${LIVE.savOut()}</span>`,"savinfo"],["Of that, interest earned <span class=\"info\">i</span>",`<span class="up" data-live="savGain">${LIVE.savGain()}</span>`,"savinfo"]])}
   <div class="btns three" style="margin-top:8px">${[1,3,7,14,30].map(x=>`<button class="btn stk ${x===savDays?"":"ghost"}" data-act="savDays" data-arg="${x}"><span>${x}d</span><small>${(savRate(x)*100).toFixed(1).replace(/\.0$/,"")}%</small></button>`).join("")}</div>
   <div class="amtrow"><span class="dollar">$</span><input id="savamt" type="text" inputmode="decimal" placeholder="Amount to lock away" value="${esc(savAmt)}" autocomplete="off"><button class="btn" data-act="savPutC">Save</button></div>
   <div class="amtrow"><span class="dollar" style="font-size:12px">days</span><input id="savdays" type="text" inputmode="numeric" placeholder="1 to 30" value="${savDays}" autocomplete="off"></div>
@@ -2963,6 +2964,13 @@ document.addEventListener("click", e => {
     case "acctBlocked": bankTab="loans"; drawSheet(); break;
     case "acctWd": acctAmtV=""; run(()=>A.acctWd(arg)); break;
     case "savDays": savDays=+arg; drawSheet(); break;
+    case "savinfo": { const ai = document.getElementById("savamt"), di = document.getElementById("savdays"), amt = parseAmt(ai ? ai.value : savAmt), dd = parseInt(di ? di.value : savDays), d = dd>=1&&dd<=30 ? dd : savDays, r = savRate(d), dr = Math.exp(Math.log(1+r)/d)-1;
+      openSheet(() => `<div class="shead"><div class="tile gold">🏦</div><div><h3>Where that number comes from</h3><p>${d}-day savings lock</p></div></div>
+      <div class="lines"><div><span>You lock in</span><b class="num">${amt>=.01?money(amt):"Type an amount"}</b></div><div><span>Lock length</span><b class="num">${d} day${d>1?"s":""}</b></div><div><span>Total rate for ${d}d</span><b class="num up">${(r*100).toFixed(1).replace(/\.0$/,"")}%</b></div>${amt>=.01?`<div><span>Interest earned</span><b class="num up">+${money(amt*r)}</b></div><div><span>You walk away with</span><b class="num up">${money(amt*(1+r))}</b></div>`:""}</div>
+      <p class="note"><b>The math:</b> your money earns interest every day, and each day's interest earns interest too (compounding). The daily rate starts at 10% on a 1-day lock and climbs to 13% a day on a 30-day lock, so longer locks pay a higher rate every day.</p>
+      <p class="note">${d}-day lock: about ${(dr*100).toFixed(1)}% a day for ${d} days.${amt>=.01?` ${money(amt)} × ${(1+r).toFixed(2)} = ${money(amt*(1+r))}. The big number is mostly that compounding.`:""}</p>
+      <p class="note">Nothing is paid until the lock ends. The game treats one real day as roughly two years of your character's life, so this is a long investment squeezed into a month. The money also has to be your own cash, not loan money.</p>
+      <button class="btn ghost" data-act="close" style="width:100%">Got it</button>`); } break;
     case "savPut": savAmt=""; run(()=>A.savPut(arg)); break;
     case "savBreak": run(()=>A.savBreak(arg)); break;
     case "devopen": devPick=-1; devAt=0; openSheet(sheetDev()); break;
