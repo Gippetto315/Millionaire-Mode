@@ -357,7 +357,7 @@ body.shake{animation:celshake .5s linear 6}
 <script>
 "use strict";
 /* ================= helpers ================= */
-const H = 3600000, MIN = 60000, CAP = 49.99 * H, KEY = "mm-save-v1";
+const H = 3600000, MIN = 60000, CAP = 72.99 * H, KEY = "mm-save-v1";
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 function h32(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;return h>>>0}
@@ -2071,12 +2071,23 @@ function maybeVacant(t){
     choices:[{label: n===1 ? "Rent it out" : `Rent all ${n} out`, run(){ empty.forEach(p => { p.rented = true; delete p.idle; delete p.idleNote; }); return n===1 ? `${one.name} is back on the market and rented.` : `All ${n} properties are back on the market and rented.`; }},
              {label:"Leave them empty", run(){ return "Okay. I'll leave them be."; }}]});
 }
+/* events come in local-time windows: one between 8am-2pm, a 50/50 one between 2pm-8pm, one overnight 8pm-8am */
+const EV_SLOTS = [[8,14,1],[14,20,.5],[20,32,1]];
+function evPlan(from){
+  const d0 = new Date(from); d0.setHours(0,0,0,0);
+  for (let day = 0; day < 4; day++) for (const [a,b,p] of EV_SLOTS){
+    const st = new Date(d0); st.setDate(d0.getDate()+day); const s0 = st.getTime() + a*H, e0 = st.getTime() + b*H;
+    if (e0 <= from + 60000) continue; if (Math.random() >= p) continue;
+    const lo = Math.max(s0, from); S.nextEv = lo + Math.random()*(e0-lo); S.evEnd = e0; return; }
+}
 function maybeEvent(t){
+  if (!S.evSlot1 || !S.evEnd){ S.evSlot1 = 1; evPlan(t); }
   if (t < S.nextEv || sheetOpen()) return;
+  if (t > S.evEnd){ evPlan(t); return; }
   /* bad luck is rare: never twice in a row, and at most one mishap every 30-48 hours */
   const badOk = !S.lastBad || t - S.lastBad > (30+Math.random()*18)*H;
   const pool = EVENTS.filter(e => e.ok() && e.id !== S.lastEv && (!e.bad || badOk));
-  S.nextEv = t + (45+Math.random()*45)*MIN / (1 + Math.min(24, ownedBiz().length)/24);
+  evPlan(S.evEnd);
   if (!pool.length) return;
   let r = Math.random()*pool.reduce((a,e)=>a+e.w,0), pk = pool[0];
   for (const e of pool){ if ((r-=e.w) < 0){ pk=e; break; } }
@@ -2164,7 +2175,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796066975";
+const BUILD = "1796082435";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2751,7 +2762,7 @@ function showWelcome(inc, gap){
   if (Math.abs(inc.total) < .01) return;
   openSheet(() => `<div class="welcome">WELCOME BACK</div>
     <div class="big num ${inc.total>=0?"up":"down"}">${signed(inc.total)}</div>
-    <p class="sub">You ${inc.total>=0?"earned":"spent"} this while you were away for ${dur(gap)}${gap>CAP&&!S.nocap?" (capped at "+Math.round(CAP/H)+" hours)":""}.</p>
+    <p class="sub">You ${inc.total>=0?"earned":"spent"} this while you were away for ${dur(gap)}${gap>CAP&&!S.nocap?" (capped at 72 hours)":""}.</p>
     <div class="lines" style="margin-bottom:10px"><div><span><b>Added</b></span><b class="num up">${signed(inc.lines.reduce((x,[,a])=>x+(a>0?a:0),0))}</b></div><div><span><b>Lost</b></span><b class="num down">${signed(inc.lines.reduce((x,[,a])=>x+(a<0?a:0),0))}</b></div></div>
     <div class="lines">${inc.lines.map(([n,a])=>`<div><span>${esc(n)}</span><b class="num ${a>=0?"up":"down"}">${signed(a)}</b></div>`).join("")}</div>
     <button class="btn" data-act="close">Collect</button>`, true);
@@ -2761,7 +2772,7 @@ function showWelcome(inc, gap){
 const GUIDE = [
   {tab:null,e:"💰",t:"Welcome to Millionaire Mode",p:"Start with $100. Turn it into $1 billion.",l:[
     "<b>Net worth</b> is your score: your cash plus everything you own.",
-    "Businesses and rentals <b>earn money every second</b>, even with the app closed (up to 48 hours).",
+    "Businesses and rentals <b>earn money every second</b>, even with the app closed (up to 72 hours).",
     "Every choice can make you money <b>or lose it</b>. Nothing here is real money."]},
   {tab:"home",e:"🏠",t:"Home",p:"Your empire at a glance.",l:[
     "<b>Net worth</b> is everything you own plus your cash. Tap it to see the breakdown. The gold bar shows how close you are to your next rank.",
