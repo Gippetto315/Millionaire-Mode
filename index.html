@@ -1403,10 +1403,10 @@ let poOpen = {};
 let voOpen = {};
 function ownVehList(veh, row){ const t = Date.now(); if (veh.length <= 4) return `<div class="list">${veh.map(row).join("")}</div>`;
   return `<div style="display:flex;flex-direction:column;gap:6px">${VCATS.map(g => { const ls = veh.filter(i=>vCat(i.id)===g); if (!ls.length) return ""; const o = !!voOpen[g], v = ls.reduce((a,i)=>a+itemVal(i,t),0), inc = ls.reduce((a,i)=>a+(i.rent?carRent(i,t):0),0);
-    return `<button class="msg${o?" open":""}" data-act="vocat" data-arg="${esc(g)}"><b>${g}${grpDot(ls)}</b><span>${ls.length} · ${nwMoney(v)}${inc>.005?" · "+signed(inc)+"/h":""} ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(row).join("")}</div>`:""); }).join("")}</div>`; }
+    return `<button class="msg${o?" open":""}" data-act="vocat" data-arg="${esc(g)}"><b>${g}${grpDot(ls)}</b><span>${ls.length} · ${nwMoney(v)}${inc>.005?` · <span class="up">${signed(inc)}/h</span>`:""} ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(row).join("")}</div>`:""); }).join("")}</div>`; }
 function ownPropList(row){ const t = Date.now(); if (S.props.length <= 4) return `<div class="list">${S.props.map(row).join("")}</div>`;
   return `<div style="display:flex;flex-direction:column;gap:6px">${PCATS.map(g => { const ls = S.props.filter(p=>hcat(p)===g); if (!ls.length) return ""; const o = !!poOpen[g], v = ls.reduce((a,p)=>a+propVal(p,t),0), inc = ls.reduce((a,p)=>a+(p.rented&&!(p.renoUntil>t)?propRent(p,t):0)-propCost(p),0);
-    return `<button class="msg${o?" open":""}" data-act="pocat" data-arg="${esc(g)}"><b>${g}${grpDot(ls)}</b><span>${ls.length} · ${nwMoney(v)} · ${signed(inc)}/h ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(row).join("")}</div>`:""); }).join("")}</div>`; }
+    return `<button class="msg${o?" open":""}" data-act="pocat" data-arg="${esc(g)}"><b>${g}${grpDot(ls)}</b><span>${ls.length} · ${nwMoney(v)} · <span class="${inc>=0?"up":"down"}">${signed(inc)}/h</span> ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(row).join("")}</div>`:""); }).join("")}</div>`; }
 const vCat = id => VCATS.find(c => VSET[c] && VSET[c].split(" ").includes(id)) || "Cars";
 /* aircraft don't take a car slot or help the side hustle: the best one you fly adds its own business bonus, since you reach every location faster */
 ITEMS.forEach(i => { if (i.c==="veh" && VSET["Aircraft"].split(" ").includes(i.id)){ const g = i.g||0; i.ab = g<=4 ? 4 : g<=6 ? 6 : g<=8 ? 9 : 12; delete i.vb; } });
@@ -2075,7 +2075,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796042747";
+const BUILD = "1796043063";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
