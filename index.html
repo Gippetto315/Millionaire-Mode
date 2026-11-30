@@ -1982,6 +1982,19 @@ const EVENTS = [
 ];
 function topBiz(){ return ownedBiz().sort((a,c)=>bizNetAt(c,Date.now())-bizNetAt(a,Date.now()))[0]; }
 let evOpen=false;
+const VAC_YEARS = 15, VAC_MS = VAC_YEARS*12*H;
+function maybeVacant(t){
+  if (!S.pm || sheetOpen()) return;
+  const empty = [];
+  S.props.forEach(p => { if (p.rented || isHome(p.uid) || p.renoUntil > t){ delete p.idle; delete p.idleNote; return; } if (p.idle == null) p.idle = t; if (!p.idleNote && t - p.idle >= VAC_MS) empty.push(p); });
+  if (!empty.length) return;
+  empty.forEach(p => p.idleNote = t);
+  const n = empty.length, one = empty[0], yrs = Math.floor((t - one.idle)/(12*H));
+  showEvent({icon:"🧑‍💼",title:"Property manager",gold:1,
+    text: n===1 ? `${one.name} has sat unrented for ${yrs} years. It's earning nothing while you still pay to keep it up. Want me to put it back on the market?` : `${n} of your properties have sat unrented for ${VAC_YEARS}+ years, including ${one.name}. They earn nothing while you still pay to keep them up. Want me to put them back on the market?`,
+    choices:[{label: n===1 ? "Rent it out" : `Rent all ${n} out`, run(){ empty.forEach(p => { p.rented = true; delete p.idle; delete p.idleNote; }); return n===1 ? `${one.name} is back on the market and rented.` : `All ${n} properties are back on the market and rented.`; }},
+             {label:"Leave them empty", run(){ return "Okay. I'll leave them be."; }}]});
+}
 function maybeEvent(t){
   if (t < S.nextEv || sheetOpen()) return;
   /* bad luck is rare: never twice in a row, and at most one mishap every 30-48 hours */
@@ -2075,7 +2088,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796050965";
+const BUILD = "1796051618";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3224,6 +3237,7 @@ function tick(){
   if (gap > 5*MIN && !sheetOpen()) showWelcome(r.inc, gap);
   if (r.changed && (tab==="invest" || tab==="auctions")) needRender = true;
   if (win(t) !== win(t-1000) && (tab==="market"||tab==="home")) needRender = true;
+  maybeVacant(t);
   maybeEvent(t);
   lifeCheck();
   if (needRender && !sliding && !pressing) render(); else liveTick();
