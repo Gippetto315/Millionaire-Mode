@@ -2075,7 +2075,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796046406";
+const BUILD = "1796050965";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2185,7 +2185,7 @@ const LIVE = {
   nextms: () => { const r=rankIdx(); return r>=RANKS.length-1 ? "Top rank reached. Keep building." : `${money(Math.max(0,RANKS[r+1][0]-netWorth()))} to ${RANKS[r+1][1]}`; },
   hustle: () => { const w = 60000-(Date.now()-S.shiftAt); return w>0 ? `Ready in ${dur(w)}` : `Work a shift (+${money(hustlePay())})`; },
   hstreak: () => hsUrgent() ? `⏱️ Clock in within ${dur(HS_GRACE-(Date.now()-S.shiftAt))} to keep it going` : hsOT() ? (S.hsOT > HS_OT ? `⏰ Overtime x1.5 · ${S.hsOT-HS_OT} left, then double time` : `🔥 Double time x2 · ${S.hsOT} shift${S.hsOT===1?"":"s"} left`) : (hsAlive() && (S.hsStreak||0) > 0 ? `Streak ${S.hsStreak}/${HS_STREAK} · overtime at ${HS_STREAK}` : `${HS_STREAK} shifts in a row starts overtime`),
-  crewopt: i => `${CREW_PACE[+i][2]} · ${money(crewFee(parseAmt(crewAmt)||0,+i))} fee`,
+  crewopt: i => `${CREW_PACE[+i][2]} · ${money(crewFee(parseAmt(crewAmt)||0,+i))} one-time fee`,
   crewmin: k => `Minimum budget: ${money(crewMin(k))}`,
   crewfee: () => { const a = parseAmt(crewAmt)||0; return money(crewFee(a)); },
   crewleft: () => { const a = parseAmt(crewAmt)||0; return money(Math.max(0, a-crewFee(a))); },
@@ -2861,7 +2861,7 @@ function sheetCrew(k){ return () => { const w = CREW[k], j = crewJob(k), a = par
     <button class="btn" data-act="crewStop" data-arg="${k}" style="background:var(--red,#e5484d);color:#fff">Fire ${w.who}</button>`;
   return head + `<p class="note">Give ${w.who} a budget. On the schedule you pick, ${w.who} ${w.does}, always the priciest of the 3 that pay themselves back fastest right now. The job ends when none of those 3 fit what's left of the budget. The budget comes out of your cash when you hire, and anything unused comes back when the job ends. The fee and their cut come out of the budget too, so the number you type is the most you'll ever spend.</p>
   <div class="lbl">How often</div><select id="crewpace" style="width:100%;padding:12px;margin-bottom:10px;border-radius:12px;background:var(--surface2);color:var(--text);border:1px solid var(--line);font:700 14px var(--body)">${CREW_PACE.map((x,i)=>`<option value="${i}" ${crewPace===i?"selected":""} data-live="crewopt:${i}">${LIVE.crewopt(i)}</option>`).join("")}</select>
-  <div class="lines"><div><span>Upfront fee</span><b>${money(crewBase(crewPace))} flat</b></div><div><span>Plus on every buy</span><b>${CREW_CUT*100}% cut</b></div><div><span>Fee at this pace (from your budget)</span><b class="num" data-live="crewfee">${LIVE.crewfee()}</b></div><div><span>Left to spend</span><b class="num" data-live="crewleft">${LIVE.crewleft()}</b></div><div><span>Your cash</span><b class="num">${money(S.cash)}</b></div></div>
+  <div class="lines"><div><span>Upfront fee</span><b>${money(crewBase(crewPace))}, paid once when you hire</b></div><div><span>Plus on every buy</span><b>${CREW_CUT*100}% cut</b></div><div><span>One-time fee at this pace (from your budget)</span><b class="num" data-live="crewfee">${LIVE.crewfee()}</b></div><div><span>Left to spend</span><b class="num" data-live="crewleft">${LIVE.crewleft()}</b></div><div><span>Your cash</span><b class="num">${money(S.cash)}</b></div></div>
   <div class="amtrow" style="margin:12px 0 8px"><span class="dollar">$</span><input id="crewamt" type="text" inputmode="decimal" placeholder="Type a budget" value="${esc(crewAmt)}" autocomplete="off"><button class="btn gold" data-act="crewC" data-arg="${k}" data-crewhire="${k}" ${(parseAmt(crewAmt)||0)<crewMin(k)?"disabled":""}>Hire</button></div><p class="note" style="margin:-2px 0 8px" data-live="crewmin:${k}">${LIVE.crewmin(k)}</p>
   ${l?`<div class="lbl">Last job</div><div class="lines"><div><span>${w.unit[0].toUpperCase()+w.unit.slice(1)}s bought</span><b>${l.n}</b></div><div><span>Spent</span><b class="num">${money(l.spent)}</b></div></div>`:""}`; }; }
 function sheetBank(){ return () => { const d=S.debt||0, room=loanRoom(), pay=Math.min(d,S.cash), f=cashFlow(), sg=x=>Math.abs(x)<.005?money(0):`<i style="font-style:normal" class="${x>=0?"up":"down"}">${signed(x)}</i>`;
