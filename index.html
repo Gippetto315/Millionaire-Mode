@@ -2071,7 +2071,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796041970";
+const BUILD = "1796042337";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2098,7 +2098,7 @@ function cashPop(btn){ const old = document.getElementById("cashpop"); btn.class
    <div class="r"><span>Coming in</span><b class="num up" data-live="cprate"></b></div>
    <div class="r"><span>Since you opened the app</span><b class="num up" data-live="cpsess"></b></div>
    <div class="bar"><i id="cpbar"></i></div>
-   <div class="r" style="margin-top:2px"><span>Next stop <b class="num">${money(g)}</b></span><b class="num" data-live="cpeta"></b></div>`;
+   <div class="r" style="margin-top:2px"><span>Account will reach <b class="num">${money(g)}</b></span><b class="num" data-live="cpeta"></b></div>`;
   document.body.appendChild(d); liveTick(); }
 document.addEventListener("click", e => { const c = e.target.closest("#cashchip"); if (c){ cashPop(c); return; } const p = document.getElementById("cashpop"); if (p && e.target.closest("[data-fx]")) return; if (p && (!e.target.closest("#cashpop") || e.target.closest("[data-act]"))) setTimeout(() => p.remove(), 0); }, true);
 function fxBurst(el, set, n, spread){ const r = el.getBoundingClientRect();
