@@ -1584,7 +1584,7 @@ const A = {
   bizUpLoc(id,i){ const o=S.biz[id]; if (!o) return; const L=migrateLocs(o); i=+i; if (!(i>=0 && i<L.length)) return; while (L[i]<5){ const c=upCost(id,L[i]); if (c>S.cash+1e-6 || !spend(c,"buy",`Upgraded ${BIZM[id].n} #${i+1} to level ${L[i]+1}`)) break; L[i]++; o.spent+=c; } },
   bizUp(id,i){ const o=S.biz[id]; if (!o) return; const L=migrateLocs(o); i=+i; if (!(i>=0 && i<L.length) || L[i]>=5) return; const c=upCost(id,L[i]); if (!spend(c,"buy",`Upgraded ${BIZM[id].n} #${i+1} to level ${L[i]+1}`)) return; L[i]++; o.spent+=c; },
   tipHire(){ const f = tipFee(); if (!spend(f,"spend",`${TIPSTER.who}, stock advisor (1 year)`)) return; S.tipsUntil = Math.max(Date.now(), S.tipsUntil||0) + TIP_YEAR; toast(`${TIPSTER.e} ${TIPSTER.who} is on the job. Tips will show up in Market news.`); },
-  crewHire(arg){ const [k,v,pp] = String(arg).split("|"), p = +pp||0, a = parseAmt(v), fee = crewFee(a,p), w = CREW[k]; if (!w || a < 1 || crewJob(k) || a <= fee + .005) return; if (a > S.cash + .005){ toast(`You only have ${money(S.cash)}`); return; } S.crew = S.crew||{}; S.cash -= a; tx("buy",`${w.who}'s fee (${w.role})`,-fee); S.crew[k] = {left:Math.round((a-fee)*100)/100, held:true, spent:0, n:0, next:Date.now(), ms:CREW_PACE[p][0]*1000}; crewAmt = ""; crewStep(Date.now()); toast(`${w.e} ${w.who} is on it`); },
+  crewHire(arg){ const [k,v,pp] = String(arg).split("|"), p = +pp||0, a = parseAmt(v), fee = crewFee(a,p), w = CREW[k]; if (!w || a < 1 || crewJob(k)) return; if (a > S.cash + .005){ toast(`You only have ${money(S.cash)}`); return; } S.crew = S.crew||{}; S.cash -= a; S.crew[k] = {cr:crewCut(p), left:Math.round(a*100)/100, held:true, spent:0, n:0, next:Date.now(), ms:CREW_PACE[p][0]*1000}; crewAmt = ""; crewStep(Date.now()); toast(`${w.e} ${w.who} is on it`); },
   advSwap(id){ if (!advActive()) return; const f = advSwapFee(); if (!spend(f,"buy",`Advisor swap: ${BIZM[id].n}`)) return; S.advSkip = (S.advSkip||[]).concat(id); toast(`🔄 ${BIZM[id].n} dropped. Ren found the next best`); },
   crewStop(k){ const j = crewJob(k); if (!j) return; crewDone(k); },
   bizBuyN(id,k){ for (let i=0;i<k;i++){ const o=S.biz[id]; if ((o?o.n:0)>=25 || unitCost(id)>S.cash+1e-6) break; A.bizBuy(id); } },
@@ -2164,7 +2164,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796056076";
+const BUILD = "1796066139";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2274,8 +2274,9 @@ const LIVE = {
   nextms: () => { const r=rankIdx(); return r>=RANKS.length-1 ? "Top rank reached. Keep building." : `${money(Math.max(0,RANKS[r+1][0]-netWorth()))} to ${RANKS[r+1][1]}`; },
   hustle: () => { const w = 60000-(Date.now()-S.shiftAt); return w>0 ? `Ready in ${dur(w)}` : `Work a shift (+${money(hustlePay())})`; },
   hstreak: () => hsUrgent() ? `⏱️ Clock in within ${dur(HS_GRACE-(Date.now()-S.shiftAt))} to keep it going` : hsOT() ? (S.hsOT > HS_OT ? `⏰ Overtime x1.5 · ${S.hsOT-HS_OT} left, then double time` : `🔥 Double time x2 · ${S.hsOT} shift${S.hsOT===1?"":"s"} left`) : (hsAlive() && (S.hsStreak||0) > 0 ? `Streak ${S.hsStreak}/${HS_STREAK} · overtime at ${HS_STREAK}` : `${HS_STREAK} shifts in a row starts overtime`),
-  crewopt: i => `${CREW_PACE[+i][2]} · ${money(crewFee(parseAmt(crewAmt)||0,+i))} one-time fee`,
+  crewopt: i => `${CREW_PACE[+i][2]} · ${Math.round(crewCut(+i)*1000)/10}% per buy`,
   crewmin: k => `Minimum budget: ${money(crewMin(k))}`,
+  crewcut: () => `${Math.round(crewCut()*1000)/10}% of every buy or upgrade`,
   crewfee: () => { const a = parseAmt(crewAmt)||0; return money(crewFee(a)); },
   crewleft: () => { const a = parseAmt(crewAmt)||0; return money(Math.max(0, a-crewFee(a))); },
   tipleft: () => dur(Math.max(0,(S.tipsUntil||0)-Date.now())),
@@ -2929,9 +2930,9 @@ function sheetOffshore(){ return () => { if (off.warn){ const t = Date.now(), pr
 /* hired crew: a business manager opens locations and an upgrade chief buys upgrades, one a minute, until their budget can't cover any of the top 3 picks */
 let crewAmt = "";
 const CREW = { b:{who:"Vince",last:"Moretti",role:"Business Manager",e:"🧑‍💼",unit:"location",does:"opens a new location"}, u:{who:"Tess",last:"Whitaker",role:"Upgrade Chief",e:"👷‍♀️",unit:"upgrade",does:"buys an upgrade"} };
-const CREW_PACE = [[60,1,"Every minute"],[30,1.5,"Every 30 seconds"],[15,2,"Every 15 seconds"]], CREW_CUT = .10; let crewPace = 2;
+const CREW_PACE = [[60,1,"Every minute"],[30,1.5,"Every 30 seconds"],[15,2,"Every 15 seconds"]], CREW_CUT = .12, CREW_CUTS = [.12,.15,.18], crewCut = p => CREW_CUTS[p===undefined?crewPace:p]; let crewPace = 2;
 /* crew fee: never cheaper than the Top 3 advisor (they do his job and act on it), scaled by pace, and big budgets pay a share on top */
-const CREW_FEE = .03, CREW_PP = [.01,.015,.02], crewBase = p => Math.round(advFee(4)*[1,1.15,1.3][p]), crewFee = (a,p) => { p = p===undefined?crewPace:p; return Math.max(25, crewBase(p)); }, crewMin = k => { const c = crewTop(k).map(x=>x.c); return Math.ceil((crewFee(0) + (c.length ? Math.min(...c)*(1+CREW_CUT) : 0))*100)/100; }, crewJob = k => S.crew && S.crew[k];
+const CREW_FEE = .03, CREW_PP = [.01,.015,.02], crewBase = p => Math.round(advFee(4)*[1,1.15,1.3][p]), crewFee = () => 0, crewMin = k => { const c = crewTop(k).map(x=>x.c); return Math.ceil(((c.length ? Math.min(...c)*(1+crewCut()) : 0))*100)/100; }, crewJob = k => S.crew && S.crew[k];
 function crewTop(k){
   if (k === "b") return BIZ.filter(b => b.t <= S.lvl && (S.biz[b.id]?S.biz[b.id].n:0) < 25 && newLocNet(b.id) > 0).map(b => ({id:b.id, c:unitCost(b.id), pay:unitCost(b.id)/newLocNet(b.id)})).sort((a,b) => a.pay-b.pay).slice(0,3);
   const f = setBonus()*vehBonus()*homeBonus()*lifePow(), out = [];
@@ -2939,10 +2940,10 @@ function crewTop(k){
   return out.sort((a,b) => a.pay-b.pay).slice(0,3); }
 function crewDone(k){ const j = crewJob(k), w = CREW[k]; if (j.held && j.left > 0) S.cash += j.left; S.crew[k] = null; S.crewLast = S.crewLast||{}; S.crewLast[k] = {n:j.n, spent:j.spent, left:j.left}; toast(`${w.e} ${w.who} is done: ${j.n} ${w.unit}${j.n===1?"":"s"} for ${money(j.spent)}. ${money(j.left)} of the budget went unused`); }
 function crewStep(t){ let did = false; ["b","u"].forEach(k => { const j = crewJob(k); if (!j) return; let g = 0; if (!j.held){ const h = Math.min(j.left, Math.max(0,S.cash)); S.cash -= h; j.left = h; j.held = true; }
-  while (j.next <= t && g++ < 600){ const p = crewTop(k).filter(x => x.c*(1+CREW_CUT) <= j.left + 1e-6).sort((x,y) => y.c - x.c)[0]; if (!p){ crewDone(k); did = true; return; }
-    const cut = Math.round(p.c*CREW_CUT*100)/100; S.cash += p.c + cut;
+  while (j.next <= t && g++ < 600){ const cr = j.cr || .10, p = crewTop(k).filter(x => x.c*(1+cr) <= j.left + 1e-6).sort((x,y) => y.c - x.c)[0]; if (!p){ crewDone(k); did = true; return; }
+    const cut = Math.round(p.c*cr*100)/100; S.cash += p.c + cut;
     if (k === "b") A.bizBuy(p.id); else A.bizUp(p.id, p.i);
-    spend(cut,"buy",`${CREW[k].who}'s ${CREW_CUT*100}% cut`); j.left -= p.c + cut; j.spent += p.c + cut; j.cut = (j.cut||0) + cut; j.n++; j.next += (j.ms||MIN); did = true; } });
+    spend(cut,"buy",`${CREW[k].who}'s ${Math.round(cr*1000)/10}% cut`); j.left -= p.c + cut; j.spent += p.c + cut; j.cut = (j.cut||0) + cut; j.n++; j.next += (j.ms||MIN); did = true; } });
   return did; }
 function crewCard(){ return ["b","u"].map(k => { const w = CREW[k], j = crewJob(k); return `<button class="msg" data-act="crew" data-arg="${k}" style="margin-bottom:8px"><b>${w.e} ${w.who} ${w.last} · ${w.role}</b><span>${j ? `<span data-live="crew:${k}"></span> ›` : "Hire ›"}</span></button>`; }).join("") + `<div style="height:2px"></div>`; }
 function sheetCrew(k){ return () => { const w = CREW[k], j = crewJob(k), a = parseAmt(crewAmt), l = S.crewLast && S.crewLast[k];
@@ -2952,7 +2953,7 @@ function sheetCrew(k){ return () => { const w = CREW[k], j = crewJob(k), a = par
     <button class="btn" data-act="crewStop" data-arg="${k}" style="background:var(--red,#e5484d);color:#fff">Fire ${w.who}</button>`;
   return head + `<p class="note">Give ${w.who} a budget. On the schedule you pick, ${w.who} ${w.does}, always the priciest of the 3 that pay themselves back fastest right now. The job ends when none of those 3 fit what's left of the budget. The budget comes out of your cash when you hire, and anything unused comes back when the job ends. The fee and their cut come out of the budget too, so the number you type is the most you'll ever spend.</p>
   <div class="lbl">How often</div><select id="crewpace" style="width:100%;padding:12px;margin-bottom:10px;border-radius:12px;background:var(--surface2);color:var(--text);border:1px solid var(--line);font:700 14px var(--body)">${CREW_PACE.map((x,i)=>`<option value="${i}" ${crewPace===i?"selected":""} data-live="crewopt:${i}">${LIVE.crewopt(i)}</option>`).join("")}</select>
-  <div class="lines"><div><span>Upfront fee</span><b>${money(crewBase(crewPace))}, paid once when you hire</b></div><div><span>Plus on every buy</span><b>${CREW_CUT*100}% cut</b></div><div><span>One-time fee at this pace (from your budget)</span><b class="num" data-live="crewfee">${LIVE.crewfee()}</b></div><div><span>Left to spend</span><b class="num" data-live="crewleft">${LIVE.crewleft()}</b></div><div><span>Your cash</span><b class="num">${money(S.cash)}</b></div></div>
+  <div class="lines"><div><span>Upfront fee</span><b>None</b></div><div><span>Commission at this pace</span><b data-live="crewcut">${LIVE.crewcut()}</b></div><div><span>Your cash</span><b class="num">${money(S.cash)}</b></div></div>
   <div class="amtrow" style="margin:12px 0 8px"><span class="dollar">$</span><input id="crewamt" type="text" inputmode="decimal" placeholder="Type a budget" value="${esc(crewAmt)}" autocomplete="off"><button class="btn gold" data-act="crewC" data-arg="${k}" data-crewhire="${k}" ${(parseAmt(crewAmt)||0)<crewMin(k)?"disabled":""}>Hire</button></div><p class="note" style="margin:-2px 0 8px" data-live="crewmin:${k}">${LIVE.crewmin(k)}</p>
   ${l?`<div class="lbl">Last job</div><div class="lines"><div><span>${w.unit[0].toUpperCase()+w.unit.slice(1)}s bought</span><b>${l.n}</b></div><div><span>Spent</span><b class="num">${money(l.spent)}</b></div></div>`:""}`; }; }
 function sheetBank(){ return () => { const d=S.debt||0, room=loanRoom(), pay=Math.min(d,S.cash), f=cashFlow(), sg=x=>Math.abs(x)<.005?money(0):`<i style="font-style:normal" class="${x>=0?"up":"down"}">${signed(x)}</i>`;
@@ -3020,9 +3021,9 @@ function cfmInfo(act, arg){
     if (c < -.005) return base + `<br><b class="down">⚠️ This puts you in the negative.</b>`;
     if (due > .005 && c < due - .005) return base + `<br><b class="down">⚠️ Your next loan payment is ${money(due)} in ${dur((S.dueAt||0)-Date.now())}. This leaves you short, so you'd go negative and the bank adds late interest.</b>`;
     return base; };
-  if (act==="crewHire"){ const [k,v,pp]=arg.split("|"), p=+pp||0, a=parseAmt(v), w=CREW[k]; return {e:w.e,t:`Hire ${w.who}?`,l:[["Total from your cash",money(a)],["Fee (taken from it)",money(crewFee(a,p))],["Left to spend",money(Math.max(0,a-crewFee(a,p)))],["Pace",CREW_PACE[p][2]],["Cut",CREW_CUT*100+"% of every buy, also from it"]],n:`Your number is the most you'll ever put in. The fee and every cut come out of it, nothing extra. ${w.who} buys from the rest and stops when none of the top 3 fit. Unused money comes back to you.`,yes:`Hire ${w.who} · ${money(a)}`}; }
+  if (act==="crewHire"){ const [k,v,pp]=arg.split("|"), p=+pp||0, a=parseAmt(v), w=CREW[k]; return {e:w.e,t:`Hire ${w.who}?`,l:[["Budget from your cash",money(a)],["Upfront fee","None"],["Pace",CREW_PACE[p][2]],["Commission",Math.round(crewCut(p)*1000)/10+"% of every buy, from the budget"]],n:`Your number is the most you'll ever put in. Every commission comes out of it, nothing extra. ${w.who} buys from the rest and stops when none of the top 3 fit. Unused money comes back to you.`,yes:`Hire ${w.who} · ${money(a)}`}; }
   if (act==="tipHire"){ const f=tipFee(); return {e:TIPSTER.e,t:`Hire ${TIPSTER.who}?`,l:[["Cost",money(f)],["Lasts","1 year (12 hours)"],["You get","Private tips before big stock moves"],["Your cash",money(S.cash)]],n:"Not every big move gets a tip, and the timing is never exact. Tips only come while he's hired.",yes:`Hire ${TIPSTER.who} · ${money(f)}`}; }
-  if (act==="crewStop"){ const w=CREW[arg]; return {e:w.e,t:`Fire ${w.who}?`,l:[["Budget left",money(crewJob(arg)?crewJob(arg).left:0)]],n:"The unused budget was never taken from your cash. The fee is not refunded.",yes:`Fire ${w.who}`}; }
+  if (act==="crewStop"){ const w=CREW[arg]; return {e:w.e,t:`Fire ${w.who}?`,l:[["Budget left",money(crewJob(arg)?crewJob(arg).left:0)]],n:"The unused budget was never taken from your cash. Commissions already paid stay paid.",yes:`Fire ${w.who}`}; }
   if (act==="advHire"){ const f=advFee(); return {e:"🧑‍💼",t:"Hire a business advisor?",l:[["Covers",ADV_L[advSel-1]],["Fee",money(f)],["Lasts","1 hour"]],n:"Your advisor shows which business pays itself back fastest, updated live as prices rise.",yes:`Pay ${money(f)}`}; }
   if (act==="bizBuyLoan"){ const b=BIZM[arg], o=S.biz[arg], c=unitCost(arg), u=upCost(arg,0), tot=c+u, pay1=tot*LOAN_PART*(1+LOAN_TIERS[1][1]); return {e:b.e,t:`Borrow to open ${b.n}?`,l:[["Business",money(c)],["+1 upgrade",money(u)],["Loan",money(tot)],["Repaid within "+LOAN_GRACE_H,money(tot*(1+LOAN_FEE))],["Every "+LOAN_EVERY_H+" hours","about "+money(pay1)+" and up"]],n:"A regular bank loan covers the business and its first upgrade, so it opens at level 1. Pay it back fast and you pay far less. Miss a payment and the 15% fee applies.",yes:`Borrow ${money(tot)}`}; }
   if (act==="bizBuy"){ const b=BIZM[arg], c=unitCost(arg), o=S.biz[arg]; return {alt:(o?o.n:0)<25&&c+upCost(arg,0)<=loanRoom()+1e-6?{label:`Borrow it: business + 1 upgrade for ${money(c+upCost(arg,0))}`,act:"bizBuyLoan",arg,cls:"bank"}:null,e:b.e,t:o?`Open location #${o.n+1}?`:`Open ${b.n}?`,l:[["You pay",money(c)],["Adds about",signed(b.rev-b.exp)+"/h"]],n:after(-c),yes:`Buy for ${money(c)}`}; }
@@ -3087,8 +3088,7 @@ document.addEventListener("click", e => {
   else if (act==="crewC"){ const k=arg, a=parseAmt(crewAmt), fee=crewFee(a,crewPace);
     if (a < 1){ toast("Type a budget first"); return; }
     if (a > S.cash + .005){ toast(`You only have ${money(S.cash)}`); return; }
-    if (a <= fee){ toast(`The fee alone is ${money(fee)}. Go higher`); return; }
-    if (!crewTop(k).some(x => x.c*(1+CREW_CUT) <= a - fee + 1e-6)){ toast("That budget can't cover any of the top 3 picks after the fee"); return; }
+    if (!crewTop(k).some(x => x.c*(1+crewCut()) <= a + 1e-6)){ toast("That budget can't cover any of the top 3 picks plus the commission"); return; }
     arg = k+"|"+a+"|"+crewPace; act = "crewHire"; const info=cfmInfo(act,arg); cfm={act,arg,info}; drawSheet(); return; }
   else if (act==="loanTakeC" || act==="loanPayC"){
     const take = act==="loanTakeC", a = parseAmt(take ? loanAmt : loanPayV);
