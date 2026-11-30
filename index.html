@@ -393,7 +393,7 @@ const RANKS = [[100,"The Beginning"],[130,"Loose Change"],[170,"Pocket Change"],
 let pcOpen = {"Homes":true};
 function pCatList(L){ if (!L.length) return `<div class="empty">No listings right now.</div>`;
   return PCATS.map(c => { const ls = L.filter(l=>PROPM[l.type].c===c); if (!ls.length) return ""; const o = !!pcOpen[c], low = Math.min(...ls.map(l=>l.ask));
-    return `<button class="msg${o?" open":""}" data-act="pcat" data-arg="${esc(c)}"><b>${c}</b><span>${ls.length} · from ${wholeMoney(low)} ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(l=>{const d=PROPM[l.type];return rowHtml({e:d.e,title:d.n,sub:`${propCond(l.cond)} · worth ${pm(l.val)}`,right:`<b class="num ${l.ask>S.cash?"down":""}">${wholeMoney(l.ask)}</b>${l.ask<l.val?`<span class="pill">Deal</span>`:`<span>asking</span>`}`,act:"openPListing",arg:l.lid});}).join("")}</div>`:""); }).join(""); }
+    return `<button class="msg${o?" open":""}" data-act="pcat" data-arg="${esc(c)}"><b>${c}</b><span>${ls.length} · from ${wholeMoney(low)} ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(l=>{const d=PROPM[l.type];return rowHtml({e:d.e,title:d.n,sub:`${propCond(l.cond)} · worth ${pm(l.val)}`,right:`<b class="num ${l.ask>S.cash?"down":""}">${wholeMoney(l.ask)}</b>${l.steal?`<span class="pill g">Quick sale</span>`:l.over?`<span class="pill" style="background:rgba(255,107,98,.14);color:var(--red)">Overpriced</span>`:l.ask<l.val?`<span class="pill">Deal</span>`:`<span>asking</span>`}`,act:"openPListing",arg:l.lid});}).join("")}</div>`:""); }).join(""); }
 let msOpen = null;
 function msGroups(){ const cur = rankIdx(), curG = MS.reduce((g,m,i) => RANKS[cur][0] >= m[0] ? i : g, 0), open = msOpen===null ? curG : msOpen;
   return MS.map((m,g) => { const rs = RANKS.map((r,i)=>[r,i]).filter(([r]) => r[0] >= m[0] && (g===MS.length-1 || r[0] < MS[g+1][0])), got = rs.filter(([r]) => S.peak>=r[0]).length, o = open===g;
@@ -559,8 +559,8 @@ const ITEMS = [
   {id:"exotic",c:"veh",g:6,vb:10,n:"Italian Exotic",e:"🏎️",t:5,base:460000,a:.0002,carry:.0002},
   {id:"cruiserboat",c:"veh",g:6,vb:6,n:"Cabin Cruiser",e:"🛥️",t:5,base:600000,a:-0.0001,carry:.00022},
   {id:"yacht",c:"veh",g:7,vb:10,n:"60-Foot Yacht",e:"🛥️",t:6,base:1.6e6,a:-0.0001,carry:.00025},
-  {id:"heli",c:"veh",g:7,vb:10,n:"Helicopter",e:"🚁",t:6,base:1.9e6,a:-0.0001,carry:.00025},
-  {id:"jet",c:"veh",g:9,vb:10,n:"Private Jet",e:"✈️",t:7,base:9e6,a:-0.00005,carry:.00025},
+  {id:"heli",c:"veh",g:7,vb:10,n:"Light Turbine Helicopter",e:"🚁",t:6,base:1.9e6,a:-0.0001,carry:.00025},
+  {id:"jet",c:"veh",g:9,vb:10,n:"Midsize Business Jet",e:"✈️",t:7,base:9e6,a:-0.00005,carry:.00025},
   {id:"superyacht",c:"veh",g:9,vb:10,n:"Superyacht",e:"🚢",t:7,base:16e6,a:-0.00005,carry:.00025},
   {id:"proto",c:"veh",g:10,vb:10,n:"One-Off Prototype",e:"🚀",t:8,base:12e6,a:.0005,carry:.0002,set:"cars"},
   {id:"atv",c:"veh",g:2,hx:1.5,n:"ATV",e:"🏍️",t:2,base:9000,a:-0.0003,carry:.00012},
@@ -589,6 +589,48 @@ const ITEMS = [
   {id:"coachbuilt",c:"veh",g:8,vb:10,n:"Coachbuilt Grand Coupe",e:"🚘",t:7,base:6e6,a:.0002,carry:.0002},
   {id:"concours",c:"veh",g:9,vb:10,n:"Pre-War Concours Classic",e:"🚕",t:7,base:22e6,a:.0007,carry:.0002},
   {id:"landspeed",c:"veh",g:10,vb:10,n:"Land-Speed Record Car",e:"🚀",t:8,base:30e6,a:.0005,carry:.0002},
+  {id:"ultralt",c:"veh",g:3,vb:3,n:"Ultralight Trike",e:"🪂",t:2,base:25000,a:-0.0002,carry:0.0002},
+  {id:"gyro",c:"veh",g:4,vb:3,n:"Open-Cockpit Gyrocopter",e:"🚁",t:3,base:75000,a:-0.0002,carry:0.0002},
+  {id:"balloon",c:"veh",g:4,vb:3,n:"Hot Air Balloon",e:"🎈",t:3,base:90000,a:-0.0002,carry:0.0002},
+  {id:"biplane",c:"veh",g:5,vb:6,n:"Vintage Biplane",e:"✈️",t:4,base:180000,a:0.0005,carry:0.0002},
+  {id:"trainer",c:"veh",g:5,vb:6,n:"Four-Seat Prop Plane",e:"🛩️",t:4,base:350000,a:-0.0001,carry:0.0002},
+  {id:"aerob",c:"veh",g:6,vb:6,n:"Aerobatic Stunt Plane",e:"🛩️",t:5,base:450000,a:-0.0001,carry:0.0002},
+  {id:"pistheli",c:"veh",g:6,vb:6,n:"Four-Seat Piston Helicopter",e:"🚁",t:5,base:550000,a:-0.0001,carry:0.0002},
+  {id:"floatpl",c:"veh",g:6,vb:6,n:"Seaplane on Floats",e:"🛩️",t:5,base:900000,a:-0.0001,carry:0.0002},
+  {id:"twinprop",c:"veh",g:6,vb:10,n:"Twin-Engine Prop Plane",e:"🛩️",t:5,base:1200000.0,a:-0.0001,carry:0.0002},
+  {id:"warbird",c:"veh",g:7,vb:10,n:"WWII Warbird Fighter",e:"✈️",t:6,base:3500000.0,a:0.0006,carry:0.0002},
+  {id:"turboprop",c:"veh",g:8,vb:10,n:"Turboprop Business Plane",e:"🛩️",t:7,base:5000000.0,a:-0.0001,carry:0.0002},
+  {id:"lightjet",c:"veh",g:8,vb:10,n:"Very Light Jet",e:"✈️",t:7,base:4200000.0,a:-0.0001,carry:0.0002},
+  {id:"tiltrotor",c:"veh",g:8,vb:10,n:"Tiltrotor Air Taxi",e:"🚁",t:7,base:8000000.0,a:-5e-05,carry:0.0002},
+  {id:"vipheli",c:"veh",g:9,vb:10,n:"VIP Twin-Engine Helicopter",e:"🚁",t:8,base:15000000.0,a:-5e-05,carry:0.0002},
+  {id:"fighter",c:"veh",g:9,vb:10,n:"Retired Fighter Jet",e:"✈️",t:8,base:12000000.0,a:0.0003,carry:0.0002},
+  {id:"supermid",c:"veh",g:9,vb:10,n:"Super-Midsize Jet",e:"✈️",t:8,base:22000000.0,a:-5e-05,carry:0.0002},
+  {id:"ulrjet",c:"veh",g:10,vb:10,n:"Ultra Long-Range Jet",e:"✈️",t:8,base:70000000.0,a:-5e-05,carry:0.0002},
+  {id:"airship",c:"veh",g:10,vb:10,n:"Private Airship",e:"🎈",t:8,base:25000000.0,a:0.0001,carry:0.0002},
+  {id:"vipliner",c:"veh",g:10,vb:10,n:"VIP Converted Airliner",e:"✈️",t:8,base:120000000.0,a:-4e-05,carry:0.0002},
+  {id:"dinghy",c:"veh",g:2,hx:1.25,n:"Inflatable Dinghy",e:"🛶",t:1,base:4000,a:-0.0003,carry:0.00012},
+  {id:"kayak",c:"veh",g:1,hx:1.25,n:"Sea Kayak",e:"🛶",t:1,base:1200,a:-0.0003,carry:0.00012},
+  {id:"bass",c:"veh",g:4,vb:3,n:"Bass Boat",e:"🚤",t:3,base:55000,a:-0.0002,carry:0.0002},
+  {id:"wake",c:"veh",g:5,vb:6,n:"Wakeboard Boat",e:"🚤",t:4,base:120000,a:-0.00015,carry:0.0002},
+  {id:"sloop",c:"veh",g:5,vb:6,n:"Sailing Sloop",e:"⛵",t:4,base:150000,a:-0.0001,carry:0.0002},
+  {id:"houseboat",c:"veh",g:5,vb:3,n:"Houseboat",e:"🛥️",t:4,base:220000,a:-0.0001,carry:0.0002},
+  {id:"console",c:"veh",g:6,vb:6,n:"Center Console Fishing Boat",e:"🚤",t:5,base:280000,a:-0.0001,carry:0.0002},
+  {id:"runabout",c:"veh",g:6,vb:6,n:"Classic Wooden Runabout",e:"🚤",t:5,base:400000,a:0.0005,carry:0.0002},
+  {id:"catamaran",c:"veh",g:6,vb:6,n:"Catamaran Cruiser",e:"⛵",t:5,base:750000,a:-0.0001,carry:0.0002},
+  {id:"sportfish",c:"veh",g:7,vb:10,n:"Sport-Fishing Yacht",e:"🛥️",t:6,base:2800000.0,a:-0.0001,carry:0.0002},
+  {id:"racesail",c:"veh",g:8,vb:10,n:"Racing Sailboat",e:"⛵",t:7,base:4000000.0,a:-0.0001,carry:0.0002},
+  {id:"minisub",c:"veh",g:8,vb:10,n:"Personal Submarine",e:"🐳",t:7,base:4500000.0,a:-5e-05,carry:0.0002},
+  {id:"motoryacht",c:"veh",g:8,vb:10,n:"100-Foot Motor Yacht",e:"🛥️",t:7,base:9000000.0,a:-5e-05,carry:0.0002},
+  {id:"explorer",c:"veh",g:10,vb:10,n:"Explorer Yacht",e:"🚢",t:8,base:45000000.0,a:-5e-05,carry:0.0002},
+  {id:"gigayacht",c:"veh",g:10,vb:10,n:"Giga-Yacht",e:"🚢",t:8,base:300000000.0,a:-4e-05,carry:0.0002},
+  {id:"advmoto",c:"veh",g:3,hx:1.75,n:"Adventure Touring Motorcycle",e:"🏍️",t:2,base:26000,a:-0.0002,carry:0.00013},
+  {id:"cafe",c:"veh",g:3,hx:1.75,n:"Vintage Café Racer",e:"🏍️",t:2,base:32000,a:0.0004,carry:0.00013},
+  {id:"emoto",c:"veh",g:3,hx:1.75,n:"Electric Motorcycle",e:"🏍️",t:2,base:24000,a:-0.0003,carry:0.00013},
+  {id:"trike",c:"veh",g:4,hx:1.75,n:"Three-Wheel Roadster",e:"🏍️",t:3,base:34000,a:-0.0002,carry:0.00013},
+  {id:"classicpu",c:"veh",g:4,vb:3,n:"'72 Classic Pickup",e:"🛻",t:3,base:45000,a:0.0004,carry:0.0002},
+  {id:"overland",c:"veh",g:6,vb:6,n:"Overland Expedition Truck",e:"🚚",t:5,base:280000,a:-0.0001,carry:0.0002},
+  {id:"coachrv",c:"veh",g:7,vb:6,n:"Luxury Coach Motorhome",e:"🚌",t:6,base:1800000.0,a:-0.0001,carry:0.0002},
+  {id:"hummer",c:"veh",g:5,vb:6,n:"Military-Spec Utility Truck",e:"🚙",t:4,base:190000,a:-0.0001,carry:0.0002},
   {id:"hot",c:"veh",g:3,vb:6,n:"Hot Hatch",e:"🚗",t:3,base:32000,a:-0.0002,carry:.0002},
   {id:"wrx",c:"veh",g:4,vb:6,n:"Rally-Bred Sedan",e:"🚘",t:3,base:48000,a:-0.0002,carry:.0002},
   {id:"v8pony",c:"veh",g:4,vb:6,n:"V8 Pony Car",e:"🏎️",t:3,base:58000,a:0.0001,carry:.0002},
@@ -1347,9 +1389,12 @@ const WIN = 20*MIN;
 const win = t => Math.floor((t||Date.now())/WIN);
 /* price-range filter so a rich player can still shop for a $100K car or a $400K house */
 const RANGES = [["mine","Matched to my wealth",0,Infinity],["u10","Under $10K",0,1e4],["10_50","$10K to $50K",1e4,5e4],["50_250","$50K to $250K",5e4,25e4],["250_1m","$250K to $1M",25e4,1e6],["1_10m","$1M to $10M",1e6,1e7],["10m","$10M and up",1e7,Infinity]];
-let vRange = "mine", pRange = "mine", vcOpen = {"Cars":true};
-const VCATS = ["Cars","Trucks, SUVs & RVs","Bikes & scooters","Motorcycles & ATVs","Boats & aircraft"];
-const VSET = {"Bikes & scooters":"bike scooter carbon vespa mtb ebike","Motorcycles & ATVs":"dirt moto cruiser sportbike atv snowmobile","Boats & aircraft":"fishboat speedboat cruiserboat yacht superyacht pontoon offshore jetski heli jet","Trucks, SUVs & RVs":"beater pickup suv luxsuv minivan crossover rv campervan offroad dually"};
+let vRange = "mine", pRange = "mine", cRange = "mine", vcOpen = {"Cars":true};
+const CCATS = ["Watches","Art","Jewelry & gems","Sports memorabilia","Comics","Sneakers","Vintage finds","Handcrafted","Rare finds"];
+const CCAT_OF = {watch:"Watches",art:"Art",gem:"Jewelry & gems",sig:"Sports memorabilia",comic:"Comics",kicks:"Sneakers",vint:"Vintage finds",wood:"Handcrafted"};
+const cCat = id => CCAT_OF[itemCat(ITEMM[id],false)] || "Rare finds";
+const VCATS = ["Cars","Trucks, SUVs & RVs","Bikes & scooters","Motorcycles & ATVs","Boats","Aircraft"];
+const VSET = {"Bikes & scooters":"bike scooter carbon vespa mtb ebike golf","Motorcycles & ATVs":"dirt moto cruiser sportbike atv snowmobile advmoto cafe emoto trike","Boats":"fishboat speedboat cruiserboat yacht superyacht pontoon offshore jetski dinghy kayak bass wake sloop houseboat console runabout catamaran sportfish racesail minisub motoryacht explorer gigayacht","Aircraft":"heli jet ultralt gyro balloon biplane trainer aerob pistheli floatpl twinprop warbird turboprop lightjet tiltrotor vipheli fighter supermid ulrjet airship vipliner","Trucks, SUVs & RVs":"beater pickup suv luxsuv minivan crossover rv campervan offroad dually classicpu overland coachrv hummer monster"};
 let poOpen = {};
 let voOpen = {};
 function ownVehList(veh, row){ const t = Date.now(); if (veh.length <= 4) return `<div class="list">${veh.map(row).join("")}</div>`;
@@ -1359,26 +1404,33 @@ function ownPropList(row){ const t = Date.now(); if (S.props.length <= 4) return
   return `<div style="display:flex;flex-direction:column;gap:6px">${PCATS.map(g => { const ls = S.props.filter(p=>hcat(p)===g); if (!ls.length) return ""; const o = !!poOpen[g], v = ls.reduce((a,p)=>a+propVal(p,t),0), inc = ls.reduce((a,p)=>a+(p.rented&&!(p.renoUntil>t)?propRent(p,t):0)-propCost(p),0);
     return `<button class="msg${o?" open":""}" data-act="pocat" data-arg="${esc(g)}"><b>${g}${grpDot(ls)}</b><span>${ls.length} · ${nwMoney(v)} · ${signed(inc)}/h ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(row).join("")}</div>`:""); }).join("")}</div>`; }
 const vCat = id => VCATS.find(c => VSET[c] && VSET[c].split(" ").includes(id)) || "Cars";
-function vCatList(L, c){ if (!L.length) return `<div class="empty">No listings right now.</div>`;
-  const row = l => { const d = ITEMM[l.id]; return rowHtml({e:d.e,title:d.n,sub:`${condName(l.cm)} · worth ${money(l.val)}${d.vb?` · <span class="up">+${d.vb}% income</span>`:d.hx?` · <span class="up">${d.hx}x side hustle</span>`:""}`,right:`<b class="num">${money(l.ask)}</b>${l.steal?`<span class="pill g">STEAL</span>`:l.ask<l.val?`<span class="pill">Deal</span>`:`<span>asking</span>`}`,act:"openListing",arg:c+"|"+l.lid}); };
-  return `<div style="display:flex;flex-direction:column;gap:6px">${VCATS.map(g => { const ls = L.filter(l=>vCat(l.id)===g); if (!ls.length) return ""; const o = !!vcOpen[g], low = Math.min(...ls.map(l=>l.ask));
+function vCatList(L, c, CATS, catOf){ CATS = CATS || VCATS; catOf = catOf || vCat; if (!L.length) return `<div class="empty">No listings right now.</div>`;
+  const row = l => { const d = ITEMM[l.id]; return rowHtml({e:d.e,title:d.n,sub:`${condName(l.cm)} · worth ${money(l.val)}${d.vb?` · <span class="up">+${d.vb}% income</span>`:d.hx?` · <span class="up">${d.hx}x side hustle</span>`:""}`,right:`<b class="num">${money(l.ask)}</b>${l.steal?`<span class="pill g">Quick sale</span>`:l.over?`<span class="pill" style="background:rgba(255,107,98,.14);color:var(--red)">Overpriced</span>`:l.ask<l.val?`<span class="pill">Deal</span>`:`<span>asking</span>`}`,act:"openListing",arg:c+"|"+l.lid}); };
+  return `<div style="display:flex;flex-direction:column;gap:6px">${CATS.map(g => { const ls = L.filter(l=>catOf(l.id)===g); if (!ls.length) return ""; const o = !!vcOpen[g], low = Math.min(...ls.map(l=>l.ask));
     return `<button class="msg${o?" open":""}" data-act="vcat" data-arg="${esc(g)}"><b>${g}</b><span>${ls.length} · from ${wholeMoney(low)} ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(row).join("")}</div>`:""); }).join("")}</div>`; }
 const rangeOf = k => RANGES.find(r=>r[0]===k) || RANGES[0];
 const rangeSel = (id, cur, cat) => `<select id="${id}" style="width:100%;padding:11px;margin:0 0 8px;border-radius:12px;background:var(--surface2);color:var(--text);border:1px solid var(--line);font:700 13px var(--body)">${RANGES.filter(r=>r[0]==="mine"||cat.some(d=>d.base>=r[2]&&d.base<r[3])).map(r=>`<option value="${r[0]}"${r[0]===cur?" selected":""}>${r[0]==="mine"?"Price range: ":""}${r[1]}</option>`).join("")}</select>`;
 function itemListings(c){
   const w = win(), t = Date.now();
+  if (c==="col"){ let cand; const all = ITEMS.filter(i=>i.c==="col"&&!i.hidden&&i.t<=S.lvl+1);
+    if (cRange==="mine"){ const m = Math.max(Math.max(0,S.cash), netWorth()*.03); let lo = Math.max(100, m*.004), hi = Math.max(3000, m*1.3), band = all.filter(d=>d.base>=lo&&d.base<=hi);
+      while (band.length < 10 && lo > 50){ lo /= 3; hi *= 1.5; band = all.filter(d=>d.base>=lo&&d.base<=hi); } cand = band; }
+    else { const [,,lo,hi] = rangeOf(cRange); cand = all.filter(d=>d.base>=lo&&d.base<hi); }
+    cand = cand.map(d=>({d,o:r01("cr",w,cRange,d.id)})).sort((a,b)=>a.o-b.o).slice(0,10); const out3 = [];
+    cand.forEach(({d},k) => { const cm = COND[Math.floor(r01("cl",w,k,cRange,"c")*4)][0], base = d.base*cm*(.92+r01("cl",w,k,cRange,"b")*.16), val = base*wob(d.id,t), pr = askFor(val, r01("cl",w,k,cRange,"qs",d.id), r01("cl",w,k,cRange,"a")), lid = `col-${w}-${k}-${cRange}`; if (!S.sold.includes(lid)) out3.push({lid,id:d.id,cm,base,val,ask:pr.ask,steal:pr.steal,over:pr.over}); });
+    return out3; }
   if (c==="veh" && vRange!=="mine"){ const [,,lo,hi] = rangeOf(vRange), cand = ITEMS.filter(i=>i.c==="veh"&&!i.hidden&&i.base>=lo&&i.base<hi).map((d,j)=>({d,o:r01("vr",w,vRange,d.id)})).sort((a,b)=>a.o-b.o).slice(0,8), out2 = [];
-    cand.forEach(({d},k) => { const cm = COND[Math.floor(r01("v",w,k,vRange,"c")*4)][0], base = d.base*cm*(.92+r01("v",w,k,vRange,"b")*.16), val = base*wob(d.id,t), steal = r01("v",w,k,vRange,"steal") < .0145, ask = steal ? val*(.50+r01("v",w,k,vRange,"sa")*.10) : val*(.84+r01("v",w,k,vRange,"a")*.32), lid = `veh-${w}-${k}-${vRange}`; if (!S.sold.includes(lid)) out2.push({lid,id:d.id,cm,base,val,ask,steal}); });
+    cand.forEach(({d},k) => { const cm = COND[Math.floor(r01("v",w,k,vRange,"c")*4)][0], base = d.base*cm*(.92+r01("v",w,k,vRange,"b")*.16), val = base*wob(d.id,t), pr = askFor(val, r01("v",w,k,vRange,"qs",d.id), r01("v",w,k,vRange,"a")), steal = pr.steal, over = pr.over, ask = pr.ask, lid = `veh-${w}-${k}-${vRange}`; if (!S.sold.includes(lid)) out2.push({lid,id:d.id,cm,base,val,ask,steal,over}); });
     return out2; }
   const pool = ITEMS.filter(i => i.c===c && !i.hidden && i.t <= S.lvl+1);
   const out = [];
   const used = new Set();
-  let vlad = null, vA = 0, vM = 0; const voffs = [-1,0,0,1,2,3];
+  let vlad = null, vA = 0, vM = 0; const voffs = [-1,0,0,1,2,3,0,1,-2];
   if (c==="veh"){ vlad = []; ITEMS.filter(i=>i.c==="veh"&&!i.hidden).forEach(i => { (vlad[i.g]||(vlad[i.g]=[])).push(i); }); vlad = vlad.filter(Boolean);
     const tb = g => Math.min(...g.map(i=>i.base));
     if (!S.vAnc || S.vAnc.w !== w){ let a = 0; vlad.forEach((g,i) => { if (tb(g)*.95 <= Math.max(0,S.cash)+1500) a = i; }); let m = a; vlad.forEach((g,i) => { if (tb(g) <= 6*Math.max(2000,Math.max(0,S.cash)+500)) m = Math.max(m,i); }); S.vAnc = {w,a,m}; }
     vA = S.vAnc.a; vM = S.vAnc.m; }
-  for (let k=0; k<(c==="col"?6:c==="veh"?6:5) && (c==="veh" || pool.length); k++){
+  for (let k=0; k<(c==="col"?6:c==="veh"?9:5) && (c==="veh" || pool.length); k++){
     let d, tries=0;
     if (c==="veh"){ const grp = vlad[Math.max(0,Math.min(vM,vA+voffs[k]))]; do { d = grp[Math.floor(r01(c,w,k,"i",tries)*grp.length)]; tries++; } while (used.has(d.id) && tries < 8); }
     else do { d = pool[Math.floor(r01(c,w,k,"i",tries)*pool.length)]; tries++; } while (used.has(d.id) && tries < 8);
@@ -1386,16 +1438,19 @@ function itemListings(c){
     const cm = COND[Math.floor(r01(c,w,k,"c")*4)][0];
     const base = d.base*cm*(.92+r01(c,w,k,"b")*.16);
     const val = base*wob(d.id,t);
-    const steal = d.t <= S.lvl && r01(c,w,k,"steal") < .0145, ask = steal ? val*(.50+r01(c,w,k,"sa")*.10) : val*(.84+r01(c,w,k,"a")*.32);
+    const pr = askFor(val, d.t <= S.lvl ? r01(c,w,k,"qs",d.id) : .5, r01(c,w,k,"a")), steal = pr.steal, over = pr.over, ask = pr.ask;
     const lid = `${c}-${w}-${k}`;
-    if (!S.sold.includes(lid)) out.push({lid,id:d.id,cm,base,val,ask,steal});
+    if (!S.sold.includes(lid)) out.push({lid,id:d.id,cm,base,val,ask,steal,over});
   }
   return out;
 }
+/* listing prices: ~3% are quick sales (owner needs it gone), ~12% are overpriced, the rest sit near value */
+const STEAL_P = .03, OVER_P = .12;
+function askFor(val, rs, ra){ if (rs < STEAL_P) return {ask: val*(.50+ra*.12), steal:true, over:false}; if (rs > 1-OVER_P) return {ask: val*(1.15+ra*.2), steal:false, over:true}; return {ask: val*(.88+ra*.24), steal:false, over:false}; }
 function propListings(){
   const w = win(), t = Date.now();
   if (pRange!=="mine"){ const [,,lo,hi] = rangeOf(pRange), cand = PROP.filter(d=>d.base>=lo&&d.base<hi).map(d=>({d,o:r01("pr",w,pRange,d.id)})).sort((a,b)=>a.o-b.o).slice(0,12), out2 = [];
-    cand.forEach(({d},k) => { const cu = r01("p",w,k,pRange,"c"), cond = Math.round(cu<.15 ? 20+cu/.15*24 : cu<.4 ? 45+(cu-.15)/.25*24 : cu<.85 ? 70+(cu-.4)/.45*24 : 95+(cu-.85)/.15*5), base = d.base*(.88+r01("p",w,k,pRange,"b")*.24), p = {type:d.id,base,cond}, val = propVal(p,t), ask = Math.round(val*(.84+r01("p",w,k,pRange,"a")*.24)/500)*500, lid = `p-${w}-${k}-${pRange}`; if (!S.sold.includes(lid)) out2.push({lid,...p,val,ask}); });
+    cand.forEach(({d},k) => { const cu = r01("p",w,k,pRange,"c"), cond = Math.round(cu<.15 ? 20+cu/.15*24 : cu<.4 ? 45+(cu-.15)/.25*24 : cu<.85 ? 70+(cu-.4)/.45*24 : 95+(cu-.85)/.15*5), base = d.base*(.88+r01("p",w,k,pRange,"b")*.24), p = {type:d.id,base,cond}, val = propVal(p,t), pr = askFor(val, r01("p",w,k,pRange,"steal"), r01("p",w,k,pRange,"a")), steal = pr.steal, over = pr.over, ask = Math.round(pr.ask/500)*500, lid = `p-${w}-${k}-${pRange}`; if (!S.sold.includes(lid)) out2.push({lid,...p,val,ask,steal,over}); });
     return out2; }
   const lad = []; PROP.forEach(d => { (lad[d.g]||(lad[d.g]=[])).push(d); }); const tb = i => Math.min(...lad[i].map(d=>d.base));
   if (!S.plAnc || S.plAnc.w !== w){ let a = 0; lad.forEach((g,i) => { if (tb(i)*.95 <= Math.max(0,mortCap()-mortDebt())+2000) a = i; }); let m = a; lad.forEach((g,i) => { if (tb(i) <= 3*Math.max(150000,Math.max(0,mortCap()-mortDebt())+2000)) m = Math.max(m,i); }); S.plAnc = {w, a, m}; }
@@ -1409,9 +1464,9 @@ function propListings(){
     const base = d.base*(.88+r01("p",w,k,"b")*.24);
     const p = {type:d.id,base,cond};
     const val = propVal(p,t);
-    const ask = Math.round(val*(.84+r01("p",w,k,"a")*.24)/500)*500;
+    const pr = askFor(val, r01("p",w,k,"qs"), r01("p",w,k,"a")), steal = pr.steal, over = pr.over, ask = Math.round(pr.ask/500)*500;
     const lid = `p-${w}-${k}`;
-    if (!S.sold.includes(lid)) out.push({lid,...p,val,ask});
+    if (!S.sold.includes(lid)) out.push({lid,...p,val,ask,steal,over});
   } });
   return out;
 }
@@ -1684,20 +1739,26 @@ const STO_T = [
   {n:"Celebrity Unit",e:"🌟",f:.03,jp:.1,d:"Unpaid rent from someone famous-ish."},
   {n:"Port Container",e:"🚢",f:.07,jp:.13,d:"Seized at the docks. Nobody's claimed it."},
   {n:"Sealed Vault",e:"🔐",f:.15,jp:.4,d:"One a day. Sealed since the '70s."}];
-const STO_JUNK = [["📼","Box of VHS tapes"],["🛋️","Couch with a story"],["🧦","Bag of single socks"],["💡","Lamp, no shade"],["🏋️","Treadmill (clothes rack)"],["🧸","Bin of stuffed animals"],["📚","Encyclopedias, A to M"],["🎄","Fake Christmas tree"],["🗿","Garden gnome army"],["🗂️","Tax returns from 1994"],["🪑","Folding chairs"],["🎳","Monogrammed bowling ball"],["🖨️","Printer that never worked"],["🧳","Suitcase full of hats"],["🥫","Doomsday canned beans"],["🎿","One ski"],["🪞","Mirror, mildly haunted"],["📺","Tube TV, 90 pounds"]];
-const STO_FIND = [["🎸","Vintage guitar"],["🕰️","Antique clock"],["🪙","Coin collection"],["🕹️","Arcade cabinet"],["🏈","Signed jersey"],["💿","Crate of rare vinyl"],["⌚","Watch in a sock"],["📕","First-edition comics"],["🪑","Mid-century chair"],["🖼️","Painting in bubble wrap"],["🎰","Pinball machine"],["📻","Old jukebox"],["🏺","Very old vase"],["💍","Ring box, not empty"],["🎮","Sealed game consoles"],["🃏","Binder of trading cards"],["🏆","Championship trophy"],["🧥","Fur coat, real"]];
+/* every storage item has a real-world price range, so a broken printer is never worth $800K */
+const STO_JUNK = [["📼","Box of VHS tapes",5,40],["🛋️","Couch with a story",20,150],["🧦","Bag of single socks",1,5],["💡","Lamp, no shade",5,25],["🏋️","Treadmill (clothes rack)",40,200],["🧸","Bin of stuffed animals",10,60],["📚","Encyclopedias, A to M",10,50],["🎄","Fake Christmas tree",15,60],["🗿","Garden gnome army",20,120],["🗂️","Tax returns from 1994",0,1],["🪑","Folding chairs",10,60],["🎳","Monogrammed bowling ball",5,30],["🖨️","Printer that never worked",0,15],["🧳","Suitcase full of hats",15,80],["🥫","Doomsday canned beans",10,60],["🎿","One ski",2,15],["🪞","Mirror, mildly haunted",20,120],["📺","Tube TV, 90 pounds",5,40]];
+const STO_FIND = [
+  ["🎸","Vintage guitar",400,4000],["🕰️","Antique clock",200,3000],["🕹️","Arcade cabinet",800,4500],["🏈","Signed jersey",200,2500],["💿","Crate of rare vinyl",300,3000],["🪑","Mid-century chair",400,3500],["🎰","Pinball machine",2000,9000],["📻","Old jukebox",2500,12000],["🎮","Sealed game consoles",500,6000],["🧥","Fur coat, real",800,6000],["🏆","Championship trophy",1000,15000],
+  ["🪙","Coin collection",2000,40000],["⌚","Watch in a sock",5000,60000],["📕","First-edition comics",3000,80000],["🃏","Binder of trading cards",2000,90000],["🏺","Very old vase",3000,70000],["💍","Ring box, not empty",4000,50000],["🖼️","Painting in bubble wrap",5000,120000],["📮","Rare stamp album",5000,60000],
+  ["🎻","Antique violin",80000,900000],["📜","Signed historic letter",100000,1200000],["📖","Rare first-edition book",100000,900000],["💎","Diamond necklace",200000,3000000],["⌚","Vintage watch collection",300000,2500000],["🦴","Dinosaur skull",400000,4000000],["🥚","Jeweled imperial egg",1000000,9000000],["🖼️","Lost masterpiece",3000000,60000000],
+  ["🥇","Gold bars under a tarp",50000,Infinity],["💰","Duffel bags of cash",10000,Infinity]];
+const stoPick = (pool, v, used, R) => { let c = pool.filter(x => !used.has(x[1]) && x[2] <= v*1.4 && x[3] >= v*.7); if (!c.length) c = pool.filter(x => !used.has(x[1]) && x[2] <= v && x[3] >= v); if (!c.length) c = pool.filter(x => x[3] === Infinity); const x = c[Math.floor(R()*c.length)]; used.add(x[1]); return [x, Math.round(Math.min(x[3], Math.max(x[2], v)))]; };
 function stoTier(){ const r = Math.random(); return r < .4 ? 0 : r < .7 ? 1 : r < .9 ? 2 : 3; }
 function stoBoxes(total, ti, jp, t){
   const R = Math.random, out = [], pk = a => a[Math.floor(R()*a.length)];
   let big = 0; if (jp){ big = total*(.6+.2*R());
     const cars = ITEMS.filter(i => i.c==="veh" && !i.hidden && i.base > big*.4 && i.base < big*2.5);
     if (cars.length && R() < .5){ const d = pk(cars), v = d.base*wob(d.id,t); big = v; out.push({e:d.e||"🚗", n:"Barn-find "+d.n, v, k:"car", car:d.id, big:1}); }
-    else { const o = pk([["💰","Safe full of cash","cash"],["🥇","Gold bars under a tarp","cash"],["💎","Diamonds in a cereal box","find"]]); out.push({e:o[0], n:o[1], v:big, k:o[2], big:1}); } }
+    else { const o = pk(big > 2e7 ? [["💰","Safe full of cash","cash"],["🥇","Gold bars under a tarp","cash"]] : [["💰","Safe full of cash","cash"],["🥇","Gold bars under a tarp","cash"],["💎","Diamonds in a cereal box","find"]]); out.push({e:o[0], n:o[1], v:big, k:o[2], big:1}); } }
   const rest = Math.max(total-big, total*.25), nf = 1+Math.floor(R()*3), nj = 4+Math.floor(R()*3)+Math.min(ti,3);
   const split = (amt, n) => { const w = Array.from({length:n}, () => .3+R()); const s = w.reduce((a,b)=>a+b,0); return w.map(x => amt*x/s); };
   const used = new Set(), uniq = a => { let x, g = 0; do { x = pk(a); } while (used.has(x[1]) && g++ < 20); used.add(x[1]); return x; };
-  split(rest*.75, nf).forEach(v => { const x = uniq(STO_FIND); out.push({e:x[0], n:x[1], v, k:"find"}); });
-  split(rest*.25, nj).forEach(v => { const x = uniq(STO_JUNK); out.push({e:x[0], n:x[1], v, k:"junk"}); });
+  split(rest, nf).forEach(v => { const [x, pv] = stoPick(STO_FIND, v, used, R); out.push({e:x[0], n:x[1], v:pv, k:"find"}); });
+  for (let q = 0; q < nj; q++){ const x = uniq(STO_JUNK); out.push({e:x[0], n:x[1], v:Math.round(x[2] + R()*(x[3]-x[2])), k:"junk"}); }
   for (let i = out.length-1; i > 0; i--){ const j = Math.floor(R()*(i+1)); [out[i],out[j]] = [out[j],out[i]]; }
   return out;
 }
@@ -1872,15 +1933,52 @@ const EVENTS = [
       {label:`Settle (${money(S.cash*.02)})`,run(){ const c=S.cash*.02; spend(c,"event","Audit settlement"); return `Settled for ${money(c)}.`; }},
       {label:"Contest it",run(){ if (Math.random()<.6) return "You won. You owe nothing."; const c=S.cash*.05; spend(c,"event","Audit penalty"); return `You lost and paid ${money(c)}.`; }}
     ]};
+  }},
+  /* big-league events: only once the empire is real */
+  {id:"contract", w:3, ok:()=>S.peak>=1e6 && ownedBiz().length>=4, make(){
+    const id=topBiz(), b=BIZM[id], set=Math.max(50,bizNetAt(id,Date.now())*1.2);
+    return {icon:"🤝",title:"Corporate contract",text:`A national company wants your ${b.n} as its exclusive supplier. You'd have to staff up first.`,choices:[
+      {label:`Sign it (${money(set)} setup)`,cost:set,run(){ if (!spend(set,"event",`Contract setup at ${b.n}`)) return "Not enough cash."; S.mods.push({b:id,m:1.6,from:Date.now(),until:Date.now()+6*H,why:`You signed a corporate contract for your ${b.n}.`}); return `${b.n} runs at 160% for 6 hours.`; }},
+      {label:"Pass",run(){ return "You passed. Your rival probably took it."; }}
+    ]};
+  }},
+  {id:"press", w:2, ok:()=>S.peak>=1e7 && ownedBiz().length>=6, make(){
+    const pr=Math.max(100,perHour()*.4);
+    return {icon:"📰",title:"Magazine cover",text:"A business magazine wants you on its \"Ones to Watch\" cover. Every one of your businesses gets a bump.",choices:[
+      {label:`Hire a PR team (${money(pr)})`,cost:pr,run(){ if (!spend(pr,"event","PR team for the cover story")) return "Not enough cash."; S.mods.push({b:"*",m:1.5,from:Date.now(),until:Date.now()+3*H,why:"You made a magazine cover and your PR team worked it."}); return "Every business runs at 150% for 3 hours."; }},
+      {label:"Just do the interview",run(){ S.mods.push({b:"*",m:1.2,from:Date.now(),until:Date.now()+2*H,why:"You made a magazine cover."}); return "Every business runs at 120% for 2 hours."; }}
+    ]};
+  }},
+  {id:"lawsuit", w:1, bad:1, ok:()=>S.peak>=5e6 && ownedBiz().length>=4, make(){
+    const id=topBiz(), b=BIZM[id], h=Math.max(100,perHour()), set=h*2;
+    return {icon:"⚖️",title:"Lawsuit",text:`A customer is suing your ${b.n} over a slip and fall. Your lawyer says it could go either way.`,choices:[
+      {label:`Settle (${money(set)})`,cost:set,run(){ if (!spend(set,"event",`Lawsuit settlement at ${b.n}`)) return "Not enough cash."; return `Settled for ${money(set)}. It's over.`; }},
+      {label:`Fight it (${money(h*.5)} in legal fees)`,cost:h*.5,run(){ spend(h*.5,"event","Legal fees"); if (Math.random()<.6) return "The jury sided with you. Only the legal fees."; const c=Math.min(h*5,S.cash); spend(c,"event",`Lawsuit judgment at ${b.n}`); return `You lost. The judgment cost ${money(c)}.`; }}
+    ]};
+  }},
+  {id:"rival", w:1, bad:1, ok:()=>S.peak>=2e7 && ownedBiz().length>=6, make(){
+    const id=topBiz(), b=BIZM[id], c=Math.max(100,bizNetAt(id,Date.now())*2);
+    return {icon:"🏴",title:"Rival moves in",text:`A big chain just opened across the street from your ${b.n} and is undercutting your prices.`,choices:[
+      {label:`Fight back with a price war (${money(c)})`,cost:c,run(){ if (!spend(c,"event",`Price war at ${b.n}`)) return "Not enough cash."; return `You held your ground. ${b.n} keeps its customers.`; }},
+      {label:"Let them have their moment",run(){ S.mods.push({b:id,m:.65,from:Date.now(),until:Date.now()+5*H,why:`A rival chain opened next to your ${b.n}.`}); return `${b.n} runs at 65% for 5 hours.`; }}
+    ]};
+  }},
+  {id:"expand", w:2, ok:()=>S.peak>=5e7 && ownedBiz().some(id=>S.biz[id].n<25), make(){
+    const id=ownedBiz().filter(id=>S.biz[id].n<25).sort((a,c)=>bizNetAt(c,Date.now())-bizNetAt(a,Date.now()))[0], b=BIZM[id], c=unitCost(id)*.7;
+    return {icon:"🏗️",title:"Prime spot opens up",text:`A prime corner lot just hit the market. Perfect for another ${b.n}, and the seller wants a quick deal.`,choices:[
+      {label:`Grab it (${money(c)}, 30% off)`,cost:c,run(){ if (!spend(c,"event",`Discounted ${b.n} location`)) return "Not enough cash."; S.cash+=unitCost(id); A.bizBuy(id); return `New ${b.n} open for 30% off.`; }},
+      {label:"Not now",run(){ return "Someone else will build there."; }}
+    ]};
   }}
 ];
+function topBiz(){ return ownedBiz().sort((a,c)=>bizNetAt(c,Date.now())-bizNetAt(a,Date.now()))[0]; }
 let evOpen=false;
 function maybeEvent(t){
   if (t < S.nextEv || sheetOpen()) return;
   /* bad luck is rare: never twice in a row, and at most one mishap every 30-48 hours */
   const badOk = !S.lastBad || t - S.lastBad > (30+Math.random()*18)*H;
   const pool = EVENTS.filter(e => e.ok() && e.id !== S.lastEv && (!e.bad || badOk));
-  S.nextEv = t + (45+Math.random()*45)*MIN;
+  S.nextEv = t + (45+Math.random()*45)*MIN / (1 + Math.min(24, ownedBiz().length)/24);
   if (!pool.length) return;
   let r = Math.random()*pool.reduce((a,e)=>a+e.w,0), pk = pool[0];
   for (const e of pool){ if ((r-=e.w) < 0){ pk=e; break; } }
@@ -1968,7 +2066,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796015060";
+const BUILD = "1796036465";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2172,7 +2270,7 @@ function viewMarket(){
     body = `<div class="sechead"><h2>${c==="veh"?"Your garage":"Your collection"}</h2><small>${mine.length} owned</small></div>
     ${mine.length?(c==="veh"?ownVehList(mine,i=>{const d=ITEMM[i.id],v=itemVal(i),ch=v/i.paid-1;return rowHtml({e:d.e,title:i.name||d.n,gold:c==="col",sub:`${i.ls?`<span class="pill g">For sale ${money(i.ls.p)}</span> `:""}Paid ${money(i.paid)} · <span class="${ch>=0?"up":"down"}">${pct(ch)}</span>`,right:`<b class="num" data-live="iv:${i.uid}"></b><span>${d.carry?signed(-itemCarry(i))+"/h":"value"}</span>`,act:"openItem",arg:i.uid});}):`<div class="list">${mine.map(i=>{const d=ITEMM[i.id],v=itemVal(i),ch=v/i.paid-1;return rowHtml({e:d.e,title:i.name||d.n,gold:c==="col",sub:`${i.ls?`<span class="pill g">For sale ${money(i.ls.p)}</span> `:""}Paid ${money(i.paid)} · <span class="${ch>=0?"up":"down"}">${pct(ch)}</span>`,right:`<b class="num" data-live="iv:${i.uid}"></b><span>${d.carry?signed(-itemCarry(i))+"/h":"value"}</span>`,act:"openItem",arg:i.uid});}).join("")}</div>`):`<div class="empty">${c==="veh"?"No vehicles yet. Owning one doubles your side hustle pay and boosts all business income.":"Nothing collected yet. Watches complete a set that boosts all business income."}</div>`}
     <div class="sechead" style="margin-top:8px"><h2>For sale</h2><small>New listings in <span class="num" data-live="win"></span></small></div>
-    ${c==="veh"?rangeSel("vrsel",vRange,ITEMS.filter(i=>i.c==="veh"&&!i.hidden))+vCatList(L,c):`<div class="list">${L.map(l=>{const d=ITEMM[l.id],lock=c!=="veh"&&d.t>S.lvl;return rowHtml({e:d.e,title:d.n,gold:c==="col",locked:lock,sub:lock?`Unlocks at ${msName(d.t)}`:`${condName(l.cm)} · worth ${money(l.val)}${d.vb?` · <span class="up">+${d.vb}% income</span>`:d.hx?` · <span class="up">${d.hx}x side hustle</span>`:""}`,right:`<b class="num">${money(l.ask)}</b>${!lock&&l.steal?`<span class="pill g">STEAL</span>`:!lock&&l.ask<l.val?`<span class="pill">Deal</span>`:`<span>asking</span>`}`,act:lock?"":"openListing",arg:c+"|"+l.lid});}).join("")||`<div class="empty">No listings right now.</div>`}</div>`}`;
+    ${c==="veh"?rangeSel("vrsel",vRange,ITEMS.filter(i=>i.c==="veh"&&!i.hidden))+vCatList(L,c):c==="col"?rangeSel("crsel",cRange,ITEMS.filter(i=>i.c==="col"&&!i.hidden))+vCatList(L,c,CCATS,cCat):`<div class="list">${L.map(l=>{const d=ITEMM[l.id],lock=c!=="veh"&&d.t>S.lvl;return rowHtml({e:d.e,title:d.n,gold:c==="col",locked:lock,sub:lock?`Unlocks at ${msName(d.t)}`:`${condName(l.cm)} · worth ${money(l.val)}${d.vb?` · <span class="up">+${d.vb}% income</span>`:d.hx?` · <span class="up">${d.hx}x side hustle</span>`:""}`,right:`<b class="num">${money(l.ask)}</b>${!lock&&l.steal?`<span class="pill g">Quick sale</span>`:!lock&&l.over?`<span class="pill" style="background:rgba(255,107,98,.14);color:var(--red)">Overpriced</span>`:!lock&&l.ask<l.val?`<span class="pill">Deal</span>`:`<span>asking</span>`}`,act:lock?"":"openListing",arg:c+"|"+l.lid});}).join("")||`<div class="empty">No listings right now.</div>`}</div>`}`;
   }
   return `<section class="sec" style="margin-top:4px"><div class="chips">${cats.map(([k,n])=>`<button class="chip${mcat===k?" on":""}" data-act="mcat" data-arg="${k}">${n}${k==="mine"&&anyOffer()?'<i class="ndot"></i>':""}</button>`).join("")}</div>${body}</section>`;
 }
@@ -2750,7 +2848,7 @@ let chtVal = "";
 function sheetCheat(){ return () => `<div class="shead"><div class="tile gold">🔑</div><div><h3>Enter a code</h3><p>Got one? Type it in.</p></div></div><input id="chtc" type="text" value="${chtVal}" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Code" style="width:100%;box-sizing:border-box;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:16px ui-monospace,monospace;margin-bottom:10px"><button class="btn gold" data-act="cheat">Apply code</button>`; }
 let resetArm = 0, pendingWelcome = null, cfm = null, stkAmt = "", stkSellAmt = "";
 const parseAmt = v => { const n = parseFloat(String(v).replace(/[^0-9.]/g,"")); return isFinite(n) ? Math.round(n*100)/100 : 0; };
-document.addEventListener("change", e => { if (e.target.id==="crewpace"){ crewPace=+e.target.value; drawSheet(); } if (e.target.id==="advsel"){ advSel=+e.target.value; render(); } if (e.target.id==="vrsel"){ vRange=e.target.value; render(); } if (e.target.id==="prsel"){ pRange=e.target.value; Object.keys(pcOpen).length||(pcOpen.Homes=true); PCATS.forEach(c=>pcOpen[c]=true); render(); } });
+document.addEventListener("change", e => { if (e.target.id==="crewpace"){ crewPace=+e.target.value; drawSheet(); } if (e.target.id==="advsel"){ advSel=+e.target.value; render(); } if (e.target.id==="vrsel"){ vRange=e.target.value; render(); } if (e.target.id==="crsel"){ cRange=e.target.value; render(); } if (e.target.id==="prsel"){ pRange=e.target.value; Object.keys(pcOpen).length||(pcOpen.Homes=true); PCATS.forEach(c=>pcOpen[c]=true); render(); } });
 /* what is on screen is what counts: read the boxes right before acting, in case the browser filled one without an input event */
 function syncAmts(){ const g = id => { const el = document.getElementById(id); return el && typeof el.value === "string" ? el.value : null; }, set = (id, f) => { const v = g(id); if (v !== null) f(v); };
   set("chtc", v => chtVal = v); set("loanamt", v => loanAmt = v); set("crewamt", v => crewAmt = v); set("acctamt", v => acctAmtV = v); set("mortx", v => mortXV = v); set("upn", v => upNV = v); set("loanpay", v => loanPayV = v); set("loanone", v => loanOneV = v); set("taxgive", v => taxGiveV = v);
