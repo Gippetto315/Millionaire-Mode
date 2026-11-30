@@ -2175,7 +2175,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796082435";
+const BUILD = "1796082468";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2762,7 +2762,7 @@ function showWelcome(inc, gap){
   if (Math.abs(inc.total) < .01) return;
   openSheet(() => `<div class="welcome">WELCOME BACK</div>
     <div class="big num ${inc.total>=0?"up":"down"}">${signed(inc.total)}</div>
-    <p class="sub">You ${inc.total>=0?"earned":"spent"} this while you were away for ${dur(gap)}${gap>CAP&&!S.nocap?" (capped at 72 hours)":""}.</p>
+    <p class="sub">You ${inc.total>=0?"earned":"spent"} this while you were away for ${dur(gap)}${gap>CAP&&!S.nocap?" (capped at 72.99 hours)":""}.</p>
     <div class="lines" style="margin-bottom:10px"><div><span><b>Added</b></span><b class="num up">${signed(inc.lines.reduce((x,[,a])=>x+(a>0?a:0),0))}</b></div><div><span><b>Lost</b></span><b class="num down">${signed(inc.lines.reduce((x,[,a])=>x+(a<0?a:0),0))}</b></div></div>
     <div class="lines">${inc.lines.map(([n,a])=>`<div><span>${esc(n)}</span><b class="num ${a>=0?"up":"down"}">${signed(a)}</b></div>`).join("")}</div>
     <button class="btn" data-act="close">Collect</button>`, true);
@@ -2772,7 +2772,7 @@ function showWelcome(inc, gap){
 const GUIDE = [
   {tab:null,e:"💰",t:"Welcome to Millionaire Mode",p:"Start with $100. Turn it into $1 billion.",l:[
     "<b>Net worth</b> is your score: your cash plus everything you own.",
-    "Businesses and rentals <b>earn money every second</b>, even with the app closed (up to 72 hours).",
+    "Businesses and rentals <b>earn money every second</b>, even with the app closed (up to 72.99 hours).",
     "Every choice can make you money <b>or lose it</b>. Nothing here is real money."]},
   {tab:"home",e:"🏠",t:"Home",p:"Your empire at a glance.",l:[
     "<b>Net worth</b> is everything you own plus your cash. Tap it to see the breakdown. The gold bar shows how close you are to your next rank.",
