@@ -1968,7 +1968,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796009225";
+const BUILD = "1796009901";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -1984,7 +1984,7 @@ let cpEarn0 = null;
 const cpGoal = () => { const c = Math.max(S.cash,1), e = Math.pow(10, Math.floor(Math.log10(c))); for (const m of [1,2,5,10]) if (m*e > c) return m*e; return 10*e; };
 const cpPrev = g => { const e = Math.pow(10, Math.floor(Math.log10(g))), m = Math.round(g/e); return m===1 ? e/2 : m===2 ? e : 2*e; };
 function cashPop(btn){ const old = document.getElementById("cashpop"); btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop");
-  const r = btn.getBoundingClientRect(), n = 14;
+  const r = btn.getBoundingClientRect(), n = Math.round(rainAmt()*.6);
   for (let i=0;i<n;i++){ const b = document.createElement("span"); b.className = "cbit"; b.textContent = ["💵","🪙","💰","💵","🪙"][i%5]; b.style.left = (r.left + r.width/2 - 10)+"px"; b.style.top = (r.top + r.height/2 - 12)+"px"; document.body.appendChild(b);
     const a = Math.PI*(1.05 + Math.random()*.9), v = 70 + Math.random()*90, dx = Math.cos(a)*v, dy = -Math.abs(Math.sin(a)*v) - 20;
     b.animate([{transform:"translate(0,0) scale(.6) rotate(0)",opacity:1},{transform:`translate(${dx*.6}px,${dy}px) scale(1.15) rotate(${(Math.random()-.5)*200}deg)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy+160}px) scale(.9) rotate(${(Math.random()-.5)*400}deg)`,opacity:0}],{duration:900+Math.random()*400,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish = () => b.remove(); }
@@ -2002,8 +2002,19 @@ function fxBurst(el, set, n, spread){ const r = el.getBoundingClientRect();
   for (let i=0;i<n;i++){ const b = document.createElement("span"); b.className = "cbit"; b.textContent = set[i%set.length]; b.style.left = (r.left + r.width/2 - 10 + (Math.random()-.5)*r.width*(spread||0))+"px"; b.style.top = (r.top + r.height/2 - 12)+"px"; document.body.appendChild(b);
     const a = Math.PI*(1.05 + Math.random()*.9), v = 70 + Math.random()*90, dx = Math.cos(a)*v, dy = -Math.abs(Math.sin(a)*v) - 20;
     b.animate([{transform:"translate(0,0) scale(.6)",opacity:1},{transform:`translate(${dx*.6}px,${dy}px) scale(1.15) rotate(${(Math.random()-.5)*200}deg)`,opacity:1,offset:.45},{transform:`translate(${dx}px,${dy+160}px) scale(.9) rotate(${(Math.random()-.5)*400}deg)`,opacity:0}],{duration:900+Math.random()*400,easing:"cubic-bezier(.2,.7,.4,1)"}).onfinish = () => b.remove(); } }
-function fxRain(n){ for (let i=0;i<n;i++){ const b = document.createElement("span"); b.className = "cbit"; b.textContent = ["💵","💵","🪙","💸"][i%4]; b.style.left = (Math.random()*window.innerWidth - 10)+"px"; b.style.top = "-30px"; document.body.appendChild(b);
-  b.animate([{transform:"translateY(0) rotate(0)",opacity:1},{transform:`translateY(${window.innerHeight+60}px) rotate(${(Math.random()-.5)*540}deg)`,opacity:.9}],{duration:1400+Math.random()*1300,delay:Math.random()*700,easing:"cubic-bezier(.4,.1,.7,1)",fill:"backwards"}).onfinish = () => b.remove(); } }
+/* cash rain has 6 tiers. Each one changes the count, the look, the size and the speed so the jump is obvious */
+const RAIN_TIERS = [
+  {max:1e5, n:8,   em:["💵"],                      px:20, ms:2600, name:"Pocket change"},
+  {max:1e6, n:26,  em:["💵","🪙"],                 px:24, ms:2300, name:"Comfortable"},
+  {max:1e7, n:55,  em:["💵","💰","🪙"],            px:28, ms:2000, name:"Big money"},
+  {max:1e8, n:95,  em:["💸","💰","💵","🪙"],       px:32, ms:1700, name:"Make it rain"},
+  {max:1e9, n:140, em:["💸","💰","💎","💵"],       px:36, ms:1450, name:"Tycoon"},
+  {max:Infinity, n:200, em:["💎","👑","💰","💸","🏆"], px:42, ms:1250, name:"Billionaire"} ];
+const rainTier = () => { const c = Math.max(0,S.cash), i = RAIN_TIERS.findIndex(x => c < x.max); return i < 0 ? RAIN_TIERS.length-1 : i; };
+const rainAmt = () => RAIN_TIERS[rainTier()].n;
+function fxRain(nOver){ const T = RAIN_TIERS[rainTier()], N = nOver || T.n;
+  for (let i=0;i<N;i++){ const b = document.createElement("span"); b.className = "cbit"; b.textContent = T.em[i%T.em.length]; b.style.fontSize = (T.px*(.8+Math.random()*.4))+"px"; b.style.left = (Math.random()*window.innerWidth - 10)+"px"; b.style.top = "-50px"; document.body.appendChild(b);
+    b.animate([{transform:"translateY(0) rotate(0)",opacity:1},{transform:`translateY(${window.innerHeight+80}px) rotate(${(Math.random()-.5)*540}deg)`,opacity:.9}],{duration:T.ms*(.7+Math.random()*.6),delay:Math.random()*(500+rainTier()*120),easing:"cubic-bezier(.4,.1,.7,1)",fill:"backwards"}).onfinish = () => b.remove(); } }
 function fxBounce(el){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); if (navigator.vibrate) try{ navigator.vibrate(12); }catch(_){} }
 function fxCard(el, html){ const old = document.getElementById("cashpop"); if (old){ old.remove(); if (old.dataset.src === el.dataset.fx) return; } const r = el.getBoundingClientRect(), d = document.createElement("div"); d.id = "cashpop"; d.dataset.src = el.dataset.fx||""; d.style.top = Math.max(60, Math.min(r.bottom + 8, window.innerHeight - 300))+"px"; d.innerHTML = html; document.body.appendChild(d); liveTick(); }
 let nwRollUntil = 0;
@@ -2464,8 +2475,17 @@ function sheetCash(){ return () => {
   const t=Date.now(), a=S.mods.filter(x=>t>=x.from&&t<x.until).sort((x,y)=>x.until-y.until);
   const rows=a.map(x=>{ const up=x.m>1, eff=up?(Math.abs(x.m-Math.round(x.m))<.01?Math.round(x.m)+"x":"+"+Math.round((x.m-1)*100)+"%"):Math.round(x.m*100)+"%", who=x.b==="*"?"All your businesses":(BIZM[x.b]?BIZM[x.b].n:"A business"), d=x.b==="*"?Object.keys(S.biz).reduce((p,id)=>p+bizRev(id)*(x.m-1),0):(S.biz[x.b]?bizRev(x.b)*(x.m-1):0);
     return `<div><span>${esc(x.why||"A recent event changed your income.")}<br><small class="${up?"up":"down"}">${up?"▲":"▼"} ${eff} · ${esc(who)} · ${signed(d)}/h</small></span><b>${dur(x.until-t)}</b></div>`; }).join("");
-  return `<div class="shead"><div class="tile gold">💵</div><div><h3>Your cash</h3><p>${money(S.cash)} now</p></div></div>
-  ${a.length?`<div class="lbl">Events changing your income</div><div class="lines">${rows}</div>`:`<p class="note">No events right now. Your businesses are earning their normal rate.</p>`}`; }; }
+  const BUYS = [["Big Macs",6],["pairs of limited sneakers",350],["new iPhones",1200],["used cars",25000],["luxury watches",60000],["new Teslas",90000],["beach houses",2.5e6],["private jets",25e6],["superyachts",150e6],["pro sports teams",2e9]], cash = Math.max(0,S.cash), fits = BUYS.filter(x => cash/x[1] >= 1), top = fits[fits.length-1], pick = fits.length > 1 ? fits[Math.floor(((Math.floor(t/60000))*7)%(fits.length-1))] : null;
+  const cmp = x => { const n = cash/x[1]; return `<div><span>${n>=100?Math.floor(n).toLocaleString():n.toFixed(1).replace(/\.0$/,"")}</span><b>${x[0]}</b></div>`; };
+  return `<div class="shead"><div class="tile gold">💵</div><div><h3>Your cash</h3><p>Stacked and ready</p></div></div>
+  <div style="text-align:center;padding:16px 10px 14px;margin:0 0 12px;border-radius:18px;background:radial-gradient(120% 140% at 50% 0%,rgba(240,200,90,.16),rgba(30,33,40,.9) 70%);border:1px solid var(--line)">
+    <div style="font:800 11px/1 var(--display);letter-spacing:.16em;color:var(--gold);margin-bottom:8px">CASH ON HAND</div><div style="display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:99px;background:rgba(240,200,90,.14);color:var(--gold);font:800 11px/1.6 var(--display);letter-spacing:.06em">TIER ${rainTier()+1} OF ${RAIN_TIERS.length} · ${RAIN_TIERS[rainTier()].name.toUpperCase()}</div>
+    <div class="num" data-live="cpcash" style="font:900 34px/1.1 var(--display);color:var(--green,#4be08a)"></div>
+    <div style="margin-top:8px;font-size:13px;color:#cfd3db">Rolling in <b class="num up" data-live="cprate"></b></div>
+    <div style="margin-top:3px;font-size:12px;color:#9aa0ac">Since you opened the app <b class="num up" data-live="cpsess"></b></div>
+  </div>
+  ${top?`<div class="lbl">Right now, your cash could buy</div><div class="lines">${cmp(top)}${pick&&pick!==top?cmp(pick):""}</div>`:""}
+  ${a.length?`<div class="lbl">Events changing your income</div><div class="lines">${rows}</div>`:`<p class="note">All quiet. Your businesses are earning their normal rate, so keep stacking.</p>`}`; }; }
 function sheetAssets(){ const f = () => {
   const t=Date.now(), row=(e,n,v,g,m,d)=>`<div><span>${e} ${esc(n)}</span><b class="num">${money(v)}</b></div>`;
   const grp=(title,list)=>list.length?`<div class="lbl">${title} · ${money(list.reduce((a,x)=>a+x.v,0))}</div><div class="lines" style="margin-bottom:6px">${list.sort((a,b)=>b.v-a.v).map(x=>row(x.e,x.n,x.v,x.g,x.m,x.d)).join("")}</div>`:"";
@@ -2919,7 +2939,7 @@ document.addEventListener("click", e => {
     case "evc": if (evChoose) evChoose(+arg); break;
     case "evBank": evResume = evReopen; loanAmt=""; loanPayV=""; openSheet(sheetBank()); break;
     case "help": openHelp(); break;
-    case "cashinfo": openSheet(sheetCash()); break;
+    case "cashinfo": openSheet(sheetCash()); liveTick(); try{ fxRain(); if (navigator.vibrate) navigator.vibrate(15); }catch(_){} break;
     case "hustleinfo": openSheet(sheetHustle()); break;
     case "assetinfo": assetTab="list"; openSheet(sheetAssets()); break;
     case "assetTab": assetTab=arg; drawSheet(); break;
