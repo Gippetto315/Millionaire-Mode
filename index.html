@@ -856,7 +856,7 @@ function sheetWill(){ const f = () => { const hs = heirlooms().sort((a,b)=>b.v-a
   <div class="list">${hs.map(x=>`<button class="btn ${cur&&cur.k===x.k&&cur.id===x.id?"gold":"ghost"}" data-act="willPick" data-arg="${x.k}|${x.id}" style="text-align:left;display:flex;justify-content:space-between"><span>${esc(x.n)}</span><small>${nwMoney(x.v)}</small></button>`).join("")||`<p class="note">You don't own anything to pass down yet.</p>`}</div>
   ${hs.length?"":`<button class="btn gold" data-act="willPick" data-arg="none|" style="width:100%">OK</button>`}`; }; f.life = true; return f; }
 function lifeEvents(){ const w = ensureWho(); if (S.life.dead || sheetFn || document.getElementById("splash") || document.getElementById("party")) return;
-  if (lifeAge() >= 75 && !S.life.willed){ openSheet(sheetWill(), true); return; }
+  if (lifeAge() >= 65 && !S.life.willed){ openSheet(sheetWill(), true); return; }
   if (!w.first){ nm = {f:"",l:w.last||"",sex:"",step:"me"}; openSheet(sheetName(), true); return; }
   planLife(); const a = lifeAge();
   if (!w.married && a >= w.marryAt){ w.married = true; w.marryAge = Math.floor(a); w.childAt = null; planLife(); save(); nm = {l:w.last,step:"wed"}; openSheet(sheetWed(), true); return; }
@@ -947,8 +947,8 @@ function sheetLegacy(){ return () => { const L = S.life, a = lifeAge(), p = life
   ${v&&v.bal>.005?`<div class="lines" style="margin-bottom:10px"><div><span>🏛️ Family Trust</span><b class="num">${nwMoney(v.bal)}</b></div><div><span>Grows</span><b>3% a day, locked</b></div>${(v.gi||0)<FT_GOALS.length?`<div><span>Next release</span><b>${Math.round(FT_GOALS[v.gi||0][1]*100)}% when you make ${nwMoney(FT_GOALS[v.gi||0][0])}</b></div><div><span>Made on your own</span><b class="num">${nwMoney(Math.max(0,trustOwn()))}</b></div>`:`<div><span>Releases</span><b>All unlocked</b></div>`}</div>`:""}
   ${minor()?`<div class="lines" style="margin-bottom:10px"><div><span>🔒 Trust fund (opens at 18)</span><b class="num">${nwMoney(L.trust||0)}</b></div><div><span>Trustee</span><b>${L.tstyle==="agg"?"🚀 Aggressive":"🛡️ Safe"}</b></div></div><p class="note">Your trustee takes 15% of income and blocks loans, mortgages and projects until you're 18. You can still buy and upgrade.</p>`:""}
   ${w.kids.length?`<div class="lines" style="margin-bottom:10px">${w.kids.map(c=>`<div><span>${c.sex==="f"?"👧":"👦"} ${esc(c.first)} · ${TRAITS[kidTrait(c)].e} ${TRAITS[kidTrait(c)].n}</span><b>${c.grand?(c.sex==="f"?"Granddaughter":"Grandson"):(c.sex==="f"?"Daughter":"Son")}</b></div>`).join("")}</div>`:""}
-  <div class="lines" style="margin-bottom:10px"><div><span>📜 Will</span><b>${a>=75?(wi?esc(wi.n):"No heirloom"):"Written at 75"}</b></div><div><span>Business power</span><b class="num">${Math.round(p*100)}%</b></div><div><span>Death comes</span><b>between 80 and 90</b></div></div>
-  ${a>=75?`<button class="btn ghost" data-act="willOpen" style="width:100%;margin-bottom:10px">Change your will</button>`:""}
+  <div class="lines" style="margin-bottom:10px"><div><span>📜 Will</span><b>${a>=65?(wi?esc(wi.n):"No heirloom"):"Written at 65"}</b></div><div><span>Business power</span><b class="num">${Math.round(p*100)}%</b></div><div><span>Death comes</span><b>between 80 and 90</b></div></div>
+  ${a>=65?`<button class="btn ghost" data-act="willOpen" style="width:100%;margin-bottom:10px">Change your will</button>`:""}
   <div class="sechead"><h2>Family tree</h2></div><div class="lines">${tree}</div>`; }; }
 
 function homeCompare(u){ const p=S.props.find(x=>x.uid===u); if (!p) return null; const t=Date.now(), keep=homesOf().slice(), tot=()=>Object.keys(S.biz).reduce((a,id)=>a+bizNetAt(id,t),0);
@@ -1968,7 +1968,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796008976";
+const BUILD = "1796009225";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
