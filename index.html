@@ -1441,7 +1441,7 @@ const A = {
     S.loans.slice().sort((x,y)=>x.at-y.at).forEach(l => { if (rem <= 0) return; const x = Math.min(rem, l.d), toP = Math.min(l.p, x*l.p/Math.max(.01,l.d)); l.d -= x; l.p -= toP; l.pp = (l.pp||0) + toP; rem -= x; });
     S.loans = S.loans.filter(l => l.p > .005 && l.d >= .01); loanSync(); if (!S.loans.length) loanClear();
     tx("loan",S.debt?"Loan payment":"Loan paid off",-a); },
-  hustle(){ const t=Date.now(); if (t - S.shiftAt < 60000) return; if (!hsAlive()){ S.hsStreak = 0; S.hsOT = 0; } const pay = hustlePay(); const wasOT = (S.hsOT||0) > 0; if (wasOT){ S.hsOT--; } else { S.hsStreak = (S.hsStreak||0)+1; if (S.hsStreak >= HS_STREAK){ S.hsStreak = 0; S.hsOT = HS_OT; toast("⏰ Overtime! The next "+HS_OT+" shifts pay time and a half"); } } S.hsNext = 0; S.shiftAt=t; S.shifts++; S.earned += pay; S.hsTot=(S.hsTot||0)+pay; { const tr = topRides(), rx = rideX(); if (tr.length && rx > 1){ const g = pay*(1-1/rx), tot = tr.reduce((a,i)=>a+hustleX(ITEMM[i.id])-1,0); tr.forEach(i => i.bon = (i.bon||0) + g*(hustleX(ITEMM[i.id])-1)/tot); } } if (S.hsOn && (S.debt||0) > .005){ S.hsOn = false; if (!hsWarnOnce()) toast("❌ 😒 NO - Stephen says no. Savings switched off while you have a loan", true); } if (S.hsOn && !((S.debt||0) > .005) && savCap() >= pay){ acctSettle(); const c=acctOf(); if (c.b < .005){ c.b = 0; c.st = t; } c.b += pay; tx("income","Side hustle shift (to savings)",pay); } else { S.cash += pay; tx("income","Side hustle shift",pay); } },
+  hustle(){ const t=Date.now(); if (t - S.shiftAt < 60000) return; if (!hsAlive()){ S.hsStreak = 0; S.hsOT = 0; } const pay = hustlePay(); const wasOT = (S.hsOT||0) > 0; if (wasOT){ S.hsOT--; if (S.hsOT === HS_OT) toast("🔥 Double time! The next "+HS_OT+" shifts pay 2x"); } else { S.hsStreak = (S.hsStreak||0)+1; if (S.hsStreak >= HS_STREAK){ S.hsStreak = 0; S.hsOT = HS_OT_RUN; toast("⏰ Overtime! The next "+HS_OT+" shifts pay time and a half, then "+HS_OT+" at double time"); } } S.hsNext = 0; S.shiftAt=t; S.shifts++; S.earned += pay; S.hsTot=(S.hsTot||0)+pay; { const tr = topRides(), rx = rideX(); if (tr.length && rx > 1){ const g = pay*(1-1/rx), tot = tr.reduce((a,i)=>a+hustleX(ITEMM[i.id])-1,0); tr.forEach(i => i.bon = (i.bon||0) + g*(hustleX(ITEMM[i.id])-1)/tot); } } if (S.hsOn && (S.debt||0) > .005){ S.hsOn = false; if (!hsWarnOnce()) toast("❌ 😒 NO - Stephen says no. Savings switched off while you have a loan", true); } if (S.hsOn && !((S.debt||0) > .005) && savCap() >= pay){ acctSettle(); const c=acctOf(); if (c.b < .005){ c.b = 0; c.st = t; } c.b += pay; tx("income","Side hustle shift (to savings)",pay); } else { S.cash += pay; tx("income","Side hustle shift",pay); } },
   hsSave(){ if (!S.hsOn && (S.debt||0) > .005){ if (!hsWarnOnce()) toast("❌ 😒 NO - Stephen says no. Not while you have a loan", true); return; } S.hsOn = !S.hsOn; },
   bizBuy(id){ const c=unitCost(id); const o=S.biz[id]; if ((o?o.n:0) >= 25) return; if (!spend(c,"buy",`Opened ${BIZM[id].n}${o?" location #"+(o.n+1):""}`)) return; const b=S.biz[id]||(S.biz[id]={n:0,l:0,spent:0,ls:[]}); migrateLocs(b); b.n++; b.ls.push(0); b.spent+=c; },
   bizUpN(arg){ const [id,n0]=String(arg).split('|'), n=Math.floor(+n0), o=S.biz[id]; if (!o||!(n>=1)) return; const L=migrateLocs(o); let done=0; for (;done<n;){ let k=-1; L.forEach((l,i)=>{ if (l<5 && (k<0 || l<L[k])) k=i; }); if (k<0) break; const c=upCost(id,L[k]); if (c>S.cash+1e-6) break; if (!spend(c,"buy",`Upgraded ${BIZM[id].n} #${k+1} to level ${L[k]+1}`)) break; L[k]++; o.spent+=c; done++; } if (done<n) toast(done?`Did ${done} of ${n}. Out of cash`:"Not enough cash"); },
@@ -1477,11 +1477,12 @@ const A = {
 const HUSTLE = [3, 10, 30, 80, 200, 550, 1500, 5000, 18000, 75000];
 const hustleBase = l => HUSTLE[Math.min(l, HUSTLE.length-1)];
 const hustleSure = () => Math.round(hustleBase(S.lvl)*rideX()*100)/100;
-const HS_GRACE = 120000, HS_STREAK = 8, HS_OT = 4;
+const HS_GRACE = 120000, HS_STREAK = 8, HS_OT = 4, HS_OT_RUN = HS_OT*2;
+const hsMult = () => !hsOT() ? 1 : (S.hsOT > HS_OT ? 1.5 : 2);
 const hsAlive = () => !!S.shiftAt && Date.now()-S.shiftAt <= HS_GRACE;
 const hsUrgent = () => hsAlive() && ((S.hsStreak||0)>0 || (S.hsOT||0)>0) && Date.now()-S.shiftAt >= 60000;
 const hsOT = () => (S.hsOT||0) > 0 && hsAlive();
-const hustlePay = () => { const b = hustleSure(); if (!S.hsNext || S.hsBase !== b){ S.hsBase = b; const sp = b*.015; S.hsNext = Math.max(.01, Math.round((b + (Math.random()*2-1)*sp)*100)/100); } return Math.round(S.hsNext*tm("hust",1.5)*(hsOT()?1.5:1)*100)/100; };
+const hustlePay = () => { const b = hustleSure(); if (!S.hsNext || S.hsBase !== b){ S.hsBase = b; const sp = b*.015; S.hsNext = Math.max(.01, Math.round((b + (Math.random()*2-1)*sp)*100)/100); } return Math.round(S.hsNext*tm("hust",1.5)*hsMult()*100)/100; };
 
 /* ================= auctions: live room ================= */
 const RIVALS = {
@@ -1967,7 +1968,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1795973809";
+const BUILD = "1796008976";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2065,7 +2066,7 @@ const LIVE = {
   debtmort: () => mortDebt() > .005 ? `Mortgage ${wholeMoney(mortDebt())}` : "",
   nextms: () => { const r=rankIdx(); return r>=RANKS.length-1 ? "Top rank reached. Keep building." : `${money(Math.max(0,RANKS[r+1][0]-netWorth()))} to ${RANKS[r+1][1]}`; },
   hustle: () => { const w = 60000-(Date.now()-S.shiftAt); return w>0 ? `Ready in ${dur(w)}` : `Work a shift (+${money(hustlePay())})`; },
-  hstreak: () => hsUrgent() ? `⏱️ Clock in within ${dur(HS_GRACE-(Date.now()-S.shiftAt))} to keep it going` : hsOT() ? `⏰ Overtime x1.5 · ${S.hsOT} shift${S.hsOT===1?"":"s"} left` : (hsAlive() && (S.hsStreak||0) > 0 ? `Streak ${S.hsStreak}/${HS_STREAK} · overtime at ${HS_STREAK}` : `${HS_STREAK} shifts in a row starts overtime`),
+  hstreak: () => hsUrgent() ? `⏱️ Clock in within ${dur(HS_GRACE-(Date.now()-S.shiftAt))} to keep it going` : hsOT() ? (S.hsOT > HS_OT ? `⏰ Overtime x1.5 · ${S.hsOT-HS_OT} left, then double time` : `🔥 Double time x2 · ${S.hsOT} shift${S.hsOT===1?"":"s"} left`) : (hsAlive() && (S.hsStreak||0) > 0 ? `Streak ${S.hsStreak}/${HS_STREAK} · overtime at ${HS_STREAK}` : `${HS_STREAK} shifts in a row starts overtime`),
   win: () => dur(WIN - Date.now()%WIN),
   pv: u => { const p=S.props.find(x=>x.uid===u); return p?pm(propVal(p)):""; },
   iv: u => { const i=S.items.find(x=>x.uid===u); return i?money(itemVal(i)):""; },
@@ -2452,7 +2453,7 @@ function sheetHustle(){ return () => {
     <p style="margin:0 0 9px;font-size:14px;line-height:1.5;color:#e6e8ec">Once a minute you can work a shift and get paid on the spot. No business needed. It's the one paycheck that's all yours, and it keeps growing as you climb the ranks.</p>
     <p style="margin:0 0 9px;font-size:14px;line-height:1.5;color:#e6e8ec">Since owning a car helps you get around faster and more conveniently, you'll receive a bonus applied to your shift when you purchase and drive one. The faster the car, the better the bonus.</p>
     <p style="margin:0 0 9px;font-size:14px;line-height:1.5;color:#e6e8ec">No two shifts pay the same. A waiter has a slow night, then a table that tips big. A rich man's paycheck moves with a good quarter or a surprise bonus. Your average per shift is listed right below.</p>
-    <p style="margin:0;font-size:14px;line-height:1.5;color:#e6e8ec">Keep it going. Work ${HS_STREAK} shifts in a row and the next ${HS_OT} are <b style="color:var(--gold)">overtime at time and a half</b>. You have 60 seconds after each shift is ready to clock in, or the streak starts over.</p>
+    <p style="margin:0;font-size:14px;line-height:1.5;color:#e6e8ec">Keep it going. Work ${HS_STREAK} shifts in a row and the next ${HS_OT} are <b style="color:var(--gold)">overtime at time and a half</b>. Stay on time for ${HS_OT} more and they're <b style="color:var(--gold)">double time</b>. Then it starts over. You have 60 seconds after each shift is ready to clock in, or the streak starts over.</p>
     <div style="margin:11px 0 0;padding:9px 12px;border-left:3px solid var(--gold);background:rgba(255,255,255,.03);border-radius:0 10px 10px 0"><div style="font-size:14px;font-style:italic;color:#e6e8ec">"If you're not early, you're late."</div><div style="font-size:12px;color:#9aa0ac;margin-top:3px">- Bryan Dismore</div></div>
     <div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:13px;color:var(--gold);font-weight:700" data-live="hstreak"></div>
   </div>
