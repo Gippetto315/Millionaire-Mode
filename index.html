@@ -1189,7 +1189,7 @@ const loanMulOf = l => l.p > .005 ? Math.max(1, l.d/l.p) : 1;
 const loanInstOf = l => Math.min(Math.max(0, l.i*(l.sp||1) - (l.pp||0)), l.p);
 const loanPays = (l,f) => Math.max(1, Math.ceil(l.p/Math.max(.01, l.i*f) - 1e-9));
 const loanDueNow = () => loansOf().reduce((a,l) => a + loanInstOf(l)*loanMulOf(l), 0);
-const loanFullPay = () => loansOf().reduce((a,l) => a + Math.min(l.i*loanMulOf(l), l.d), 0);
+const loanFullPay = () => loansOf().reduce((a,l) => a + Math.min(l.i*(l.sp||1)*loanMulOf(l), l.d), 0), loanSpd = () => { const v = [...new Set(loansOf().map(l=>l.sp||1))]; return v.length===1 ? v[0] : 0; };
 const loanRate = (l,t) => loanRateAge(((t||Date.now()) - l.at)/H);
 const graceLoans = () => loansOf().filter(l => Date.now() - l.at < LOAN_GRACE && l.d > .005 && !l.dr);
 const dripEnd = l => l.at + LOAN_GRACE - 15000, dripLoans = () => loansOf().filter(l => l.dr);
@@ -2075,7 +2075,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796045846";
+const BUILD = "1796046122";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2878,8 +2878,8 @@ function sheetBank(){ return () => { const d=S.debt||0, room=loanRoom(), pay=Mat
   `:""}
   ${bankTab==="loans"?`
   <div class="lbl">Loans</div>
-  ${kv([["Credit limit",money(loanCap())],["Of your net worth",Math.round(loanRatio()*100)+"%"],["Next rank",S.lvl>=MS.length-1?"Top rank":Math.round(loanRatioAt(S.lvl+1)*100)+"% · "+MS[S.lvl+1][1]],["You can borrow",money(room)],["Next payment",d>.005?`${money(loanDueNow())} · in ${dur((S.dueAt||0)-Date.now())}`:"No loan"],["Each payment",(d>.005?money(Math.min(loanFullPay(),d))+" · ":"")+(LOAN_PART*(1+LOAN_FEE)*100).toFixed(2).replace(/\.?0+$/,"")+"% of the loan"],["Interest",loanLadder()+(overdrawn()?" · extra while negative":"")],["Interest per hour",money(f.intr)+"/h"],["Side hustle",money(hustlePay())+" a shift"],["Paid off",d>.005&&S.orig>.005?`<span class="up">${Math.max(0,Math.min(100,(1-(S.prin||0)/S.orig)*100)).toFixed(1)}%</span> of ${money(S.orig)}`:"No loan"]])}
-      ${loansOf().length?`<div class="lbl">Your loans · tap one to pay it</div>${loansOf().slice().sort((x,y)=>x.at-y.at).map(l=>`<button class="lrow" data-act="openLoan" data-arg="${l.at}"><div class="lines"><div><span>${money(l.o)} · taken ${dur(Date.now()-l.at)} ago<br><small>What's left costs ${loanPct(loanRate(l))}${(()=>{const n=loanNextStep(l);return n?" · "+loanPct(n.rate)+" in "+dur(n.in):"";})()}</small></span><b>${money(l.d)} ›</b></div></div></button>`).join("")}`:""}
+  ${kv([["Credit limit",money(loanCap())],["Of your net worth",Math.round(loanRatio()*100)+"%"],["Next rank",S.lvl>=MS.length-1?"Top rank":Math.round(loanRatioAt(S.lvl+1)*100)+"% · "+MS[S.lvl+1][1]],["You can borrow",money(room)],["Next payment",d>.005?`${money(loanDueNow())} · in ${dur((S.dueAt||0)-Date.now())}`:"No loan"],["Each payment",(d>.005?money(Math.min(loanFullPay(),d))+" · ":"")+(loanSpd()===0?"mixed speeds":((loanSpd()>1?loanSpd()+"x · ":"")+(Math.min(100,LOAN_PART*loanSpd()*(1+LOAN_FEE)*100)).toFixed(2).replace(/\.?0+$/,"")+"% of the loan"))],["Interest",loanLadder()+(overdrawn()?" · extra while negative":"")],["Interest per hour",money(f.intr)+"/h"],["Side hustle",money(hustlePay())+" a shift"],["Paid off",d>.005&&S.orig>.005?`<span class="up">${Math.max(0,Math.min(100,(1-(S.prin||0)/S.orig)*100)).toFixed(1)}%</span> of ${money(S.orig)}`:"No loan"]])}
+      ${loansOf().length?`<div class="lbl">Your loans · tap one to pay it</div>${loansOf().slice().sort((x,y)=>x.at-y.at).map(l=>`<button class="lrow" data-act="openLoan" data-arg="${l.at}"><div class="lines"><div><span>${money(l.o)} · taken ${dur(Date.now()-l.at)} ago<br><small>${l.sp?`Paying ${l.sp}x · `:""}What's left costs ${loanPct(loanRate(l))}${(()=>{const n=loanNextStep(l);return n?" · "+loanPct(n.rate)+" in "+dur(n.in):"";})()}</small></span><b>${money(l.d)} ›</b></div></div></button>`).join("")}`:""}
   <div class="lbl">Borrow</div>
   <div class="btns three">${[.25,.5,1].map(f=>`<button class="btn stk bank" data-act="loanTake" data-arg="${Math.floor(room*f*100)/100}" ${room*f<1?"disabled":""}><span>${f===1?"Max":Math.round(f*100)+"%"}</span><small>${money(Math.floor(room*f*100)/100)}</small></button>`).join("")}</div>
   <div class="amtrow"><span class="dollar">$</span><input id="loanamt" type="text" inputmode="decimal" placeholder="Type an amount" value="${esc(loanAmt)}" autocomplete="off"><button class="btn bank" data-act="loanTakeC">Borrow</button></div>
