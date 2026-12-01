@@ -1015,7 +1015,7 @@ function chooseHeir(k){ const h = HEIRS[k]; if (!h) return; const w0 = ensureWho
   S.who = {first:kd?kd.first:"",last:w0.last,sex:kd?kd.sex:"",married:h.age>=35,marryAge:h.age>=35?28:undefined,kids:(k==="child"&&gk)?[{first:gk.first,sex:gk.sex,born:h.age-25,grand:false,trait:kidTrait(gk)}]:[]};
   S.life = {gen:L.gen+1,age0:h.age,ms:0,end:80+Math.random()*10,trustee:k==="great",trust:trust,trait:kd?kidTrait(kd):(L.gt||TRAIT_KEYS[Math.floor(Math.random()*TRAIT_KEYS.length)])}; heirFn = null; lastAge = -1;
   S.peak = Math.max(100, netWorth()); S.lvl = 0; MS.forEach((m,i) => { if (S.peak >= m[0]) S.lvl = i; }); S.rk = rankIdx(); v.base = netWorth();
-  S.hist = [[t,Math.max(100,netWorth())]];
+  S.hist = [[t,Math.max(100,netWorth())]]; S.histL = [[t,Math.max(100,netWorth()),S.life.age0]];
   save(); closeSheet(); tab = "home"; render();
   if (k === "great"){ openSheet(sheetTrustee(), true); return; }
   toast(`${kd?kd.first:h.n} takes over with ${wholeMoney(cash0)}${wi?" and the "+wi.n.replace(/^\S+ /,""):""}`, true); }
@@ -1405,7 +1405,9 @@ function stepStocks(t){
   });
   return changed;
 }
-function sample(t){ const lastS = S.hist[S.hist.length-1]; if (!lastS || t - lastS[0] >= 5*MIN){ S.hist.push([t, netWorth()]); while (S.hist.length > 2 && S.hist[0][0] < t - 49*H) S.hist.shift(); if (S.hist.length > 700) S.hist.shift(); } }
+function sampleL(t){ if (!S.histL){ S.histL = []; if (!S.life || (S.life.gen||1) === 1) S.histL.push([S.created||t, 100, (S.life&&S.life.age0)||18]); (S.hist||[]).slice(0,1).forEach(h => S.histL.push([h[0],h[1]])); }
+  const l = S.histL[S.histL.length-1]; if (!l || t - l[0] >= H){ S.histL.push([t, netWorth(), lifeAge()]); if (S.histL.length > 1500){ S.histL = S.histL.filter((h,i) => i === 0 || i % 2 === 1 || i === S.histL.length-1); } } }
+function sample(t){ try{ sampleL(t); }catch(e){} const lastS = S.hist[S.hist.length-1]; if (!lastS || t - lastS[0] >= 5*MIN){ S.hist.push([t, netWorth()]); while (S.hist.length > 2 && S.hist[0][0] < t - 49*H) S.hist.shift(); if (S.hist.length > 700) S.hist.shift(); } }
 
 /* advance the whole world to now; returns income summary for the gap */
 function advance(t){
@@ -2145,7 +2147,7 @@ const sheetScroller = () => [...$("sheetroot").querySelectorAll("*")].find(e => 
 function openSheet(fn, locked){ sheetBack = null; if (sheetFn && sheetFn.life && !(fn && fn.life)) return; sheetFn=fn; sheetLocked=!!locked; drawSheet(); }
 let evResume = null, evReopen = null;
 function closeSheet(){ if (sheetBack){ const f = sheetBack; sheetBack = null; sheetFn = f; drawSheet(); const y = sheetBackY; const fix = () => { const e = sheetScroller(); if (e) e.scrollTop = y; }; fix(); requestAnimationFrame(fix); return; } sheetFn=null; cfm=null; $("sheetroot").innerHTML=""; if (evResume){ const f=evResume; evResume=null; f(); } }
-function drawSheet(){ if (!sheetFn) return; const html = cfm ? cfmHtml() : sheetFn(); if (html===null){ closeSheet(); return; } const sc = $("sheetroot").querySelector(".sheet"); const st = sc ? sc.scrollTop : 0; $("sheetroot").innerHTML = `<div class="scrim${sc?" still":""}" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><div class="stop"><span style="width:36px"></span><div class="grab"></div>${sheetLocked?'<span style="width:36px"></span>':'<button class="xbtn" data-act="close" aria-label="Close">✕</button>'}</div>${html}</div></div>`; const ns=$("sheetroot").querySelector(".sheet"); if (ns) ns.scrollTop = st; }
+function drawSheet(){ if (!sheetFn) return; const html = cfm ? cfmHtml() : sheetFn(); if (html===null){ closeSheet(); return; } const sc = $("sheetroot").querySelector(".sheet"); const st = sc ? sc.scrollTop : 0; $("sheetroot").innerHTML = `<div class="scrim${sc?" still":""}" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><div class="stop"><span style="width:36px"></span><div class="grab"></div>${sheetLocked?'<span style="width:36px"></span>':'<button class="xbtn" data-act="close" aria-label="Close">✕</button>'}</div>${html}</div></div>`; const ns=$("sheetroot").querySelector(".sheet"); if (ns) ns.scrollTop = st;  }
 
 const grpDot = ls => { const n = ls.filter(th => offerOn(th) || needOn(th)).length; return n ? ` <i class="ndot" style="position:static;display:inline-block;vertical-align:middle;margin-left:4px"></i>` : ""; };
 const offerOn = th => !!(th && th.ls && th.ls.off && th.ls.off.exp > Date.now());
@@ -2161,13 +2163,13 @@ function rowHtml(o){ const th = typeof o.arg === "string" ? thingOf(o.arg) : nul
 }
 function kv(pairs){ return `<div class="kv">${pairs.map(([k,v,act])=>`<div${act?` data-act="${act}" style="cursor:pointer"`:""}><span>${k}</span><b class="num">${v}</b></div>`).join("")}</div>`; }
 
-function sparkSvg(vals, color, times, tStart){
+function sparkSvg(vals, color, times, tStart, noGrid){
   if (vals.length < 2) vals = [vals[0]||0, vals[0]||0];
   const W=320, Hh=120, pad=6, mn=Math.min(...vals), mx=Math.max(...vals), rg=(mx-mn)||Math.max(1,mx*.02);
   const tm = times && times.length === vals.length && vals.length > 1, t0 = tm ? (tStart || times[0]) : 0, tSpan = tm ? Math.max(1, times[times.length-1] - t0) : 1;
   const pts = vals.map((v,i)=>[pad + (tm ? (times[i]-t0)/tSpan : i/(vals.length-1)) * (W-2*pad), Hh-pad-(v-mn)/rg*(Hh-2*pad)]);
   let hrs = "";
-  if (tm){ const d = new Date(t0); d.setMinutes(0,0,0); for (let t = d.getTime() + H, g = 0; t < t0 + tSpan && g < 400; t += H, g++){ const x = pad + (t-t0)/tSpan*(W-2*pad), big = new Date(t).getHours() % 6 === 0;
+  if (tm && !noGrid){ const d = new Date(t0); d.setMinutes(0,0,0); for (let t = d.getTime() + H, g = 0; t < t0 + tSpan && g < 400; t += H, g++){ const x = pad + (t-t0)/tSpan*(W-2*pad), big = new Date(t).getHours() % 6 === 0;
       hrs += `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="0" y2="${Hh}" stroke="${big?"#40524a":"#2a3832"}" stroke-width="1" vector-effect="non-scaling-stroke"/>`; } }
   const d = pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
   const last = pts[pts.length-1], gid="g"+Math.floor(Math.random()*1e6);
@@ -2181,7 +2183,14 @@ function sparkSvg(vals, color, times, tStart){
 
 const PX_HR = 34;
 let chartScroll = null;
-function wealthChart(hv){ const ts = S.hist.map(h=>h[0]).concat([Date.now()]), t0 = Date.now() - 48*H, span = Math.max(1, ts[ts.length-1]-t0), hrsSpan = span/H, w = Math.max(0, Math.round(hrsSpan*PX_HR)), pad = 6/320;
+let wAll = false;
+function wealthAll(){ const h0 = S.hist[0] ? S.hist[0][0] : Date.now(), old = (S.histL||[]).filter(h => h[0] < h0), P = old.concat(S.hist).concat([[Date.now(), netWorth()]]); return {ts:P.map(p=>p[0]), hv:P.map(p=>p[1])}; }
+function wealthChartAll(){ const {ts, hv} = wealthAll(), t0 = ts[0], span = Math.max(1, ts[ts.length-1]-t0), pad = 6/320, days = span/(24*H);
+  let labs = ""; for (let i = 1; i <= 4; i++){ const t = t0 + span*i/5, dt = new Date(t), x = (pad + i/5*(1-2*pad))*100; labs += `<span class="hl" style="left:${x.toFixed(2)}%">${days < 5 ? dt.toLocaleString("en-US",{weekday:"short",hour:"numeric"}) : dt.toLocaleDateString("en-US",{month:"short",day:"numeric"})}</span>`; }
+  chartData = {ts, hv, t0, span, pad, vmn: Math.min(...hv), vmx: Math.max(...hv)};
+  return `<div class="cscroll" id="cscroll"><div class="cwide" style="width:100%">${sparkSvg(hv,"#1fc983",ts,t0,true)}<i class="cur" id="ccur"></i><i class="curd" id="ccurd"></i><div class="hrlabs">${labs}</div></div></div>
+  <div class="wsl"><div class="wread" id="wread">Touch the line to see your net worth at any moment</div></div>`; }
+function wealthChart(hv){ if (wAll) return wealthChartAll(); const ts = S.hist.map(h=>h[0]).concat([Date.now()]), t0 = Date.now() - 48*H, span = Math.max(1, ts[ts.length-1]-t0), hrsSpan = span/H, w = Math.max(0, Math.round(hrsSpan*PX_HR)), pad = 6/320;
   let labs = ""; const d = new Date(t0); d.setMinutes(0,0,0);
   for (let t = d.getTime() + H, g = 0; t < t0 + span && g < 400; t += H, g++){ const dt = new Date(t), h = dt.getHours(), x = (pad + (t-t0)/span*(1-2*pad))*100;
     const lab = h === 0 ? dt.toLocaleDateString("en-US",{weekday:"short"}) : (h%12||12) + (h<12?"a":"p");
@@ -2194,7 +2203,9 @@ document.addEventListener("pointerdown", () => { pressing = true; clearTimeout(p
 ["pointerup","pointercancel"].forEach(ev => document.addEventListener(ev, () => { clearTimeout(pressT); pressT = setTimeout(() => { pressing = false; }, 250); }, true));
 function chartValAt(t){ const {ts, hv} = chartData; if (t < ts[0]) return null; let j = 1; while (j < ts.length-1 && ts[j] < t) j++; const ta = ts[j-1], tb = ts[j], f = tb > ta ? Math.min(1, Math.max(0, (t-ta)/(tb-ta))) : 0; return hv[j-1] + (hv[j]-hv[j-1])*f; }
 /* how old the character was at that moment: an hour is a month of life */
-function ageTag(t){ const a = lifeAge() - (Date.now()-t)/H/12; if (!(a >= 0)) return ""; return `<span style="color:var(--muted)">Age ${Math.floor(Math.floor(a*12+.01)/12)}y ${Math.floor(a*12+.01)%12}m</span> · `; }
+function ageTag(t){ let a = lifeAge() - (Date.now()-t)/H/12; const L = (S.histL||[]).filter(h => h[2] != null);
+  if (L.length && t <= L[L.length-1][0]){ let j = L.findIndex(h => h[0] >= t); if (j === 0 && t < L[0][0]) {} else if (j <= 0) a = L[0][2]; else { const p = L[j-1], q = L[j], f = (t-p[0])/Math.max(1,q[0]-p[0]); a = p[2] + (q[2]-p[2])*f; } }
+  a = Math.max(a, (S.life && S.life.age0) || 18); if (!(a >= 0)) return ""; return `<span style="color:var(--muted)">Age ${Math.floor(Math.floor(a*12+.01)/12)}y ${Math.floor(a*12+.01)%12}m</span> · `; }
 function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), dot = document.getElementById("ccurd"), rd = document.getElementById("wread"); if (!cur || !chartData) return;
   if (chartCur == null){ cur.style.display = dot.style.display = "none"; return; }
   const {t0, span, pad, vmn, vmx} = chartData, t = t0 + chartCur*span, v = chartValAt(t), x = (pad + chartCur*(1-2*pad))*100, when = new Date(t).toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"});
@@ -2209,7 +2220,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796142560";
+const BUILD = "1796149290";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2312,6 +2323,7 @@ const LIVE = {
   accthr: () => money(acctHour()),
   acctearn: () => money(acctEarned()),
   debtsub: () => S.debt > .005 ? (overdrawn() ? "OVERDRAWN" : `Loan next ${money(loanDueNow())} in ${dur((S.dueAt||0)-Date.now())}`) : (mortDebt() > .005 ? "No loans" : "Tap for the bank"),
+  crewl: k => { const j = crewJob(k); return j ? money(j.left) : ""; }, crewc: k => { const j = crewJob(k); return j ? String(j.n) : ""; }, crews: k => { const j = crewJob(k); return j ? money(j.spent) : ""; }, crewk: k => { const j = crewJob(k); return j ? money(j.cut||0) : ""; },
   crewn: k => { const j = crewJob(k); return j ? dur(Math.max(0,j.next-Date.now())) : ""; },
   crew: k => { const j = crewJob(k); return j ? `${money(j.left)} left · next ${dur(Math.max(0,j.next-Date.now()))}` : ""; },
   adv: () => advActive() ? "· "+dur(S.advUntil-Date.now())+" left" : "",
@@ -2385,8 +2397,8 @@ function viewHome(){
   <section class="sec"><div class="card hustle" data-act="hustleinfo" style="cursor:pointer;touch-action:manipulation"><button class="btn" data-act="hustle" data-live="hustle"></button><div class="tile gold" data-act="hustleinfo" style="cursor:pointer">💼</div><div class="rmain" data-act="hustleinfo" style="cursor:pointer"><strong>Side hustle</strong><span>${hasRide()?`Delivery gigs · ${rideX()}x ride pay`:"One paid shift a minute"}${S.lvl<MS.length-1?` · Next raise: ${MS[S.lvl+1][1]}`:""}<br><b data-live="hstreak" style="color:var(--gold)"></b></span></div>
     <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><button class="chip" data-act="hsSave" style="padding:6px 12px;font-size:12px;background:#2b2e34;border-color:#3a3e46;color:${S.hsOn?"#d9dce2":"#8b909b"}">${S.hsOn?"Shifts to savings: On":"Shifts to savings: Off"}</button>${hsDebtTarget()?`<button class="chip" data-act="hsPay" style="padding:6px 12px;font-size:12px;background:#2b2e34;border-color:#3a3e46;color:${S.hsPay?"#d9dce2":"#8b909b"}">Shifts to ${hsDebtTarget()}: ${S.hsPay?"On":"Off"}</button>`:""}<button class="chip" data-act="hustleinfo" style="padding:6px 12px;font-size:12px;background:#2b2e34;border-color:#3a3e46;color:#d9dce2">More</button></div>
     <div class="lines" style="grid-column:1/-1"><div><span>Current savings</span><b class="num" data-live="acctbal"></b></div></div></div></section>
-  <section class="sec"><div class="sechead"><h2>Wealth</h2><small>Last 48h</small></div>
-    <div class="card chart">${wealthChart(hv)}<div class="chartfoot"><span>${money(Math.min(...hv))}</span><span>${money(Math.max(...hv))}</span></div></div></section>
+  <section class="sec"><div class="sechead"><h2>Wealth</h2><small>${wAll?"Since the beginning":"Last 48h"}</small></div>
+    <div class="card chart">${(()=>{ const c = wealthChart(hv), v = chartData.hv; return c+`<div class="chartfoot" style="align-items:center"><span>${money(Math.min(...v))}</span><span style="display:flex;gap:6px">${[["48h",false],["All",true]].map(([n,a])=>`<button class="chip ${wAll===a?"on":""}" data-act="wrange" data-arg="${a?1:0}" style="min-height:0;padding:4px 12px;font-size:12px">${n}</button>`).join("")}</span><span>${money(Math.max(...v))}</span></div>`; })()}</div></section>
   ${deals.length?`<section class="sec"><div class="sechead"><h2>Opportunities</h2><small>Below market value</small></div><div class="list">${deals.map(l=>{const d=ITEMM[l.id];return rowHtml({e:d.e,title:d.n,sub:`Ask ${money(l.ask)} · worth ${money(l.val)}`,right:`<span class="pill">${Math.round((1-l.ask/l.val)*100)}% off</span>`,act:"openListing",arg:d.c+"|"+l.lid,gold:d.c==="col"});}).join("")}</div></section>`:""}
   <section class="sec"><div class="sechead"><h2>Active businesses</h2><small>${owned.length} owned</small></div>
     ${owned.length?`<div class="list">${owned.map(id=>{const b=BIZM[id],o=S.biz[id],net=bizNetAt(id,Date.now()),m=modAt(id,Date.now());return rowHtml({e:b.e,title:b.n,sub:`${o.n} location${o.n>1?"s":""} · ${lvTxt(o)}${m!==1?` · ${evTags(id)}`:""}`,right:`<b class="up num">${signed(net)}</b><span>per hour</span>`,act:"openBiz",arg:id});}).join("")}</div>`:`<div class="empty">You don't own a business yet. A vending machine costs ${money(80)} in the Market.</div>`}
@@ -2679,7 +2691,7 @@ function sheetStock(s){ return () => {
   const x=STKM[s], st=S.stk[s], h=S.hold[s], val=h?h.sh*st.p:0, ref=st.hist[Math.max(0,st.hist.length-61)]||st.p, hs=st.hist.slice(-stkRange*60), r0=hs[0]||st.p, hrs=Math.round(hs.length/60*10)/10;
   return `<div class="shead"><div class="tile gold" style="font:800 12px var(--display);color:var(--gold)">${s}</div><div><h3>${x.n}</h3><p>${x.k} · ${x.risk} risk</p></div></div>
   <div class="chips" style="margin-bottom:8px">${[2,6,12,24].map(n=>`<button class="chip ${stkRange===n?"on":""}" data-act="srange" data-arg="${n}">${n}h</button>`).join("")}</div>
-  <div class="card chart" style="padding:10px"><div style="position:relative">${sparkSvg(hs,st.p>=r0?"#1fc983":"#ff6b62")}${(()=>{ if(!h||h.sh<=0||!h.bt) return ""; const n=hs.length, now=Date.now(), mn=Math.min(...hs), mx=Math.max(...hs), rg=(mx-mn)||Math.max(1,mx*.02); const ds=h.bt.map(b=>{ const k=n-1-Math.round((now-b.t)/MIN); return k<0||k>=n||n<2?null:{x:(6+k/(n-1)*308)/320*100,y:(114-(hs[k]-mn)/rg*108)/120*100}; }).filter(Boolean); return ds.map(d=>`<i style="position:absolute;left:${d.x.toFixed(1)}%;top:${d.y.toFixed(1)}%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--surface),0 0 0 2.5px rgba(255,255,255,.3);pointer-events:none"></i>`).join(""); })()}</div><div class="chartfoot"><span>${hrs}h ago</span><span>now</span></div></div>
+  <div class="card chart" style="padding:10px"><div style="position:relative">${sparkSvg(hs,st.p>=r0?"#1fc983":"#ff6b62")}${(()=>{ if(!h||h.sh<=0) return ""; const n=hs.length, now=Date.now(), mn=Math.min(...hs), mx=Math.max(...hs), rg=(mx-mn)||Math.max(1,mx*.02); const ds=(h.bt||[]).map(b=>{ const k=n-1-Math.round((now-b.t)/MIN); return k<0||k>=n||n<2?null:{x:(6+k/(n-1)*308)/320*100,y:(114-(hs[k]-mn)/rg*108)/120*100}; }).filter(Boolean); const bt=h.bt||[], old=!bt.length||bt.some(b=>n-1-Math.round((now-b.t)/MIN)<0); let pin=""; if (old && n>=2){ const bp=h.cost/h.sh, fy=(114-(bp-mn)/rg*108)/120, y=Math.min(97,Math.max(3,fy*100)), off=fy<0?"up":fy>1?"dn":""; pin=`<i style="position:absolute;left:-10px;top:${y.toFixed(1)}%;width:0;height:0;margin-top:-5px;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid #1fc983;${off?`opacity:.9;transform:rotate(${off==="up"?-90:90}deg)`:""};pointer-events:none"></i>`; } return pin+ds.map(d=>`<i style="position:absolute;left:${d.x.toFixed(1)}%;top:${d.y.toFixed(1)}%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--surface),0 0 0 2.5px rgba(255,255,255,.3);pointer-events:none"></i>`).join(""); })()}</div><div class="chartfoot"><span>${hrs}h ago</span><span>now</span></div></div>
   ${kv([["Price",money(st.p)],["1h change",`<span class="${st.p>=ref?"up":"down"}">${pct(st.p/ref-1)}</span>`],[hrs+"h change",`<span class="${st.p>=r0?"up":"down"}">${pct(st.p/r0-1)}</span>`],["You hold",h?money(val):"Nothing"],["Profit / loss",h?`<span class="${val-h.cost>=0?"up":"down"}">${signed(val-h.cost)}</span>`:"—"]])}
   <div class="lbl">Buy</div>
   <p class="note" style="margin-top:-8px;color:var(--muted)">Pick how much of your cash (${money(S.cash)}) to put into ${s}. You'll confirm before anything is bought.</p>
@@ -2995,7 +3007,7 @@ function crewStep(t){ let did = false; ["b","u"].forEach(k => { const j = crewJo
 function crewCard(){ return ["b","u"].map(k => { const w = CREW[k], j = crewJob(k); return `<button class="msg" data-act="crew" data-arg="${k}" style="margin-bottom:8px"><b>${w.e} ${w.who} ${w.last} · ${w.role}</b><span>${j ? `<span data-live="crew:${k}"></span> ›` : "Hire ›"}</span></button>`; }).join("") + `<div style="height:2px"></div>`; }
 function sheetCrew(k){ return () => { const w = CREW[k], j = crewJob(k), a = parseAmt(crewAmt), l = S.crewLast && S.crewLast[k];
   const head = `<div class="shead"><div class="tile gold">${w.e}</div><div><h3>${w.who} ${w.last}</h3><p style="margin:0">${w.role}</p><p>${w.does[0].toUpperCase()+w.does.slice(1)} on a schedule</p></div></div>`;
-  if (j) return head + `<div class="lines"><div><span>Budget left</span><b class="num">${money(j.left)}</b></div><div><span>${w.unit[0].toUpperCase()+w.unit.slice(1)}s bought</span><b>${j.n}</b></div><div><span>Spent so far</span><b class="num">${money(j.spent)}</b></div><div><span>${w.who}'s cut so far</span><b class="num">${money(j.cut||0)}</b></div><div><span>Next buy in</span><b data-live="crewn:${k}"></b></div></div>
+  if (j) return head + `<div class="lines"><div><span>Budget left</span><b class="num" data-live="crewl:${k}">${money(j.left)}</b></div><div><span>${w.unit[0].toUpperCase()+w.unit.slice(1)}s bought</span><b data-live="crewc:${k}">${j.n}</b></div><div><span>Spent so far</span><b class="num" data-live="crews:${k}">${money(j.spent)}</b></div><div><span>${w.who}'s cut so far</span><b class="num" data-live="crewk:${k}">${money(j.cut||0)}</b></div><div><span>Next buy in</span><b data-live="crewn:${k}"></b></div></div>
     <p class="note">${w.who} buys the best payback your budget can still cover each time, so a small budget still gets the cheaper ones. Stops when nothing fits what's left. If your cash runs short, they wait and try again.</p>
     <button class="btn" data-act="crewStop" data-arg="${k}" style="background:var(--red,#e5484d);color:#fff">Fire ${w.who}</button>`;
   return head + `<p class="note">Give ${w.who} a budget. On the schedule you pick, ${w.who} ${w.does}, always the priciest of the 3 that pay themselves back fastest right now. The job ends when none of those 3 fit what's left of the budget. The budget comes out of your cash when you hire, and anything unused comes back when the job ends. The fee and their cut come out of the budget too, so the number you type is the most you'll ever spend.</p>
@@ -3184,6 +3196,7 @@ document.addEventListener("click", e => {
     case "openPListing": curPL=arg; mortAmtV=""; openSheet(sheetPListing(arg)); break;
     case "openListing": { const [c,l]=arg.split("|"); openSheet(sheetListing(c,l)); break; }
     case "openItem": openSheet(sheetItem(arg)); break;
+    case "wrange": wAll = arg === "1"; chartCur = null; chartScroll = null; render(); break;
     case "tipInfo": openSheet(sheetFelixIntro()); break;
     case "tipHire": run(()=>A.tipHire()); break;
     case "newsOpen": openSheet(sheetNews(arg)); break;
