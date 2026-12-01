@@ -2224,7 +2224,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796166204";
+const BUILD = "1796168675";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2314,6 +2314,7 @@ const LIVE = {
   cph: () => signed(perHour()),
   gph: () => signed(grossHour()),
   nph: () => signed(netHour()),
+  nps: () => signed(netHour()/3600),
   lcash: () => { ownCash(); return money(S.lb||0); },
   savOut: () => { const ai=document.getElementById("savamt"), di=document.getElementById("savdays"), amt=parseAmt(ai?ai.value:savAmt), dd=parseInt(di?di.value:savDays), d=dd>=1&&dd<=30?dd:savDays; return amt>=.01 ? money(amt*(1+savRate(d))) : "Type an amount below"; },
   savGain: () => { const ai=document.getElementById("savamt"), di=document.getElementById("savdays"), amt=parseAmt(ai?ai.value:savAmt), dd=parseInt(di?di.value:savDays), d=dd>=1&&dd<=30?dd:savDays; return amt>=.01 ? "+"+money(amt*savRate(d)) : "$0.00"; },
@@ -2365,7 +2366,7 @@ function liveTick(){
     const [k, a] = el.dataset.live.split(":"); if (k === "nw" && Date.now() < nwRollUntil) return; const f = LIVE[k]; if (!f) return; const v = f(a); if (el.textContent !== v) el.textContent = v;
     if (k === "lcash"){ const lc = document.getElementById("lchip"); if (lc) lc.style.display = (S.lb||0) > .005 ? "" : "none"; }
     if (k === "hstreak") el.style.color = hsUrgent() ? "var(--red)" : "var(--gold)";
-    if (k === "nph") el.style.color = netHour() < 0 ? "var(--red)" : "";
+    if (k === "nph") el.style.color = netHour() < 0 ? "var(--red)" : ""; if (k === "nps") el.style.color = netHour() < 0 ? "var(--red)" : "";
     if (k === "cph") el.style.color = perHour() < 0 ? "var(--red)" : "var(--em)";
     if (k === "nw") el.style.fontSize = v.length > 11 ? "clamp(24px,8vw,32px)" : "";
     if (k === "cash") el.style.color = S.cash < -.005 ? "var(--red)" : "";
@@ -2393,7 +2394,7 @@ function viewHome(){
       <div class="prog"><div class="bar"><i style="width:${(prog*100).toFixed(1)}%"></i></div><small data-live="nextms"></small></div></div>
   </section>
   <div class="stats">
-    <button class="stat" data-act="cashinfo" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Cash</span><b class="em num" data-live="cashw"></b><span class="unit"><b class="num" data-live="gph" style="color:var(--em)"></b> total per hour</span><span class="unit"><b class="num" data-live="nph"></b> net per hour</span><span class="pill" data-live="evgu" style="margin-top:6px;text-transform:none;letter-spacing:0"></span><span class="pill r" data-live="evgd" style="margin-top:6px;text-transform:none;letter-spacing:0"></span></button>
+    <button class="stat" data-act="cashinfo" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Cash</span><b class="em num" data-live="cashw"></b><span class="unit"><b class="num" data-live="gph" style="color:var(--em)"></b> total per hour</span><span class="unit"><b class="num" data-live="nph"></b> net per hour</span><span class="unit"><b class="num" data-live="nps"></b> net per second</span><span class="pill" data-live="evgu" style="margin-top:6px;text-transform:none;letter-spacing:0"></span><span class="pill r" data-live="evgd" style="margin-top:6px;text-transform:none;letter-spacing:0"></span></button>
     <div class="stat" data-fx="pi" style="cursor:pointer"><span class="lbl">Passive income</span><b class="gold num" data-live="ph"></b><span class="unit">per day</span><span class="unit"><b class="num" data-live="pm"></b> per minute</span></div>
     <button class="stat" data-act="assetinfo" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Assets</span><b class="num" data-live="assets"></b></button>
     <button class="stat" data-act="bank" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Debt</span><b class="num ${(S.debt||0)>0?"down":""}" data-live="debt"></b><span class="unit" data-live="debtsub"></span><span class="unit" data-live="debtmort" style="color:var(--red)"></span></button>
