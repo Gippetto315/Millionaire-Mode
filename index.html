@@ -1588,6 +1588,8 @@ function propListings(){
 function spend(amt, type, desc){ if (amt > S.cash + 1e-6) { toast("Not enough cash"); return false; } S.cash -= amt; tx(type, desc, -amt); return true; }
 function gain(amt, type, desc){ S.cash += amt; tx(type, desc, amt); }
 const A = {
+  scrBuy(k){ k = +k; const t = SCR[k]; if (!t || scrLeft() <= 0 || (S.scrCur && !S.scrCur.done)) return; if (!spend(t.c,"spend",`${t.n} scratch-off`)) return; const d = scrDay(); S.scr = (S.scr && S.scr.d === d) ? S.scr : {d, n:0}; S.scr.n++; S.scrCur = scrMake(k); },
+  scrDone(){ const T = S.scrCur; if (!T || T.done) return; T.done = true; if (T.w >= 0){ const t = SCR[T.k], p = t.c*SCR_X[T.w]; gain(p,"income",`${t.n} scratch-off win`); if (SCR_X[T.w] >= 20) toast(`🎟️ ${money(p)} on a ${t.n}!`, true); } },
   carRent(u){ const i=S.items.find(x=>x.uid===u); if (!i || ITEMM[i.id].c!=="veh") return; const t=Date.now(); if (i.rent){ i.rh=rentedH(i,t); i.rent=false; tx("income",`${ITEMM[i.id].n} back from rental`,0); } else { if (i.ls){ toast("Take it off the market first"); return; } i.rent=true; i.rentAt=t; tx("income",`Rented out ${ITEMM[i.id].n}`,0);; } },
   loanTake(a){ if (trusteeBlock()) return; a = Math.min(+a, loanRoom()); if (!(a >= .01)) return; loanMigrate(); const nowT = Date.now(); if (!S.loans.length || !S.dueAt) S.dueAt = nowT + LOAN_EVERY; S.loans.push({p:a, d:a*(1+LOAN_FEE), i:LOAN_PART*a, pp:0, at:nowT, o:a, g:1}); S.cash += a; loanSync(); S.lb = (S.lb||0) + a; tx("loan","Took out a loan",a); },
   projPut(arg){ if (trusteeBlock()) return; const [id,a0]=String(arg).split("|"), L=projListings().find(x=>x.id===id); if (!L) return; S.proj=S.proj||[]; if (S.proj.length>=PROJ_MAX){ toast(`You can run ${PROJ_MAX} projects at once`); return; }
@@ -2147,7 +2149,7 @@ const sheetScroller = () => [...$("sheetroot").querySelectorAll("*")].find(e => 
 function openSheet(fn, locked){ sheetBack = null; if (sheetFn && sheetFn.life && !(fn && fn.life)) return; sheetFn=fn; sheetLocked=!!locked; drawSheet(); }
 let evResume = null, evReopen = null;
 function closeSheet(){ if (sheetBack){ const f = sheetBack; sheetBack = null; sheetFn = f; drawSheet(); const y = sheetBackY; const fix = () => { const e = sheetScroller(); if (e) e.scrollTop = y; }; fix(); requestAnimationFrame(fix); return; } sheetFn=null; cfm=null; $("sheetroot").innerHTML=""; if (evResume){ const f=evResume; evResume=null; f(); } }
-function drawSheet(){ if (!sheetFn) return; const html = cfm ? cfmHtml() : sheetFn(); if (html===null){ closeSheet(); return; } const sc = $("sheetroot").querySelector(".sheet"); const st = sc ? sc.scrollTop : 0; $("sheetroot").innerHTML = `<div class="scrim${sc?" still":""}" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><div class="stop"><span style="width:36px"></span><div class="grab"></div>${sheetLocked?'<span style="width:36px"></span>':'<button class="xbtn" data-act="close" aria-label="Close">✕</button>'}</div>${html}</div></div>`; const ns=$("sheetroot").querySelector(".sheet"); if (ns) ns.scrollTop = st;  }
+function drawSheet(){ if (!sheetFn) return; const html = cfm ? cfmHtml() : sheetFn(); if (html===null){ closeSheet(); return; } const oc=document.getElementById("scrcv"); const sc = $("sheetroot").querySelector(".sheet"); const st = sc ? sc.scrollTop : 0; $("sheetroot").innerHTML = `<div class="scrim${sc?" still":""}" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true"><div class="stop"><span style="width:36px"></span><div class="grab"></div>${sheetLocked?'<span style="width:36px"></span>':'<button class="xbtn" data-act="close" aria-label="Close">✕</button>'}</div>${html}</div></div>`; const ns=$("sheetroot").querySelector(".sheet"); if (ns) ns.scrollTop = st;  { const nc=document.getElementById("scrcv"); if (oc && nc && oc!==nc && oc.dataset.on && oc.dataset.tk===nc.dataset.tk){ nc.replaceWith(oc); } else scrHook(); } }
 
 const grpDot = ls => { const n = ls.filter(th => offerOn(th) || needOn(th)).length; return n ? ` <i class="ndot" style="position:static;display:inline-block;vertical-align:middle;margin-left:4px"></i>` : ""; };
 const offerOn = th => !!(th && th.ls && th.ls.off && th.ls.off.exp > Date.now());
@@ -2220,7 +2222,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796149290";
+const BUILD = "1796153189";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2503,6 +2505,47 @@ function lotCard(L){
     <div class="rivals" style="justify-content:flex-start">${L.rivals.map(r=>`<span class="rv${lotRival===L.id+"|"+r.k?" sel":""}" data-act="lotrival" data-arg="${L.id}|${r.k}">${RIVALS[r.k].e} ${RIVALS[r.k].n}</span>`).join("")}</div>${lotRival.startsWith(L.id+"|")?rivalCard(L,lotRival.split("|")[1]):""}
     <div class="btns"><button class="btn ghost" data-act="lotAppr" data-arg="${L.id}" ${L.appr||L.mystery||L.fee>S.cash?"disabled":""}>${L.mystery?"Can't appraise":L.appr?"Appraised":"Appraise "+money(L.fee)}</button><button class="btn" data-act="lotEnter" data-arg="${L.id}" ${L.open>S.cash?"disabled":""}>${L.open>S.cash?"Need "+money(L.open):"Enter the room"}</button></div></div>`;
 }
+/* scratch-off tickets: real lottery math (about 1 in 3.6 wins, about 62% back on average), a few a day */
+const SCR = [{n:"Lucky 7s",c:5,e:"🍀",g:"#2f9e5b,#1b6b3c"},{n:"Hundred Dollar Hit",c:100,e:"💯",g:"#e5484d,#9b1c22"},{n:"Cash Blast",c:500,e:"💵",g:"#3b82f6,#1e4fae"},{n:"Diamond Rush",c:50000,e:"💎",g:"#a855f7,#6b21a8"},{n:"Billionaire's Gold",c:5e6,e:"👑",g:"#e3b341,#a8741a"}], SCR_DAY = 10, SCR_X = [1,2,5,20,100,1000], SCR_P = [.17,.075,.026,.004,.0006,.00003], SCR_D = [1,2,3,4,5,6,8,10,12,15,20,25,30,40,50,75,100,150,200,250,500,750,1000];
+const scrDay = () => new Date().toDateString(), scrLeft = () => SCR_DAY - ((S.scr && S.scr.d === scrDay()) ? S.scr.n : 0);
+const scrAmt = v => v >= 1e6 ? money(v).replace(/\.00(?=[A-Za-z])/,"") : wholeMoney(v);
+function scrMake(k){ const r = Math.random(); let a = 0, w = -1; for (let i = 0; i < SCR_P.length; i++){ a += SCR_P[i]; if (r < a){ w = i; break; } }
+  const cells = [], cnt = {}; if (w >= 0){ for (let i = 0; i < 3; i++) cells.push(SCR_X[w]); cnt[SCR_X[w]] = 3; }
+  while (cells.length < 9){ const x = SCR_D[Math.floor(Math.random()*SCR_D.length)]; if ((cnt[x]||0) >= 2) continue; cnt[x] = (cnt[x]||0)+1; cells.push(x); }
+  for (let i = cells.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [cells[i],cells[j]] = [cells[j],cells[i]]; }
+  return {k, cells, w, done:false, id:Date.now()+"-"+Math.floor(Math.random()*1e6)}; }
+function sheetScratchList(){ return () => { const L = scrLeft();
+  return `<div class="shead"><div class="tile gold">🎟️</div><div><h3>Scratch-offs</h3><p>${L} of ${SCR_DAY} left today</p></div></div>
+  <p class="note" style="margin:-4px 0 12px">Scratch the foil with your finger. Match 3 amounts and you win that amount. The odds are against you, like the real thing.</p>
+  ${S.scrCur&&!S.scrCur.done?`<button class="btn gold" data-act="scrOpen" style="margin-bottom:10px">Finish your ${SCR[S.scrCur.k].n} ticket</button>`:""}
+  <div class="list">${SCR.map((t,i)=>rowHtml({e:t.e,title:t.n,sub:`Top prize ${money(t.c*1000)} · 1 in ${Math.round(1/(SCR_P.reduce((a,p)=>a+p,0)))} wins something`,right:`<b class="num ${t.c>S.cash?"down":""}">${money(t.c)}</b>`,act:(L>0&&t.c<=S.cash&&!(S.scrCur&&!S.scrCur.done))?"scrBuy":"",arg:String(i)})).join("")}</div>
+  ${L<=0?`<p class="note">That's all for today. New tickets tomorrow.</p>`:""}`; }; }
+function sheetScratch(){ const f = () => { const T = S.scrCur; if (!T) return null; const t = SCR[T.k];
+  return `<div class="scrtk" style="background:linear-gradient(150deg,${t.g});border-radius:18px;padding:14px 14px 16px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font:800 20px var(--display);color:#fff;letter-spacing:.5px">${t.e} ${t.n.toUpperCase()}</b><b class="num" style="color:#fff">${money(t.c)}</b></div>
+    <div style="color:rgba(255,255,255,.85);font:600 12px var(--body);margin-bottom:10px">Match 3 amounts, win that amount · Top prize ${money(t.c*1000)}</div>
+    <div style="position:relative;border-radius:12px;overflow:hidden">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#fbf7ea;padding:8px">${T.cells.map(x=>`<div style="background:#fff;border-radius:8px;height:62px;display:flex;align-items:center;justify-content:center;font:800 ${scrAmt(t.c*x).length>7?14:17}px var(--display);white-space:nowrap;overflow:hidden;color:${T.done&&T.w>=0&&x===SCR_X[T.w]?"#0f9d63":"#1a1a1a"};${T.done&&T.w>=0&&x===SCR_X[T.w]?"box-shadow:inset 0 0 0 3px #1fc983;":""}">${scrAmt(t.c*x)}</div>`).join("")}</div>
+      <canvas id="scrcv" data-tk="${T.id||""}" ${T.done?'data-done="1"':""} style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer"></canvas>
+    </div></div>
+  ${T.done?`<div style="text-align:center;margin:16px 0 6px"><div style="font:800 24px var(--display);color:${T.w>=0?"var(--em)":"var(--muted)"}">${T.w>=0?(SCR_X[T.w]===1?"Free ticket! "+money(t.c):"You won "+money(t.c*SCR_X[T.w])+"!"):"No match"}</div><p class="note" style="margin:4px 0 0">${T.w>=0?(SCR_X[T.w]>=100?"That one's going on the fridge.":"Paid to your cash."):"Better luck next ticket."}</p></div>
+  <div style="display:flex;gap:8px"><button class="btn gold" data-act="scrBuy" data-arg="${T.k}" style="flex:1" ${scrLeft()<=0||t.c>S.cash?"disabled":""}>Another · ${money(t.c)}</button><button class="btn ghost" data-act="scrList" style="flex:1">All tickets</button></div>`
+  :`<button class="btn ghost" data-act="scrReveal" style="margin-top:12px">Reveal all</button>`}`; }; f.scr = 1; return f; }
+function scrHook(){ const cv = document.getElementById("scrcv"); if (!cv || cv.dataset.on) return; if (cv.dataset.done){ cv.remove(); return; } cv.dataset.on = 1;
+  const r = cv.getBoundingClientRect(), dp = window.devicePixelRatio||1; cv.width = r.width*dp; cv.height = r.height*dp; const x = cv.getContext("2d"); x.scale(dp,dp);
+  const gr = x.createLinearGradient(0,0,r.width,r.height); gr.addColorStop(0,"#d9dde2"); gr.addColorStop(.45,"#9aa3ad"); gr.addColorStop(.55,"#c3c9d0"); gr.addColorStop(1,"#7f8892"); x.fillStyle = gr; x.fillRect(0,0,r.width,r.height);
+  for (let i = 0; i < 900; i++){ x.fillStyle = `rgba(255,255,255,${Math.random()*.25})`; x.fillRect(Math.random()*r.width, Math.random()*r.height, 1.5, 1.5); }
+  x.fillStyle = "rgba(60,66,74,.55)"; x.font = "800 18px system-ui"; x.textAlign = "center"; x.fillText("SCRATCH HERE", r.width/2, r.height/2+6); x.font = "700 11px system-ui"; x.fillText("✦  match 3 to win  ✦", r.width/2, r.height/2+26);
+  x.globalCompositeOperation = "destination-out"; x.lineCap = x.lineJoin = "round"; x.lineWidth = 30;
+  let dn = false, lx = 0, ly = 0, mv = 0; const pt = e => { const b = cv.getBoundingClientRect(); return [e.clientX-b.left, e.clientY-b.top]; };
+  const chk = () => { if (!S.scrCur || S.scrCur.done) return; const cb = cv.getBoundingClientRect(), cells = cv.previousElementSibling ? [...cv.previousElementSibling.children] : [];
+    const all = cells.length && cells.every(el => { const rg = document.createRange(); rg.selectNodeContents(el); const b = rg.getBoundingClientRect(), x0 = Math.max(0,Math.round((b.left-cb.left-2)*dp)), y0 = Math.max(0,Math.round((b.top-cb.top-2)*dp)), w = Math.min(cv.width-x0,Math.round((b.width+4)*dp)), h = Math.min(cv.height-y0,Math.round((b.height+4)*dp)); if (w < 2 || h < 2) return true; const d = x.getImageData(x0,y0,w,h).data; let c = 0, n = 0; for (let i = 3; i < d.length; i += 4*23){ n++; if (d[i] < 40) c++; } return c/n >= .95; });
+    if (all){ clearTimeout(cv._wt); cv._wt = setTimeout(() => { if (dn || !S.scrCur || S.scrCur.done) return; A.scrDone(); save(); needRender = true; drawSheet(); }, 1000); } };
+  cv.addEventListener("pointerdown", e => { dn = true; clearTimeout(cv._wt); [lx,ly] = pt(e); x.beginPath(); x.arc(lx,ly,15,0,7); x.fill(); cv.setPointerCapture(e.pointerId); e.preventDefault(); });
+  cv.addEventListener("pointermove", e => { if (!dn) return; const [nx,ny] = pt(e); x.beginPath(); x.moveTo(lx,ly); x.lineTo(nx,ny); x.stroke(); lx = nx; ly = ny; e.preventDefault(); });
+  const up = () => { if (dn){ dn = false; chk(); } }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up); }
+function scrFinish(){ const T = S.scrCur; if (!T || T.done) return; const cv = document.getElementById("scrcv"); if (cv){ cv.style.transition = "opacity .35s"; cv.style.opacity = "0"; }
+  setTimeout(() => { if (!S.scrCur || S.scrCur.done) return; A.scrDone(); save(); drawSheet(); needRender = true; }, cv ? 350 : 0); }
 function viewAuctions(){
   const vault = S.lots.find(L=>L.vault), head = S.lots.find(L=>L.head), rm = aucRm, vc = aucCat, B = ROOMS[rm], vk = "rm|"+rm+"|"+vc, q = vc==="all" ? 4 : 3;
   const ls = S.lots.filter(L=>!L.head&&!L.vault&&L.rm===rm&&(vc==="all"||L.cat===vc)).sort((a,b)=>a.exp-b.exp), can = roomHas(rm, vc);
@@ -2517,7 +2560,8 @@ function viewAuctions(){
   ${ls.length?`<div class="list">${ls.map(L=>L.sec==="sto"?stoCard(L):lotCard(L)).join("")}</div>`:""}
   ${!can?`<div class="empty">No ${esc(ACATS.find(c=>c[0]===vc)[1].toLowerCase())} at this price. Try another room.</div>`:ls.length<q?`<div class="empty">Next lot in <b class="num goldt" data-live="nlot:${vk}">${dur((S.secNext[vk]||0)-Date.now())}</b></div>`:""}</section>
   ${head?`<section class="sec"><div class="sechead"><h2>Headline lot</h2><small>Rare, top-condition pieces</small></div><div class="list">${lotCard(head)}</div></section>`:`<p class="note">Next headline lot in <b class="num goldt" data-live="head"></b>. Rare, top-condition pieces.</p>`}
-  <section class="sec"><div class="sechead"><h2>Results</h2></div>${S.aucLog.length?`<div class="list">${S.aucLog.map(r=>`<div class="row" style="min-height:0"><div class="rmain"><strong style="font-size:14px">${esc(r.n)}</strong><span>${ago(r.t)}${r.v?` · worth ${money(r.v)}`:""}</span></div><div class="rside"><b class="num ${r.won?"up":""}">${money(r.a)}</b><span class="pill ${r.won?(r.verdict==="You overpaid"?"r":"g"):"m"}">${r.won?(r.verdict||"Won"):"Sold to rival"}</span></div></div>`).join("")}</div>`:`<div class="empty">Finished auctions show here, with what each lot was really worth.</div>`}</section>`;
+  <section class="sec"><div class="sechead"><h2>Results</h2></div>${S.aucLog.length?`<div class="list">${S.aucLog.map(r=>`<div class="row" style="min-height:0"><div class="rmain"><strong style="font-size:14px">${esc(r.n)}</strong><span>${ago(r.t)}${r.v?` · worth ${money(r.v)}`:""}</span></div><div class="rside"><b class="num ${r.won?"up":""}">${money(r.a)}</b><span class="pill ${r.won?(r.verdict==="You overpaid"?"r":"g"):"m"}">${r.won?(r.verdict||"Won"):"Sold to rival"}</span></div></div>`).join("")}</div>`:`<div class="empty">Finished auctions show here, with what each lot was really worth.</div>`}</section>
+  <button class="row" data-act="scrList" style="min-height:0;margin:14px 0 4px;background:linear-gradient(120deg,rgba(227,179,65,.16),rgba(227,179,65,.04));border:1px solid rgba(227,179,65,.35)"><div class="tile gold">🎟️</div><div class="rmain"><strong>Scratch-offs</strong><span>${S.scrCur&&!S.scrCur.done?"You have a ticket to finish":scrLeft()+" of "+SCR_DAY+" left today · from $5"}</span></div><div class="rside">›</div></button>`;
 }
 
 function viewProfile(){
@@ -3197,6 +3241,10 @@ document.addEventListener("click", e => {
     case "openListing": { const [c,l]=arg.split("|"); openSheet(sheetListing(c,l)); break; }
     case "openItem": openSheet(sheetItem(arg)); break;
     case "wrange": wAll = arg === "1"; chartCur = null; chartScroll = null; render(); break;
+    case "scrList": openSheet(sheetScratchList()); break;
+    case "scrOpen": openSheet(sheetScratch()); break;
+    case "scrBuy": { const c0=S.cash; run(()=>A.scrBuy(arg)); if (S.scrCur && !S.scrCur.done && S.cash<c0) openSheet(sheetScratch()); break; }
+    case "scrReveal": scrFinish(); break;
     case "tipInfo": openSheet(sheetFelixIntro()); break;
     case "tipHire": run(()=>A.tipHire()); break;
     case "newsOpen": openSheet(sheetNews(arg)); break;
