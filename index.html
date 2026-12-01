@@ -1627,7 +1627,7 @@ const A = {
   propSell(u){ const i=S.props.findIndex(x=>x.uid===u); if (i<0) return; const p=S.props[i]; if (p.renoUntil>Date.now()) { toast("Wait for the renovation to finish"); return; } const v=propVal(p), m=mortOf(u), bal=m?mortBal(m):0; if (v > p.paid+p.reno) S.flips++; S.props.splice(i,1); if (m) S.mort=S.mort.filter(x=>x!==m); gain(v-bal,"sell",`Sold ${p.name}`); if (isHome(u)) S.homes=homesOf().filter(x=>x!==u); },
   itemBuy(c,lid){ const L=itemListings(c).find(x=>x.lid===lid); if (!L) return; const d=ITEMM[L.id]; if (!spend(L.ask,"buy",`Bought ${d.n}`)) return; S.sold.push(lid); S.items.push({uid:uid(),id:L.id,cm:L.cm,base:L.base,at:Date.now(),paid:L.ask}); },
   itemSell(u){ const i=S.items.findIndex(x=>x.uid===u); if (i<0) return; const it=S.items[i]; const v=itemVal(it); S.items.splice(i,1); gain(v,"sell",`Sold ${it.name||ITEMM[it.id].n}`); },
-  stkBuy(s,f){ const amt = S.cash*f; if (amt < .01) { toast("Not enough cash"); return; } const p=S.stk[s].p; if (!spend(amt,"buy",`Bought ${s}`)) return; const h=S.hold[s]||(S.hold[s]={sh:0,cost:0}); h.sh += amt/p; h.cost += amt; },
+  stkBuy(s,f){ const amt = S.cash*f; if (amt < .01) { toast("Not enough cash"); return; } const p=S.stk[s].p; if (!spend(amt,"buy",`Bought ${s}`)) return; const h=S.hold[s]||(S.hold[s]={sh:0,cost:0}); h.sh += amt/p; h.cost += amt; (h.bt||(h.bt=[])).push({t:Date.now(),p}); if (h.bt.length>12) h.bt.shift(); },
   stkSell(s,f){ const h=S.hold[s]; if (!h || h.sh<=0) return; const sh=h.sh*f, p=S.stk[s].p, v=sh*p, basis=h.cost*f; S.realized += v-basis; h.sh-=sh; h.cost-=basis; if (h.sh < 1e-9 || f>=1) delete S.hold[s]; gain(v,"sell",`Sold ${s} (${signed(v-basis)})`); }
 };
 const HUSTLE = [3, 10, 30, 80, 200, 550, 1500, 5000, 18000, 75000];
@@ -2195,7 +2195,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796115102";
+const BUILD = "1796140682";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2664,7 +2664,7 @@ function sheetStock(s){ return () => {
   const x=STKM[s], st=S.stk[s], h=S.hold[s], val=h?h.sh*st.p:0, ref=st.hist[Math.max(0,st.hist.length-61)]||st.p, hs=st.hist.slice(-stkRange*60), r0=hs[0]||st.p, hrs=Math.round(hs.length/60*10)/10;
   return `<div class="shead"><div class="tile gold" style="font:800 12px var(--display);color:var(--gold)">${s}</div><div><h3>${x.n}</h3><p>${x.k} · ${x.risk} risk</p></div></div>
   <div class="chips" style="margin-bottom:8px">${[2,6,12,24].map(n=>`<button class="chip ${stkRange===n?"on":""}" data-act="srange" data-arg="${n}">${n}h</button>`).join("")}</div>
-  <div class="card chart" style="padding:10px">${sparkSvg(hs,st.p>=r0?"#1fc983":"#ff6b62")}<div class="chartfoot"><span>${hrs}h ago</span><span>now</span></div></div>
+  <div class="card chart" style="padding:10px"><div style="position:relative">${sparkSvg(hs,st.p>=r0?"#1fc983":"#ff6b62")}${(()=>{ if(!h||h.sh<=0||!h.bt) return ""; const n=hs.length, now=Date.now(), mn=Math.min(...hs), mx=Math.max(...hs), rg=(mx-mn)||Math.max(1,mx*.02); const ds=h.bt.map(b=>{ const k=n-1-Math.round((now-b.t)/MIN); return k<0||k>=n||n<2?null:{x:(6+k/(n-1)*308)/320*100,y:(114-(hs[k]-mn)/rg*108)/120*100}; }).filter(Boolean); return ds.map(d=>`<i style="position:absolute;left:${d.x.toFixed(1)}%;top:${d.y.toFixed(1)}%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px var(--surface),0 0 0 2.5px rgba(255,255,255,.3);pointer-events:none"></i>`).join(""); })()}</div><div class="chartfoot"><span>${hrs}h ago</span><span>now</span></div></div>
   ${kv([["Price",money(st.p)],["1h change",`<span class="${st.p>=ref?"up":"down"}">${pct(st.p/ref-1)}</span>`],[hrs+"h change",`<span class="${st.p>=r0?"up":"down"}">${pct(st.p/r0-1)}</span>`],["You hold",h?money(val):"Nothing"],["Profit / loss",h?`<span class="${val-h.cost>=0?"up":"down"}">${signed(val-h.cost)}</span>`:"—"]])}
   <div class="lbl">Buy</div>
   <p class="note" style="margin-top:-8px;color:var(--muted)">Pick how much of your cash (${money(S.cash)}) to put into ${s}. You'll confirm before anything is bought.</p>
