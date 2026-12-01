@@ -1929,7 +1929,7 @@ function stoCard(L){ const T = STO_T[L.sto], afford = L.open <= S.cash;
     ${L.peeked?`<p class="note" style="margin:0">You saw <span style="font-size:20px;letter-spacing:4px">${L.gl.map(i=>L.boxes[i].e).join("")}</span> and a lot of boxes</p>`:""}
     <div class="rivals" style="justify-content:flex-start">${L.rivals.map(r=>`<span class="rv${lotRival===L.id+"|"+r.k?" sel":""}" data-act="lotrival" data-arg="${L.id}|${r.k}">${RIVALS[r.k].e} ${RIVALS[r.k].n}</span>`).join("")}</div>${lotRival.startsWith(L.id+"|")?rivalCard(L,lotRival.split("|")[1]):""}
     <div class="btns three"><button class="btn ghost stk" data-act="stoPeek" data-arg="${L.id}" ${L.peeked?"disabled":""}><span>${L.peeked?"Peeked":"Peek"}</span><small>${L.peeked?"Door's shut":"Free, 5 sec"}</small></button><button class="btn ghost stk" data-act="stoScout" data-arg="${L.id}" ${L.scout.length>=2||L.fee>S.cash?"disabled":""}><span>Scout</span><small>${L.scout.length>=2?"Out of tips":money(L.fee)}</small></button><button class="btn ghost stk" data-act="stoBuy" data-arg="${L.id}" ${L.buy>S.cash||S.reveal?"disabled":""}><span>Buy it</span><small>${money(L.buy)}</small></button></div>
-    <button class="btn" data-act="lotEnter" data-arg="${L.id}" ${!afford?"disabled":""}>${afford?"Bid on it":"Need "+money(L.open)}</button></div>`; }
+    <button class="btn${afford?"":" ghost"}" data-act="lotEnter" data-arg="${L.id}">${afford?"Bid on it":"Need "+money(L.open)}</button></div>`; }
 let AC = null;
 function sfxInit(){ return; try { AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if (AC.state==="suspended") AC.resume(); } catch(e){} }
 function sfx(k){ return; if (!AC || !k) return; try { const t0 = AC.currentTime;
@@ -2222,7 +2222,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796153189";
+const BUILD = "1796156732";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2503,10 +2503,10 @@ function lotCard(L){
     <div class="shead"><div class="tile gold">${lotIcon(L)}</div><div style="flex:1;min-width:0"><h3 style="font-size:15px">${esc(lotName(L))}</h3><p>${L.mystery?"Sealed. Contents unknown":condName(L.cm)+" condition"}</p></div><div class="rside"><span>Leaves in</span><b class="timer num" data-live="lot:${L.id}"></b></div></div>
     ${kv([[L.appr?"Appraised at":"Estimate",estTxt(L)],["Bidding opens at",money(L.open)]])}
     <div class="rivals" style="justify-content:flex-start">${L.rivals.map(r=>`<span class="rv${lotRival===L.id+"|"+r.k?" sel":""}" data-act="lotrival" data-arg="${L.id}|${r.k}">${RIVALS[r.k].e} ${RIVALS[r.k].n}</span>`).join("")}</div>${lotRival.startsWith(L.id+"|")?rivalCard(L,lotRival.split("|")[1]):""}
-    <div class="btns"><button class="btn ghost" data-act="lotAppr" data-arg="${L.id}" ${L.appr||L.mystery||L.fee>S.cash?"disabled":""}>${L.mystery?"Can't appraise":L.appr?"Appraised":"Appraise "+money(L.fee)}</button><button class="btn" data-act="lotEnter" data-arg="${L.id}" ${L.open>S.cash?"disabled":""}>${L.open>S.cash?"Need "+money(L.open):"Enter the room"}</button></div></div>`;
+    <div class="btns"><button class="btn ghost" data-act="lotAppr" data-arg="${L.id}" ${L.appr||L.mystery||L.fee>S.cash?"disabled":""}>${L.mystery?"Can't appraise":L.appr?"Appraised":"Appraise "+money(L.fee)}</button><button class="btn${L.open>S.cash?" ghost":""}" data-act="lotEnter" data-arg="${L.id}">${L.open>S.cash?"Need "+money(L.open):"Enter the room"}</button></div></div>`;
 }
 /* scratch-off tickets: real lottery math (about 1 in 3.6 wins, about 62% back on average), a few a day */
-const SCR = [{n:"Lucky 7s",c:5,e:"🍀",g:"#2f9e5b,#1b6b3c"},{n:"Hundred Dollar Hit",c:100,e:"💯",g:"#e5484d,#9b1c22"},{n:"Cash Blast",c:500,e:"💵",g:"#3b82f6,#1e4fae"},{n:"Diamond Rush",c:50000,e:"💎",g:"#a855f7,#6b21a8"},{n:"Billionaire's Gold",c:5e6,e:"👑",g:"#e3b341,#a8741a"}], SCR_DAY = 10, SCR_X = [1,2,5,20,100,1000], SCR_P = [.17,.075,.026,.004,.0006,.00003], SCR_D = [1,2,3,4,5,6,8,10,12,15,20,25,30,40,50,75,100,150,200,250,500,750,1000];
+const SCR = [{n:"Lucky 7s",c:5,e:"🍀",g:"#2f9e5b,#1b6b3c"},{n:"Hundred Dollar Hit",c:100,e:"💯",g:"#e5484d,#9b1c22"},{n:"Cash Blast",c:500,e:"💵",g:"#3b82f6,#1e4fae"},{n:"Gold Rush",c:1000,e:"🪙",g:"#f59e0b,#b45309"},{n:"High Roller",c:10000,e:"🎰",g:"#14b8a6,#0f766e"},{n:"Diamond Rush",c:50000,e:"💎",g:"#a855f7,#6b21a8"},{n:"Billionaire's Gold",c:5e6,e:"👑",g:"#e3b341,#a8741a"}], SCR_DAY = 10, SCR_X = [1,2,5,20,100,1000], SCR_P = [.17,.075,.026,.004,.0006,.00003], SCR_D = [1,2,3,4,5,6,8,10,12,15,20,25,30,40,50,75,100,150,200,250,500,750,1000];
 const scrDay = () => new Date().toDateString(), scrLeft = () => SCR_DAY - ((S.scr && S.scr.d === scrDay()) ? S.scr.n : 0);
 const scrAmt = v => v >= 1e6 ? money(v).replace(/\.00(?=[A-Za-z])/,"") : wholeMoney(v);
 function scrMake(k){ const r = Math.random(); let a = 0, w = -1; for (let i = 0; i < SCR_P.length; i++){ a += SCR_P[i]; if (r < a){ w = i; break; } }
@@ -3215,6 +3215,10 @@ document.addEventListener("click", e => {
     if (a < .01){ toast("Type an amount first"); return; }
     if (a > max + .005){ toast(buy ? `You only have ${money(S.cash)}` : `You only hold ${money(max)}`); return; }
     arg = arg + "|" + Math.min(a, max); const info=cfmInfo(act,arg); cfm={act,arg,info}; drawSheet(); return; }
+  else if ((act==="stoScout" && String(arg).indexOf("|")<0) || act==="lotEnter"){ const L = S.lots.find(x => x.id===arg);
+    if (L && L.open > S.cash + 1e-6){ const sc = act==="stoScout";
+      cfm = {act:sc?"stoScoutGo":"close",arg,info:{e:sc?"🔦":"🔒",t:sc?"You can't open the bidding yet":"Not enough to open the bidding",sub:sc?"Before you scout":"This unit is out of reach",l:[["Bidding opens at",money(L.open)],["Your cash",money(S.cash)],["Short by",money(L.open-S.cash)]].concat(sc?[["Scout fee",money(L.fee)+" each"]]:[]),n:sc?"Scouting shows what's inside, but you'd still be short to start bidding. Scout anyway, or hold your cash until you can open it.":"Get your cash up to the opening bid and you're in. You can still peek for free or scout it in the meantime.",yes:sc?"Scout anyway":"Got it"}};
+      if (!sheetFn) sheetFn=()=>null; drawSheet(); return; } }
   else if (NEEDS_CFM.includes(act)){ const info=cfmInfo(act,arg); if (!info){ toast("That listing is gone"); return; } cfm={act,arg,info}; if (!sheetFn) sheetFn=()=>null; drawSheet(); return; }
   if (act==="scrim"){ if (e.target===el && !sheetLocked) closeSheet(); return; }
   const HOME_ACTS = ["savPut","propBuy","propMort","propMortC","propMortPay","propMortExtra","propMortPlan","propMortSlow"];
@@ -3300,6 +3304,7 @@ document.addEventListener("click", e => {
     case "rival": rivalOpen = rivalOpen===arg ? "" : arg; drawSheet(); break;
     case "roomLeave": rivalOpen = ""; leaveRoom(); progress(); save(); render(); if (S.reveal) openSheet(sheetReveal()); break;
     case "stoPeek": { const L = S.lots.find(x => x.id===arg); if (!L || L.peeked) break; L.peeked = true; peekId = arg; peekAt = Date.now(); save(); render(); openSheet(sheetPeek()); break; }
+    case "stoScoutGo": openSheet(sheetScout(arg)); break;
     case "stoScout": { const [id, i] = String(arg).split("|"); if (i === undefined){ openSheet(sheetScout(id)); break; } run(()=>stoScout(id, +i)); } break;
     case "stoBuy": run(()=>stoBuy(arg)); if (S.reveal) openSheet(sheetReveal()); break;
     case "vaultinfo": openSheet(() => `<div class="shead"><div class="tile gold">🔐</div><div><h3>Sealed Vault</h3><p>Today's jackpot unit</p></div></div>
@@ -3322,17 +3327,23 @@ document.addEventListener("click", e => {
     case "mortInfo": mortInfoOpen=!mortInfoOpen; drawSheet(); break;
     case "marginInfo": marginOpen=!marginOpen; drawSheet(); break;
     case "nwinfo": openSheet(sheetNW()); break;
-    case "bkcopy": { advance(Date.now()); const code = "MM1:" + btoa(unescape(encodeURIComponent(JSON.stringify(S)))); const ta=$("bkt"); ta.value = code;
-      const done = () => toast("Backup copied. Paste it in Notes.", true);
-      try { navigator.clipboard.writeText(code).then(done, () => { ta.select(); toast("Press and hold the code, then tap Copy"); }); } catch(_) { ta.select(); toast("Press and hold the code, then tap Copy"); } break; }
-    case "bkpaste": { try { navigator.clipboard.readText().then(t => { $("bkt").value = t||""; toast(t && t.toUpperCase().includes("MM1:") ? `Pasted ${t.length.toLocaleString()} characters. Now tap Restore.` : "Your clipboard doesn't have a backup code"); }, () => toast("Press and hold in the box, then tap Paste")); } catch(_) { toast("Press and hold in the box, then tap Paste"); } break; }
+    case "bkcopy": { advance(Date.now()); const ta=$("bkt"), json=JSON.stringify(S);
+      const wrap = b => b.replace(/(.{64})/g,"$1\n").trim();
+      const make = async () => { try { if (typeof CompressionStream !== "undefined"){ const buf = await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer(); const u = new Uint8Array(buf); let bin = ""; for (let k = 0; k < u.length; k += 8192) bin += String.fromCharCode.apply(null, u.subarray(k, k+8192)); return "MM2:\n" + wrap(btoa(bin)); } } catch(_) {} return "MM1:\n" + wrap(btoa(unescape(encodeURIComponent(json)))); };
+      const p = make(); p.then(c => { ta.value = c; });
+      const done = c => toast(`Backup copied (${c.length.toLocaleString()} characters). Paste it in Notes.`, true), manual = () => { p.then(c => { ta.value = c; ta.select(); toast("Press and hold the code, then tap Copy"); }); };
+      try { if (window.ClipboardItem && navigator.clipboard.write){ navigator.clipboard.write([new ClipboardItem({"text/plain": p.then(c => new Blob([c], {type:"text/plain"}))})]).then(() => p.then(done), manual); }
+        else p.then(c => navigator.clipboard.writeText(c).then(() => done(c), manual)); } catch(_) { manual(); } break; }
+    case "bkpaste": { try { navigator.clipboard.readText().then(t => { $("bkt").value = t||""; toast(t && /MM[12]:/i.test(t) ? `Pasted ${t.length.toLocaleString()} characters. Now tap Restore.` : "Your clipboard doesn't have a backup code"); }, () => toast("Press and hold in the box, then tap Paste")); } catch(_) { toast("Press and hold in the box, then tap Paste"); } break; }
     case "bkrest": {
-      const raw = $("bkt").value||"", at = raw.toUpperCase().indexOf("MM1:");
-      const b64 = at < 0 ? "" : raw.slice(at+4).replace(/[^A-Za-z0-9+/=]/g,"");
-      let data = null; try { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); data = JSON.parse(new TextDecoder().decode(u)); } catch(_) {}
-      if (!data || data.v !== 1){ toast(at < 0 ? "That isn't a backup code. It should start with MM1:" : `Only part of the code came through (${b64.length.toLocaleString()} characters). Copy all of it and try again.`); break; }
-      if (Date.now() - resetArm < 4000){ S = data; S.last = Math.min(S.last, Date.now()); settleRoom(); advance(Date.now()); save(); markGuide(); resetArm = 0; tab = "home"; render(); toast(`Restored. Net worth ${money(netWorth())}`, true); }
-      else { resetArm = Date.now(); el.textContent = "Tap again to replace this game"; setTimeout(()=>{ const b=$("bkrest"); if (b) b.textContent="Restore"; }, 4000); }
+      const raw = $("bkt").value||"", m = /MM([12]):/i.exec(raw), at = m ? m.index : -1, b64 = at < 0 ? "" : raw.slice(at+4).replace(/[^A-Za-z0-9+/=]/g,"");
+      const dec = async () => { try { const bin = atob(b64), u = new Uint8Array(bin.length); for (let k=0;k<bin.length;k++) u[k]=bin.charCodeAt(k);
+        if (m[1] === "2"){ const buf = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); return JSON.parse(new TextDecoder().decode(buf)); }
+        return JSON.parse(new TextDecoder().decode(u)); } catch(_) { return null; } };
+      dec().then(data => {
+        if (!data || data.v !== 1){ toast(at < 0 ? "That isn't a backup code. It should start with MM1: or MM2:" : `Only part of the code came through (${b64.length.toLocaleString()} characters). Copy all of it and try again.`); return; }
+        if (Date.now() - resetArm < 4000){ S = data; S.last = Math.min(S.last, Date.now()); settleRoom(); advance(Date.now()); save(); markGuide(); resetArm = 0; tab = "home"; render(); toast(`Restored. Net worth ${money(netWorth())}`, true); }
+        else { resetArm = Date.now(); el.textContent = "Tap again to replace this game"; setTimeout(()=>{ const b=$("bkrest"); if (b) b.textContent="Restore"; }, 4000); } });
       break; }
     case "devvend": devPick = +arg; devAt = Date.now(); drawSheet(); setTimeout(()=>{ if (sheetFn && devPick===+arg) drawSheet(); }, 1350); break;
     case "bank": loanAmt=""; loanPayV=""; openSheet(sheetBank()); break;
