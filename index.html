@@ -1149,7 +1149,7 @@ const PROJ = {
   lotto:{e:"🎟️",n:"Lottery syndicate",wild:1,max:40,lock:12,odds:"1 in 12 hits the jackpot",range:"Lose most of it, 0.1x. A jackpot pays 25x to 40x",roll:()=>Math.random()<1/12?25+Math.random()*15:.1,
     names:["Gas Station Jackpot Pool","Office Scratch-Off Club","Lucky Seven Syndicate","Quick Pick Collective","Grandma's Numbers","Big Draw Friday"],
     line:["Statistically absurd. Spiritually thrilling.","Someone has to win. It's probably not you.","Your numbers: birthdays, mostly."]},
-  meme:{e:"🐸",n:"Shit coin",wild:1,max:6,lock:3,odds:"4 in 10 moon",range:"A rug pull returns 0.05x to 0.4x, a moon pays 2x to 6x",roll:()=>Math.random()<.4?2+Math.random()*4:.05+Math.random()*.35,
+  meme:{e:"🐸",n:"Meme coin",wild:1,max:6,lock:3,odds:"4 in 10 moon",range:"A rug pull returns 0.05x to 0.4x, a moon pays 2x to 6x",roll:()=>Math.random()<.4?2+Math.random()*4:.05+Math.random()*.35,
     names:["PepeFrogCoin","DogeMoonFlip","BananaToken","Sir Barks-a-Lot Coin","LunchMoney","Ape Strong Coin"],
     line:["The whitepaper is one emoji.","Founded by an anonymous cat. Allegedly.","Up 400% on vibes alone."]},
   treasure:{e:"🏴‍☠️",n:"Treasure hunt",wild:1,max:20,lock:36,odds:"1 in 8 finds the chest",range:"Empty digs return 0.1x to 0.3x, the chest pays 12x to 20x",roll:()=>Math.random()<1/8?12+Math.random()*8:.1+Math.random()*.2,
@@ -1643,6 +1643,8 @@ const A = {
   propMortPay(u){ const m=mortOf(u); if (!m) return; const b=mortBal(m); if (houseShort(b)) return; { const pr=S.props.find(x=>x.uid===u); if (pr) pr.mdone=(m.pp||0)+mortPaid(m,m.at,Date.now())+b; } S.cash -= b; S.mort=S.mort.filter(x=>x!==m); tx("loan","Paid off a mortgage",-b); },
   propLive(u){ const p=S.props.find(x=>x.uid===u); if (!p) return; const H0=homesOf(); if (H0.includes(u)){ S.homes=H0.filter(x=>x!==u); return; } if (NOHOME.has(p.type)) return; if (H0.length>=MAX_HOMES){ toast(`You can live in up to ${MAX_HOMES} homes. Move out of one first`); return; } H0.push(u); p.rented=!!UNITS[p.type]; },
   propSell(u){ const i=S.props.findIndex(x=>x.uid===u); if (i<0) return; const p=S.props[i]; if (p.renoUntil>Date.now()) { toast("Wait for the renovation to finish"); return; } const v=propVal(p), m=mortOf(u), bal=m?mortBal(m):0; if (v > p.paid+p.reno) S.flips++; S.props.splice(i,1); if (m) S.mort=S.mort.filter(x=>x!==m); gain(v-bal,"sell",`Sold ${p.name}`); if (isHome(u)) S.homes=homesOf().filter(x=>x!==u); },
+  itemBuyLoan(arg){ const [c,lid]=String(arg).split("|"), L=itemListings(c).find(x=>x.lid===lid); if (!L) return; const tot=Math.round(L.ask*100)/100; if (tot>loanRoom()+1e-6){ toast("The bank won't lend that much right now"); return; } const c0=S.cash; A.loanTake(tot); if (S.cash<c0+tot-1e-6) return; S.lb=Math.max(0,(S.lb||0)-tot); A.itemBuy(c,lid); },
+  itemBuyMix(arg){ const [c,lid]=String(arg).split("|"), L=itemListings(c).find(x=>x.lid===lid); if (!L) return; const cp=Math.min(L.ask, Math.floor(Math.max(0,S.cash)*.95*100)/100), loan=Math.round((L.ask-cp)*100)/100; if (loan < 1) { A.itemBuy(c,lid); return; } if (loan > loanRoom()+1e-6){ toast("The bank won't lend that much right now"); return; } const c0=S.cash; A.loanTake(loan); if (S.cash<c0+loan-1e-6) return; S.lb=Math.max(0,(S.lb||0)-loan); A.itemBuy(c,lid); },
   itemBuy(c,lid){ const L=itemListings(c).find(x=>x.lid===lid); if (!L) return; const d=ITEMM[L.id]; if (!spend(L.ask,"buy",`Bought ${d.n}`)) return; S.sold.push(lid); S.items.push({uid:uid(),id:L.id,cm:L.cm,base:L.base,at:Date.now(),paid:L.ask}); },
   itemSell(u){ const i=S.items.findIndex(x=>x.uid===u); if (i<0) return; const it=S.items[i]; const v=itemVal(it); S.items.splice(i,1); gain(v,"sell",`Sold ${it.name||ITEMM[it.id].n}`); },
   stkBuy(s,f){ const amt = S.cash*f; if (amt < .01) { toast("Not enough cash"); return; } const p=S.stk[s].p; if (!spend(amt,"buy",`Bought ${s}`)) return; const h=S.hold[s]||(S.hold[s]={sh:0,cost:0}); h.sh += amt/p; h.cost += amt; (h.bt||(h.bt=[])).push({t:Date.now(),p}); if (h.bt.length>12) h.bt.shift(); },
@@ -2222,7 +2224,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796159453";
+const BUILD = "1796166204";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2720,7 +2722,9 @@ function sheetListing(c,lid){ return () => {
   ${noCar()&&lifeAge()>=19&&ownedBiz().length?`<p class="note down">You aren't driving a car, so you're paying rideshare fees${noRide()?" and your businesses earn 5% less":""}. Drive a car with a business bonus to stop it. Renting one out doesn't count.</p>`:""}
   ${d.vb||d.hx?`<p class="note">Your best two vehicles count toward the bonuses${vehBonus()>1?`. You have +${Math.round((vehBonus()-1)*100)}% now`:""}.</p>`:""}
   <button class="btn" data-act="itemBuy" data-arg="${c}|${lid}" ${l.ask>S.cash?"disabled":""}>Buy for ${money(l.ask)}</button>
-  ${l.ask>S.cash?`<p class="note">You need ${money(l.ask-S.cash)} more cash.</p>`:""}`;
+  ${(()=>{ const cp=Math.min(l.ask, Math.floor(Math.max(0,S.cash)*.95*100)/100), rest=Math.round((l.ask-cp)*100)/100; return rest>=1?`<button class="btn bank" data-act="itemBuyMix" data-arg="${c}|${lid}" style="margin-top:8px" ${rest>loanRoom()+1e-6?"disabled":""}>Spend 95% of cash, Loan the rest · ${money(rest)}</button>`:""; })()}
+  <button class="btn bank" data-act="itemBuyLoan" data-arg="${c}|${lid}" style="margin-top:8px" ${l.ask>loanRoom()+1e-6?"disabled":""}>Borrow it all · ${money(l.ask)}</button>
+  ${l.ask>S.cash?`<p class="note">You need ${money(l.ask-S.cash)} more cash${l.ask>loanRoom()+1e-6?". The bank won't lend that much right now.":", or borrow it."}</p>`:""}`;
 };}
 function sheetItem(u){ return () => {
   const i=S.items.find(x=>x.uid===u); if (!i) return null; const d=ITEMM[i.id], v=itemVal(i);
@@ -3158,6 +3162,8 @@ function cfmInfo(act, arg){
   if (act==="propRenoLoan"){ const p=S.props.find(x=>x.uid===arg), c=renoCost(p), pay1=c*LOAN_PART*(1+LOAN_TIERS[1][1]); return {e:"🏦",t:`Loan the renovation?`,l:[["Renovation",pm(c)],["Loan",money(c)],["Interest",loanLadder()],["Repaid within "+LOAN_GRACE_H,money(c*(1+LOAN_FEE))],["Every "+LOAN_EVERY_H+" hours","about "+money(pay1)+" and up"]],n:"A regular bank loan, not a mortgage. The money goes straight into the renovation, and you repay it like any other loan. Pay it back fast and you pay less. Miss a payment and the 15% fee applies.",yes:`Borrow ${money(c)}`}; }
   if (act==="propReno"){ const p=S.props.find(x=>x.uid===arg), c=renoCost(p); return {e:PROPM[p.type].e,t:`Renovate ${p.name}?`,l:[["You pay",pm(c)],["Takes","3 minutes, rent paused"]],n:after(-c),yes:`Renovate for ${pm(c)}`}; }
   if (act==="propSell"){ const p=S.props.find(x=>x.uid===arg), v=propVal(p), into=p.paid+p.reno, m=mortOf(arg), bal=m?mortBal(m):0; return {e:PROPM[p.type].e,t:`Sell ${p.name}?`,l:[["Sale price",pm(v)],...(bal>.005?[["Mortgage paid off",pm(-bal)]]:[]),["You get",pm(v-bal)],["You put in",pm(into)],["Profit",`<span class="${v-into>=0?"up":"down"}">${signed(v-into)}</span>`]],n:after(v-bal),yes:`Sell for ${pm(v-bal)}`,sell:1}; }
+  if (act==="itemBuyLoan"){ const [c,l]=arg.split("|"), L=itemListings(c).find(x=>x.lid===l); if (!L) return null; const d=ITEMM[L.id], pay1=L.ask*LOAN_PART*(1+LOAN_TIERS[1][1]); return {e:d.e,t:`Borrow to buy ${d.n}?`,l:[["Price",money(L.ask)],["Loan",money(L.ask)],["Repaid within "+LOAN_GRACE_H,money(L.ask*(1+LOAN_FEE))],["Every "+LOAN_EVERY_H+" hours","about "+money(pay1)+" and up"]],n:"A regular bank loan covers the whole price. Pay it back fast and you pay far less. Miss a payment and the 15% fee applies.",yes:`Borrow ${money(L.ask)}`}; }
+  if (act==="itemBuyMix"){ const [c,l]=arg.split("|"), L=itemListings(c).find(x=>x.lid===l); if (!L) return null; const d=ITEMM[L.id], cp=Math.min(L.ask, Math.floor(Math.max(0,S.cash)*.95*100)/100), loan=Math.round((L.ask-cp)*100)/100, pay1=loan*LOAN_PART*(1+LOAN_TIERS[1][1]); return {e:d.e,t:`Buy ${d.n} with cash and a loan?`,l:[["Price",money(L.ask)],["From your cash (95%)",money(cp)],["Loan",money(loan)],["Repaid within "+LOAN_GRACE_H,money(loan*(1+LOAN_FEE))],["Every "+LOAN_EVERY_H+" hours","about "+money(pay1)+" and up"]],n:"You keep 5% of your cash. A regular bank loan covers the rest. Pay it back fast and you pay far less. Miss a payment and the 15% fee applies.",yes:`Buy it`}; }
   if (act==="itemBuy"){ const [c,l]=arg.split("|"), L=itemListings(c).find(x=>x.lid===l); if (!L) return null; const d=ITEMM[L.id]; return {e:d.e,t:`Buy ${d.n}?`,l:[["You pay",money(L.ask)],["Market value",money(L.val)]],n:after(-L.ask),yes:`Buy for ${money(L.ask)}`}; }
   if (act==="itemSell"){ const it=S.items.find(x=>x.uid===arg), v=itemVal(it); return {e:ITEMM[it.id].e,t:`Sell ${it.name||ITEMM[it.id].n}?`,l:[["You get",money(v)],["You paid",money(it.paid)],["Profit",`<span class="${v-it.paid>=0?"up":"down"}">${signed(v-it.paid)}</span>`]],n:after(v),yes:`Sell for ${money(v)}`,sell:1}; }
   if (act==="stkBuy"){ const [k,fr]=arg.split("|"), amt=S.cash*+fr, p=S.stk[k].p; return {e:`<span style="font:800 11px var(--display);color:var(--gold)">${k}</span>`,t:`Buy ${money(amt)} of ${k}?`,l:[["Share of your cash",Math.round(+fr*100)+"%"],["Price per share",money(p)],["Shares you get",(amt/p).toLocaleString("en-US",{maximumFractionDigits:4})]],n:after(-amt)+". Prices can drop as well as rise.",yes:`Buy ${money(amt)}`}; }
@@ -3172,7 +3178,7 @@ function cfmHtml(){ const i=cfm.info; return `<div class="shead"><div class="til
   <div class="lines">${i.l.map(([k,v])=>`<div><span>${k}</span><b class="num">${v}</b></div>`).join("")}</div><p class="note" style="color:var(--muted)">${i.n}</p>
   <div class="btns"><button class="btn ghost" data-act="cfmno">Cancel</button><button class="btn ${i.sell?"gold":""}" data-act="cfmyes">${i.yes}</button></div>${i.alt?`<button class="btn ${i.alt.cls||"gold"}" data-act="cfmalt" style="margin-top:10px">${i.alt.label}</button>`:""}`; }
 const PRESET_SP = [1,1.5,2,3,5,10];
-const NEEDS_CFM = ["tipHire","crewHire","crewStop","loanDrip","propMortSlow","bizUpN","advHire","bizBuyLoan","propRenoLoan","propMortExtra","propMortPlan","acctWd","loanPayNext","loanSpeed","propMort","propMortPay","savPut","savBreak","loanTake","loanPay","loanPayOne","projPut","bizUpMax","bizUpLoc","bizBuyN","bizSellN","bizBuy","bizUp","bizSell","propBuy","propReno","itemBuy","stkBuy","stkSell","offYes","stkBuyAmt","stkSellAmt"];
+const NEEDS_CFM = ["tipHire","itemBuyLoan","itemBuyMix","crewHire","crewStop","loanDrip","propMortSlow","bizUpN","advHire","bizBuyLoan","propRenoLoan","propMortExtra","propMortPlan","acctWd","loanPayNext","loanSpeed","propMort","propMortPay","savPut","savBreak","loanTake","loanPay","loanPayOne","projPut","bizUpMax","bizUpLoc","bizBuyN","bizSellN","bizBuy","bizUp","bizSell","propBuy","propReno","itemBuy","stkBuy","stkSell","offYes","stkBuyAmt","stkSellAmt"];
 document.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]");
   if (tb){ tab = tb.dataset.tab; try{localStorage.setItem("mm-tab",tab)}catch(_){} render(); window.scrollTo(0,0); return; }
@@ -3295,6 +3301,8 @@ document.addEventListener("click", e => {
     case "unlist": run(()=>unlistThing(arg)); toast("Taken off the market"); break;
     case "offYes": run(()=>acceptOffer(arg)); break;
     case "offNo": run(()=>declineOffer(arg)); break;
+    case "itemBuyMix": { run(()=>A.itemBuyMix(arg)); const i=S.items[S.items.length-1]; if (i && Date.now()-i.at<2000) openSheet(sheetItem(i.uid)); break; }
+    case "itemBuyLoan": { const [c,l]=arg.split("|"); run(()=>A.itemBuyLoan(arg)); const i=S.items[S.items.length-1]; if (i && Date.now()-i.at<2000) openSheet(sheetItem(i.uid)); break; }
     case "itemBuy": { const [c,l]=arg.split("|"); run(()=>A.itemBuy(c,l)); const i=S.items[S.items.length-1]; if (i && Date.now()-i.at<2000) openSheet(sheetItem(i.uid)); break; }
     case "stkBuy": { const [s,f]=arg.split("|"); run(()=>A.stkBuy(s,+f)); break; }
     case "stkAuto": { const [sy,k,v]=arg.split("|"); S.auto=S.auto||{}; const o=S.auto[sy]||(S.auto[sy]={}); o[k]=+v; if (!o.up&&!o.dn) delete S.auto[sy]; save&&save(); drawSheet(); break; }
