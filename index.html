@@ -1325,17 +1325,22 @@ const MOVE_BODY = {up:n=>`Shares of ${n} moved sharply higher as buyers rushed i
 const catSize = x => ({"Low":[.12,.25],"Very low":[.03,.06],"Medium":[.2,.45],"High":[.35,.9],"Extreme":[.6,1.8]}[x.risk]||[.2,.4]);
 const TIPSTER = {who:"Felix Marsh", e:"🕴️"}, TIP_YEAR = 12*H, tipFee = () => Math.max(500, Math.round(netWorth()*.02)), tipsOn = t => (S.tipsUntil||0) > (t||Date.now());
 function newsPush(n){ S.news.unshift(n); if (S.news.length > 14) S.news.length = 14; }
+const CONV = ["Leaning","Strong","Very strong"], convOf = k => CONV[k];
+function catMake(t, tip){
+  const pool = STK.filter(x => x.s !== "BOND" && !S.cat.some(c => c.s === x.s && c.end > t)); if (!pool.length) return null;
+  const x = pool[Math.floor(Math.random()*pool.length)], up = Math.random() < .6, [lo,hi] = catSize(x), r = Math.random(), m = lo + r*(hi-lo);
+  const c = {s:x.s, up, mv: up ? m : -Math.min(.7, m*.7), at: t + (15+Math.random()*35)*MIN}; c.end = c.at + (25+Math.random()*50)*MIN; c.tip = tip; c.cv = r < .34 ? 0 : r < .67 ? 1 : 2;
+  S.cat.push(c);
+  if (c.tip){ const T = pick(CAT_TIPS[up?"up":"down"]), st = S.stk[x.s], n = {t, s:x.s, up, k:"tip", text:T.h(x.n), body:T.b(x.n), px:st.p, src:`${TIPSTER.who} · Private tip`, by:TIPSTER.who, win:c.end, cv:c.cv};
+    newsPush(n); toast(`${TIPSTER.e} ${TIPSTER.who} sent you a tip on ${x.s}`, true); return n; }
+  return null;
+}
 function catPlan(t){
   S.cat = (S.cat||[]).filter(c => c.end > t - 6*H);
   if (S.catNext == null){ S.catNext = t + (40+Math.random()*60)*MIN; return; }
   if (t < S.catNext) return;
   S.catNext = t + (70+Math.random()*90)*MIN;
-  const pool = STK.filter(x => x.s !== "BOND" && !S.cat.some(c => c.s === x.s && c.end > t)); if (!pool.length) return;
-  const x = pool[Math.floor(Math.random()*pool.length)], up = Math.random() < .6, [lo,hi] = catSize(x), m = lo + Math.random()*(hi-lo);
-  const c = {s:x.s, up, mv: up ? m : -Math.min(.7, m*.7), at: t + (15+Math.random()*35)*MIN}; c.end = c.at + (25+Math.random()*50)*MIN; c.tip = tipsOn(t) && Math.random() < .8;
-  S.cat.push(c);
-  if (c.tip){ const T = pick(CAT_TIPS[up?"up":"down"]), st = S.stk[x.s];
-    newsPush({t, s:x.s, up, k:"tip", text:T.h(x.n), body:T.b(x.n), px:st.p, src:`${TIPSTER.who} · Private tip`, by:TIPSTER.who, win:c.end}); toast(`${TIPSTER.e} ${TIPSTER.who} sent you a tip on ${x.s}`, true); }
+  catMake(t, tipsOn(t) && Math.random() < .8);
 }
 const catDrift = (s, tm) => (S.cat||[]).reduce((a,c) => c.s===s && tm >= c.at && tm < c.end ? a + Math.log(1+c.mv)/((c.end-c.at)/MIN) : a, 0);
 function catDone(x, tm, st){ (S.cat||[]).forEach(c => { if (c.s===x.s && !c.done && tm >= c.end){ c.done = 1; const p0 = st.hist[Math.max(0, st.hist.length-1-Math.round((c.end-c.at)/MIN))]||st.p;
@@ -1345,13 +1350,20 @@ function newsExp(n){ const x = STKM[n.s], t = Date.now();
   if (n.k === "result") return {h:"📉 The big move is done", d:`The news is out and priced in. From here ${n.s} should go back to its usual ${x.risk.toLowerCase()}-risk swings.`, c:""};
   const r = r01(n.s, n.t, "exp"); return {h: r < .45 ? "↔️ Expected to settle" : r < .75 ? (n.up ? "📈 Could keep drifting up" : "📉 Could keep drifting down") : (n.up ? "📉 May give some back" : "📈 May bounce back"), d:`Analysts see this as a normal swing, not a game changer. Expect ${n.s}'s usual ${x.risk.toLowerCase()}-risk moves from here.`, c:""};
 }
+const convStars = k => "★".repeat(k+1)+"☆".repeat(2-k);
+function sheetFelixIntro(){ return () => { const f = tipFee();
+  return `<div class="shead"><div class="tile gold">${TIPSTER.e}</div><div><h3>${TIPSTER.who}</h3><p>Stock advisor</p></div></div>
+  <div class="lbl">How I work</div>
+  <ul class="ilist"><li><span>I watch for a big move before it happens. When I spot one, you get a <b>private tip</b> in Market news, plus a notice.</span></li><li><span>Every tip says <b>which stock, up or down</b>, and <b>how strongly I like it</b>.</span></li><li><span>Expect one every couple of hours. The move usually starts <b>15 to 50 minutes</b> later. I'm good, not perfect, and timing is never exact.</span></li><li><span>Hire me and your <b>first tip</b> comes right away.</span></li></ul>
+  ${kv([["Cost",money(f)],["Lasts","1 year (12 hours)"]])}
+  <button class="btn gold" data-act="tipHire" ${S.cash<f?"disabled":""}>Hire ${TIPSTER.who} · ${money(f)}</button>`; }; }
 function sheetNews(key){ return () => { const n = S.news.find(z => z.t+"|"+z.s === key); if (!n) return null; const x = STKM[n.s], st = S.stk[n.s], e = newsExp(n), src = n.src || NEWS_SRC[Math.floor(r01(n.s,n.t,"src")*NEWS_SRC.length)], by = n.by || NEWS_BY[Math.floor(r01(n.s,n.t,"by")*NEWS_BY.length)], px = n.px || st.p;
   return `<div style="font:800 11px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px">${esc(src)}${n.k==="tip"?" · Exclusive":n.k==="result"?" · Breaking":""}</div>
   <h3 style="font-size:22px;line-height:1.2;margin:0 0 6px">${esc(n.text)}</h3>
   <p class="note" style="margin:0 0 12px">By ${esc(by)} · ${ago(n.t)}</p>
   <button class="row" data-act="openStock" data-arg="${n.s}" style="min-height:0;margin-bottom:12px"><div class="tile gold" style="font:800 12px var(--display);color:var(--gold)">${n.s}</div><div class="rmain"><strong>${esc(x.n)}</strong><span>${x.k} · ${x.risk} risk</span></div><div class="rside"><b class="num" data-live="newspx:${n.s}">${money(st.p)}</b><br><small class="${st.p>=px?"up":"down"}">${pct(st.p/px-1)} since this story</small></div></button>
   <p class="evtext" style="margin:0 0 12px">${esc(n.body || MOVE_BODY[n.up?"up":"down"](x.n))}</p>
-  <div class="card" style="padding:12px 14px;margin-bottom:12px"><div class="lbl" style="margin:0 0 4px">What to expect</div><b class="${e.c}" style="display:block;margin-bottom:4px">${e.h}</b><p class="note" style="margin:0">${esc(e.d)}</p></div>
+  <div class="card" style="padding:12px 14px;margin-bottom:12px"><div class="lbl" style="margin:0 0 4px">What to expect</div><b class="${e.c}" style="display:block;margin-bottom:4px">${e.h}</b>${n.k==="tip"&&n.cv!=null?`<p class="note" style="margin:0 0 4px">Felix likes it: <b>${convOf(n.cv)}</b> <span style="color:var(--gold)">${convStars(n.cv)}</span></p>`:""}<p class="note" style="margin:0">${esc(e.d)}</p></div>
   ${n.k==="tip"?`<p class="note" style="margin:0 0 12px">A private tip from ${TIPSTER.who}, your stock advisor. His tips come from sources, not the company. They're usually right, but the timing is never exact.</p>`:""}
   <button class="btn gold" data-act="openStock" data-arg="${n.s}">Trade ${n.s}</button>`; }; }
 function stepStocks(t){
@@ -1589,7 +1601,8 @@ const A = {
   bizUpMax(id){ const o=S.biz[id]; if (!o) return; const L=migrateLocs(o); for(;;){ let k=-1; L.forEach((l,i)=>{ if (l<5 && (k<0 || l<L[k])) k=i; }); if (k<0) break; const c=upCost(id,L[k]); if (c>S.cash+1e-6) break; if (!spend(c,"buy",`Upgraded ${BIZM[id].n} #${k+1} to level ${L[k]+1}`)) break; L[k]++; o.spent+=c; } },
   bizUpLoc(id,i){ const o=S.biz[id]; if (!o) return; const L=migrateLocs(o); i=+i; if (!(i>=0 && i<L.length)) return; while (L[i]<5){ const c=upCost(id,L[i]); if (c>S.cash+1e-6 || !spend(c,"buy",`Upgraded ${BIZM[id].n} #${i+1} to level ${L[i]+1}`)) break; L[i]++; o.spent+=c; } },
   bizUp(id,i){ const o=S.biz[id]; if (!o) return; const L=migrateLocs(o); i=+i; if (!(i>=0 && i<L.length) || L[i]>=5) return; const c=upCost(id,L[i]); if (!spend(c,"buy",`Upgraded ${BIZM[id].n} #${i+1} to level ${L[i]+1}`)) return; L[i]++; o.spent+=c; },
-  tipHire(){ const f = tipFee(); if (!spend(f,"spend",`${TIPSTER.who}, stock advisor (1 year)`)) return; S.tipsUntil = Math.max(Date.now(), S.tipsUntil||0) + TIP_YEAR; toast(`${TIPSTER.e} ${TIPSTER.who} is on the job. Tips will show up in Market news.`); },
+  tipHire(){ const f = tipFee(); if (!spend(f,"spend",`${TIPSTER.who}, stock advisor (1 year)`)) return; S.tipsUntil = Math.max(Date.now(), S.tipsUntil||0) + TIP_YEAR; const t = Date.now(); S.cat = (S.cat||[]).filter(c => c.end > t - 6*H); const n = catMake(t, true); S.catNext = Math.max(S.catNext||0, t + (70+Math.random()*50)*MIN);
+    if (n) setTimeout(() => openSheet(sheetNews(n.t+"|"+n.s)), 60); else toast(`${TIPSTER.e} ${TIPSTER.who} is on the job. Tips will show up in Market news.`); },
   crewHire(arg){ const [k,v,pp] = String(arg).split("|"), p = +pp||0, a = parseAmt(v), fee = crewFee(a,p), w = CREW[k]; if (!w || a < 1 || crewJob(k)) return; if (a > S.cash + .005){ toast(`You only have ${money(S.cash)}`); return; } S.crew = S.crew||{}; S.cash -= a; S.crew[k] = {cr:crewCut(p), left:Math.round(a*100)/100, held:true, spent:0, n:0, next:Date.now(), ms:CREW_PACE[p][0]*1000}; crewAmt = ""; crewStep(Date.now()); toast(`${w.e} ${w.who} is on it`); },
   advSwap(id){ if (!advActive()) return; const f = advSwapFee(); if (!spend(f,"buy",`Advisor swap: ${BIZM[id].n}`)) return; S.advSkip = (S.advSkip||[]).concat(id); toast(`🔄 ${BIZM[id].n} dropped. Ren found the next best`); },
   crewStop(k){ const j = crewJob(k); if (!j) return; crewDone(k); },
@@ -1980,6 +1993,7 @@ function sellPanel(th){
 
 /* ================= events ================= */
 function ownedBiz(){ return Object.keys(S.biz); }
+const ownedByWorth = () => ownedBiz().sort((a,c) => bizEquity(c)-bizEquity(a));
 function pickBiz(){ const o=ownedBiz(); return o[Math.floor(Math.random()*o.length)]; }
 const EVENTS = [
   {id:"break", w:1, bad:1, ok:()=>ownedBiz().length>0, make(){
@@ -2181,7 +2195,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796104386";
+const BUILD = "1796115102";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2338,7 +2352,7 @@ function viewHome(){
   const rI = rankIdx(), prev = RANKS[rI][0];
   const prog = rI>=RANKS.length-1 ? 1 : clamp((netWorth()-prev)/(RANKS[rI+1][0]-prev),0,1);
   const hv = S.hist.map(h=>h[1]).concat([netWorth()]);
-  const owned = ownedBiz();
+  const owned = ownedByWorth();
   const deals = [...itemListings("col"),...itemListings("veh")].filter(l=>ITEMM[l.id].t<=S.lvl&&l.ask<l.val).sort((a,b)=>(a.ask/a.val)-(b.ask/b.val)).slice(0,2);
   return `
   <section class="hero">
@@ -2372,7 +2386,7 @@ function viewMarket(){
   const cats=[["mine","My stuff"],["biz","Businesses"],["prop","Real estate"],["veh","Vehicles"],["col","Collectibles"]];
   let body="";
   if (mcat==="mine"){
-    const t=Date.now(), owned=ownedBiz(), veh=S.items.filter(i=>ITEMM[i.id].c==="veh"), col=S.items.filter(i=>ITEMM[i.id].c==="col");
+    const t=Date.now(), owned=ownedByWorth(), veh=S.items.filter(i=>ITEMM[i.id].c==="veh"), col=S.items.filter(i=>ITEMM[i.id].c==="col");
     const tot=bizVal()+S.props.reduce((a,p)=>a+propVal(p,t),0)+S.items.reduce((a,i)=>a+itemVal(i,t),0);
     const grp=(name,rows,emptyTxt,html)=>{ const n = rows ? rows.length : (name==="Properties" ? S.props.length : veh.length); return `<div class="sechead" style="margin-top:6px"><h2>${name}</h2><small>${n} owned</small></div>${n?(html||`<div class="list">${rows.join("")}</div>`):`<div class="empty">${emptyTxt}</div>`}`; };
     body = `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div><div class="lbl">Everything you own</div><b class="num" style="font:700 22px var(--display)">${money(tot)}</b></div><div style="text-align:right"><div class="lbl">Earning</div><b class="num up">${signed(perHour(t))}/h</b></div></div>
@@ -2432,7 +2446,7 @@ function viewInvest(){
   <section class="sec"><div class="sechead"><h2>All stocks</h2><small>Prices change every minute</small></div><div class="list">${STK.map(x=>{const st=S.stk[x.s],hh=st.hist,ref=hh[Math.max(0,hh.length-61)]||st.p,ch=st.p/ref-1,own=S.hold[x.s];
     return rowHtml({e:tkr(x.s),title:x.n,sub:own?`<span class="pill g">You own this</span>`:`${x.risk} risk`,right:`<div class="sprow">${miniSpark(hh)}<div><b class="num">${money(st.p)}</b><span class="${ch>=0?"up":"down"}" style="display:block">${pct(ch)} 1h</span></div></div>`,act:"openStock",arg:x.s});}).join("")}</div>
     <p class="note">Price is the cost of one share. The percentage and little chart show how it moved in the last hour (1h). Tap a stock for its full chart and risk level.</p></section>
-  <section class="sec"><div class="sechead"><h2>Market news</h2></div>${tipsOn()?`<div class="card" style="padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${TIPSTER.e} ${TIPSTER.who} · Stock advisor</b><p class="note" style="margin:2px 0 0">Sending you private tips · <span data-live="tipleft">${dur(S.tipsUntil-Date.now())}</span> left</p></div><button class="btn ghost" data-act="tipHire" style="width:auto;min-height:0;padding:8px 12px;font-size:13px">Extend</button></div>`:`<button class="row" data-act="tipHire" style="min-height:0;margin-bottom:8px"><div class="tile gold">${TIPSTER.e}</div><div class="rmain"><strong>Hire ${TIPSTER.who}, stock advisor</strong><span>Private tips before big climbs and drops · 1 year for ${money(tipFee())}</span></div><div class="rside">›</div></button>`}${S.news.length?`<div class="list">${S.news.slice(0,6).map(n=>`<button class="row" style="min-height:0" data-act="newsOpen" data-arg="${n.t}|${n.s}"><div class="rmain"><strong style="font-size:14px;white-space:normal">${esc(n.text)}</strong><span>${n.s} · ${ago(n.t)}${n.k==="tip"?" · Exclusive":""}</span></div><div class="rside">${n.k==="tip"?`<span class="pill g">🔥 Tip</span>`:`<span class="pill ${n.up?"":"r"}">${n.up?"Up":"Down"}</span>`} ›</div></button>`).join("")}</div>`:`<div class="empty">Big price moves will make the news here.</div>`}
+  <section class="sec"><div class="sechead"><h2>Market news</h2></div>${tipsOn()?`<div class="card" style="padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${TIPSTER.e} ${TIPSTER.who} · Stock advisor</b><p class="note" style="margin:2px 0 0">Sending you private tips · <span data-live="tipleft">${dur(S.tipsUntil-Date.now())}</span> left</p></div><button class="btn ghost" data-act="tipHire" style="width:auto;min-height:0;padding:8px 12px;font-size:13px">Extend</button></div>`:`<button class="row" data-act="tipInfo" style="min-height:0;margin-bottom:8px"><div class="tile gold">${TIPSTER.e}</div><div class="rmain"><strong>Hire ${TIPSTER.who}, stock advisor</strong><span>Private tips before big climbs and drops · 1 year for ${money(tipFee())}</span></div><div class="rside">›</div></button>`}${S.news.length?`<div class="list">${S.news.slice(0,6).map(n=>`<button class="row" style="min-height:0" data-act="newsOpen" data-arg="${n.t}|${n.s}"><div class="rmain"><strong style="font-size:14px;white-space:normal">${esc(n.text)}</strong><span>${n.s} · ${ago(n.t)}${n.k==="tip"?" · Exclusive":""}</span></div><div class="rside">${n.k==="tip"?`<span class="pill g">🔥 Tip</span>`:`<span class="pill ${n.up?"":"r"}">${n.up?"Up":"Down"}</span>`} ›</div></button>`).join("")}</div>`:`<div class="empty">Big price moves will make the news here.</div>`}
   <p class="note">Simulated markets. Past moves don't predict future prices.</p></section>`}`;
 }
 
@@ -2567,7 +2581,7 @@ function sheetBiz(id){ return () => {
   const b=BIZM[id], o=S.biz[id], t=Date.now(), n=o?o.n:0, L=o?migrateLocs(o):[], lvl=o?L.reduce((a,x)=>a+x,0)/Math.max(1,L.length):0;
   const rev=o?bizRev(id)*modAt(id,t):b.rev, exp=o?bizExp(id):b.exp, c=unitCost(id), m=modAt(id,t);
   return `<div class="shead"><div class="tile">${b.e}</div><div><h3>${b.n}</h3><p>${o?`${n} location${n>1?"s":""} · ${lvTxt(o)} of 5`:"Not owned yet"}</p></div></div>
-  ${kv([["Revenue",money(rev)+"/h"],["Operating costs",money(exp)+"/h"],["Profit",signed(rev-exp)+"/h"],[`<button data-act="marginInfo" style="background:none;border:0;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;padding:0;cursor:pointer">Margin <span class="info">i</span></button>`,Math.round((rev-exp)/rev*100)+"%"],["Next one costs",money(unitCost(id))],...(o&&o.spent>0?[["Locations open",`${n} of 25`],["Total put in",money(o.spent)],["Return on total put in",rev>exp?((rev-exp)/o.spent*100).toFixed(1)+"% per hour":"None"],["Whole thing pays back in",rev>exp?dur(o.spent/(rev-exp)*H):"Never"]]:[]),...(advActive()?[["Next one pays itself back in",newLocNet(id)>0?dur(unitCost(id)/newLocNet(id)*H):"Never"],["Return on its price",newLocNet(id)>0?(newLocNet(id)/unitCost(id)*100).toFixed(1)+"% per hour":"None"]]:[["Payback and return","Hire Ren in the Market"]]),["Reputation",Math.round(55+lvl*9)+" / 100"],["Equity",money(bizEquity(id))],["Total revenue",(o&&(o.rev||0)>0?"$"+(o.rev).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"$0.00")]])}${marginOpen?`<div class="card" style="padding:12px 14px;margin:8px 0"><b>What margin means</b><p class="note" style="margin:6px 0 0">Margin is the share of every dollar this business earns that you keep as profit after running costs. At 60%, you keep 60 cents of each dollar. Higher is better, but it ignores what you paid. Once you own one, the lines below add up everything you've put in, price hikes and upgrades included, and show how fast it earns that back.</p></div>`:""}
+  ${kv([["Revenue",money(rev)+"/h"],["Operating costs",money(exp)+"/h"],["Profit",signed(rev-exp)+"/h"],[`<button data-act="marginInfo" style="background:none;border:0;color:inherit;font:inherit;text-transform:inherit;letter-spacing:inherit;padding:0;cursor:pointer">Margin <span class="info">i</span></button>`,Math.round((rev-exp)/rev*100)+"%"],["Next one costs",money(unitCost(id))],...(o&&o.spent>0?[["Locations open",`${n} of 25`],["Total put in",money(o.spent)],["Return on total put in",rev>exp?((rev-exp)/o.spent*100).toFixed(1)+"% per hour":"None"],["Whole thing pays back in",rev>exp?dur(o.spent/(rev-exp)*H):"Never"]]:[]),...(advActive()?[["Next one pays itself back in",newLocNet(id)>0?dur(unitCost(id)/newLocNet(id)*H):"Never"],["Return on its price",newLocNet(id)>0?(newLocNet(id)/unitCost(id)*100).toFixed(1)+"% per hour":"None"]]:[["Payback and return","Hire Ren in the Market"]]),["Reputation",Math.round(55+lvl*9)+" / 100"],["Equity",money(bizEquity(id))],["Total revenue",(o&&(o.rev||0)>0?"$"+(o.rev).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):"$0.00")],...(o&&o.spent>0?[["Made so far, after costs",signed(o.net||0)]]:[])])}${marginOpen?`<div class="card" style="padding:12px 14px;margin:8px 0"><b>What margin means</b><p class="note" style="margin:6px 0 0">Margin is the share of every dollar this business earns that you keep as profit after running costs. At 60%, you keep 60 cents of each dollar. Higher is better, but it ignores what you paid. Once you own one, the lines below add up everything you've put in, price hikes and upgrades included, and show how fast it earns that back.</p></div>`:""}
   ${m!==1?(()=>{const e=evInfo(id);return `<p class="note ${m>1?"up":"down"}">${m>1?"Boosted":"Slowed"} by a recent event: ${evText(id,m>1).replace(/^[▲▼] /,"")} left, ${e&&e.all?"market-wide, hitting all your businesses":"hitting all "+n+" of your locations here"}.</p>`;})():""}
   ${bizQtyPanel(id)}
   ${o?`<div class="sechead" style="margin-top:14px"><h2>Your locations</h2><small>Tap one to upgrade it</small></div>${(()=>{const pm=planMax(id);return `<div class="lbl">Upgrade a set number</div><div class="amtrow" style="margin-bottom:10px"><span class="dollar">#</span><input id="upn" type="text" inputmode="numeric" placeholder="How many upgrades" value="${esc(upNV)}" autocomplete="off"><button class="btn gold" data-act="bizUpNC" data-arg="${id}">Upgrade</button></div><button class="btn gold" data-act="bizUpMax" data-arg="${id}" ${pm.n?"":"disabled"} style="margin-bottom:10px">${pm.n?`Max upgrades: ${pm.n} level${pm.n>1?"s":""} for ${money(pm.cost)}`:(L.every(x=>x>=5)?"Everything maxed":"Not enough for an upgrade")}</button>`;})()}<div class="list">${(()=>{const ur=advActive()?upRank():[], hit=ur.find(x=>x.id===id); return L.map((l,i)=>{const gain=b.rev*.5*setBonus()*vehBonus()*homeBonus()*lifePow()-b.exp*.3; return rowHtml({e:b.e,title:"Location "+(i+1)+(hit&&hit.i===i?" ⬆":""),sub:(l>=5?"Level 5 of 5":`Level ${l} of 5 · +${money(gain)}/h net`+(hit&&hit.i===i?` · pays back in ${dur(hit.pay*H)}`:""))+(m!==1?" "+evTags(id):""),act:l>=5?"":"bizUp",arg:id+"|"+i,right:l>=5?`<b class="goldt">Max</b>`:`<b class="num ${upCost(id,l)>S.cash?"down":"up"}">${money(upCost(id,l))}</b>`});}).join("");})()}</div><p class="note">Each upgrade raises that location's revenue 50% and costs 30%. Each new location costs 10% more than the last. Selling returns ${Math.round(SELL*100)}% of what you put into that location, lowest level first.</p>`:``}`;
@@ -2734,7 +2748,7 @@ function sheetCash(){ return () => {
   ${a.length?`<div class="lbl">Events changing your income</div><div class="lines">${rows}</div>`:`<p class="note">All quiet. Your businesses are earning their normal rate, so keep stacking.</p>`}`; }; }
 function sheetAssets(){ const f = () => {
   const t=Date.now(), row=(e,n,v,g,m,d)=>`<div><span>${e} ${esc(n)}</span><b class="num">${money(v)}</b></div>`;
-  const grp=(title,list)=>list.length?`<div class="lbl">${title} · ${money(list.reduce((a,x)=>a+x.v,0))}</div><div class="lines" style="margin-bottom:6px">${list.sort((a,b)=>b.v-a.v).map(x=>row(x.e,x.n,x.v,x.g,x.m,x.d)).join("")}</div>`:"";
+  const grp=(title,list,hint)=>list.length?`<div class="lbl">${title} · ${money(list.reduce((a,x)=>a+x.v,0))}${hint?`<span style="text-transform:none;letter-spacing:0;font-weight:600"> · ${hint}</span>`:""}</div><div class="lines" style="margin-bottom:6px">${list.sort((a,b)=>b.v-a.v).map(x=>row(x.e,x.n,x.v,x.g,x.m,x.d)).join("")}</div>`:"";
   const props=S.props.map(p=>({e:PROPM[p.type].e,n:p.name,v:propVal(p,t),m:hm(p,t)-1,d:propVal(p,t)/propVal(p,t-H)-1}));
   const its=c=>S.items.filter(i=>ITEMM[i.id].c===c).map(i=>({e:ITEMM[i.id].e,n:i.name||ITEMM[i.id].n,v:itemVal(i,t),g:i.paid>0?itemVal(i,t)/i.paid-1:null,m:wob(i.id,t)-1,d:itemVal(i,t)/itemVal(i,t-H)-1}));
   const stk=Object.entries(S.hold).filter(([k,h])=>h.sh>0).map(([k,h])=>({e:"📈",n:k+" · "+(+h.sh.toFixed(4))+" sh",v:h.sh*S.stk[k].p,d:(()=>{const st=S.stk[k],ref=st.hist[Math.max(0,st.hist.length-61)]||st.p;return st.p/ref-1;})()}));
@@ -2743,7 +2757,7 @@ function sheetAssets(){ const f = () => {
   <div class="big num">${money(tot)}</div>
   ${assetCats().length?`<div class="lines" style="margin-bottom:10px;font-size:12px"><div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;gap:4px"><span style="flex:1.2">Category</span><span style="flex:1;text-align:right">Spent</span><span style="flex:1;text-align:right">Income</span><span style="flex:1;text-align:right">Worth</span><span style="flex:.8;text-align:right">ROI</span></div>${assetCats().map(([n,x,v,c,inc])=>`<div style="gap:4px"><span style="flex:1.2">${n}</span><span class="num" style="flex:1;text-align:right;color:var(--muted)">${c>.005?(c>=1e6?money(c):wholeMoney(c)):"-"}</span><span class="num" style="flex:1;text-align:right;color:var(--muted)">${inc>.005?(inc>=1e6?money(inc):wholeMoney(inc)):"-"}</span><b class="num" style="flex:1;text-align:right">${x>=1e6?money(x):wholeMoney(x)}</b><b class="num ${v>=c?"up":"down"}" style="flex:.8;text-align:right;white-space:nowrap">${c>.005?`${v>=c?"▲":"▼"}${Math.abs((v/c-1)*100).toFixed(1)}%`:"-"}</b></div>`).join("")}</div>`:""}
   ${tot>.005?`<div style="margin-bottom:8px"><button class="btn ghost" data-act="assetTab" data-arg="${assetTab==="market"?"list":"market"}" style="padding:5px 14px;font-size:12px;width:auto;flex:none;height:auto;min-height:0">${assetTab==="market"?"‹ Back to assets":"Market moves ›"}</button></div>`:""}
-  ${tot<=.005?`<p class="note">You don't own any assets yet. Businesses, properties, vehicles, collectibles and investments will show up here.</p>`:assetTab==="market"?(()=>{ const mk=(title,list)=>list.length?`<div class="lbl">${title}</div><div class="lines" style="margin-bottom:6px">${list.map(x=>`<div><span>${x.e} ${esc(x.n)}${x.g==null?"":`<br><small class="${x.g>=0?"up":"down"}">${x.g>=0?"▲":"▼"} ${Math.abs(x.g*100).toFixed(1)}% since you got it</small>`}${x.m==null?"":`<br><small>${mktTag(x.m)}</small>`}</span><b class="num">${x.d==null||Math.abs(x.d)<.00005?"-":`<small class="${x.d>=0?"up":"down"}">${x.d>=0?"▲":"▼"} ${Math.abs(x.d*100).toFixed(2)}%</small>`}</b></div>`).join("")}</div>`:""; const all=[...props,...its("veh"),...its("col"),...stk]; return all.length?`<p class="note" style="margin-top:0">How the market is moving what you own. Change is over the last hour.</p>`+mk("Properties",props)+mk("Vehicles",its("veh"))+mk("Collectibles",its("col"))+mk("Investments",stk):`<p class="note">Nothing here moves with the market yet.</p>`; })():grp("Businesses",biz)+grp("Properties",props)+grp("Vehicles",its("veh"))+grp("Collectibles",its("col"))+grp("Investments",stk)}`; }; f.live = true; return f; }
+  ${tot<=.005?`<p class="note">You don't own any assets yet. Businesses, properties, vehicles, collectibles and investments will show up here.</p>`:assetTab==="market"?(()=>{ const mk=(title,list)=>list.length?`<div class="lbl">${title}</div><div class="lines" style="margin-bottom:6px">${list.map(x=>`<div><span>${x.e} ${esc(x.n)}${x.g==null?"":`<br><small class="${x.g>=0?"up":"down"}">${x.g>=0?"▲":"▼"} ${Math.abs(x.g*100).toFixed(1)}% since you got it</small>`}${x.m==null?"":`<br><small>${mktTag(x.m)}</small>`}</span><b class="num">${x.d==null||Math.abs(x.d)<.00005?"-":`<small class="${x.d>=0?"up":"down"}">${x.d>=0?"▲":"▼"} ${Math.abs(x.d*100).toFixed(2)}%</small>`}</b></div>`).join("")}</div>`:""; const all=[...props,...its("veh"),...its("col"),...stk]; return all.length?`<p class="note" style="margin-top:0">How the market is moving what you own. Change is over the last hour.</p>`+mk("Properties",props)+mk("Vehicles",its("veh"))+mk("Collectibles",its("col"))+mk("Investments",stk):`<p class="note">Nothing here moves with the market yet.</p>`; })():grp("Businesses",biz,"what you'd get if you sold")+grp("Properties",props)+grp("Vehicles",its("veh"))+grp("Collectibles",its("col"))+grp("Investments",stk)}`; }; f.live = true; return f; }
 function sheetNW(){ return () => {
   const t=Date.now(), v=c=>S.items.filter(i=>ITEMM[i.id].c===c).reduce((a,i)=>a+itemVal(i,t),0);
   const rows=[["Cash",S.cash],["Businesses",bizVal()],["Properties",S.props.reduce((a,p)=>a+propVal(p,t),0)],["Vehicles",v("veh")],["Collectibles",v("col")],["Investments",stockVal()],["Debt",-(S.debt||0)],...(mortDebt()>.005?[["Mortgages",-mortDebt()]]:[])];
@@ -3154,6 +3168,7 @@ document.addEventListener("click", e => {
     case "openPListing": curPL=arg; mortAmtV=""; openSheet(sheetPListing(arg)); break;
     case "openListing": { const [c,l]=arg.split("|"); openSheet(sheetListing(c,l)); break; }
     case "openItem": openSheet(sheetItem(arg)); break;
+    case "tipInfo": openSheet(sheetFelixIntro()); break;
     case "tipHire": run(()=>A.tipHire()); break;
     case "newsOpen": openSheet(sheetNews(arg)); break;
     case "openStock": openSheet(sheetStock(arg)); break;
@@ -3329,8 +3344,12 @@ function boot(){
   if (!guideSeen()){ if (saved && gap > 60000) pendingWelcome = [r.inc, gap]; openGuide(); }
   else if (saved && gap > 60000) showWelcome(r.inc, gap);
 }
+function felixRefund(){ if (S.felixRef1) return; S.felixRef1 = 1; if (!(S.tipsUntil > 0)) return;
+  let a = (S.tx||[]).filter(x => /Felix Marsh, stock advisor/.test(x.desc||"") && x.amt < 0).reduce((q,x) => q - x.amt, 0); if (a < .005) a = tipFee();
+  S.cash += a; S.tipsUntil = 0; tx("income", `${TIPSTER.who} refund (sorry, nothing happened)`, a); toast(`${TIPSTER.e} Felix refunded ${money(a)}. Hire him again whenever you like`, true); }
 function tick(){
   const t = Date.now(), gap = t - S.last;
+  try { felixRefund(); } catch(e){}
   const r = advance(t);
   try { if (crewStep(t)) needRender = true; } catch(e){}
   if (gap > 5*MIN && !sheetOpen()) showWelcome(r.inc, gap);
