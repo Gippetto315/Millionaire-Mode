@@ -812,9 +812,9 @@ function lvTxt(o){ const L=migrateLocs(o), lo=Math.min(...L), hi=Math.max(...L);
 function setBonus(){ return (1 + .05*Object.keys(SETS).filter(k => setDone(k)).length) * acctPerk(); }
 function setDone(k){ return SETS[k].ids.every(id => S.items.some(i => i.id === id)); }
 const RENT_RATE = .0209, RENT_WEAR = .0001;
-const hustleX = d => !d ? 1 : d.hx ? d.hx : !d.vb ? 1 : d.vb>=7 ? 3 : d.vb>=5 ? 2.5 : 2;
+const hustleX = d => !d ? 1 : d.hx ? d.hx : !d.vb ? 1 : d.vb>=5 ? 3 : d.vb>=3 ? 2.5 : 2;
 const drivable = () => S.items.filter(i => ITEMM[i.id].c==="veh" && !i.rent);
-const topCars = () => drivable().filter(i=>(ITEMM[i.id].vb||0)>0).sort((a,b)=>(ITEMM[b.id].vb||0)-(ITEMM[a.id].vb||0)).slice(0,2);
+const topCars = () => drivable().filter(i=>(ITEMM[i.id].vb||0)>0).sort((a,b)=>(ITEMM[b.id].vb||0)-(ITEMM[a.id].vb||0)).slice(0,1);
 const topRides = () => drivable().filter(i=>hustleX(ITEMM[i.id])>1).sort((a,b)=>hustleX(ITEMM[b.id])-hustleX(ITEMM[a.id])).slice(0,2);
 const bestCar = () => topCars()[0] || null;
 const HOME_PCT = [1,2,3,4,5,6,7,8,9,10,11,12];
@@ -1514,7 +1514,7 @@ function ownPropList(row){ const t = Date.now(); if (S.props.length <= 4) return
     return `<button class="msg${o?" open":""}" data-act="pocat" data-arg="${esc(g)}"><b>${g}${grpDot(ls)}</b><span>${ls.length} · ${nwMoney(v)} · <span class="${inc>=0?"up":"down"}">${signed(inc)}/h</span> ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(row).join("")}</div>`:""); }).join("")}</div>`; }
 const vCat = id => VCATS.find(c => VSET[c] && VSET[c].split(" ").includes(id)) || "Cars";
 /* aircraft don't take a car slot or help the side hustle: the best one you fly adds its own business bonus, since you reach every location faster */
-ITEMS.forEach(i => { if (i.c==="veh" && VSET["Aircraft"].split(" ").includes(i.id)){ const g = i.g||0; i.ab = g<=4 ? 4 : g<=6 ? 6 : g<=8 ? 9 : 12; delete i.vb; } });
+ITEMS.forEach(i => { if (i.c==="veh" && VSET["Aircraft"].split(" ").includes(i.id)){ const g = i.g||0; i.ab = g<=4 ? 3 : g<=6 ? 5 : g<=8 ? 7 : 10; delete i.vb; } else if (i.vb) i.vb = i.vb <= 3 ? 1 : i.vb <= 5 ? 3 : (i.g||0) >= 8 ? 7 : 5; });
 const topAir = () => drivable().filter(i=>(ITEMM[i.id].ab||0)>0).sort((a,b)=>ITEMM[b.id].ab-ITEMM[a.id].ab)[0] || null;
 const airBonus = () => { const a = topAir(); return a ? ITEMM[a.id].ab : 0; };
 function vCatList(L, c, CATS, catOf){ CATS = CATS || VCATS; catOf = catOf || vCat; if (!L.length) return `<div class="empty">No listings right now.</div>`;
@@ -2234,7 +2234,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796220153";
+const BUILD = "1796220497";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2614,14 +2614,15 @@ function render(){
 const lifeLeft = k => Math.max(0, ((S.lifePass||{})[k]||0) - Date.now());
 const lifeFee = k => Math.max(k==="home"?25:15, Math.round(Math.max(0,perHour())*(k==="home"?.068:.043)));
 function lifeAdvice(){ const t = Date.now(), tot = () => Object.keys(S.biz).reduce((a,id)=>a+bizNetAt(id,t),0);
-  /* cars: only the one you drive boosts your businesses; every other car can be rented out */
+  /* vehicles: only your best car and best aircraft boost your businesses; everything else can be rented out */
   const vehs = S.items.filter(i => ITEMM[i.id].c==="veh"), saved = vehs.map(i => i.rent);
   vehs.forEach(i => i.rent = true); const none = tot();
-  const cars = vehs.map(i => { vehs.forEach(x => x.rent = x !== i); const drive = tot()-none, rent = itemVal(i,t)*RENT_RATE; return {e:ITEMM[i.id].e, n:i.name||ITEMM[i.id].n, drive, rent, edge:drive-rent, now:!saved[vehs.indexOf(i)]}; });
+  const cars = vehs.map(i => { vehs.forEach(x => x.rent = x !== i); const drive = tot()-none, rent = itemVal(i,t)*RENT_RATE; return {e:ITEMM[i.id].e, n:i.name||ITEMM[i.id].n, air:!!ITEMM[i.id].ab, drive, rent, edge:drive-rent, now:!saved[vehs.indexOf(i)]}; });
   vehs.forEach((x,k) => x.rent = saved[k]);
   cars.sort((a,b) => b.edge-a.edge);
-  const best = cars.length && cars[0].edge > 0 ? cars[0] : null, others = cars.filter(c => c !== best), othersRent = others.reduce((a,c)=>a+c.rent,0);
-  const carPlan = {best, others:others.length, gain:(best?best.drive:0)+othersRent, rentAll:cars.reduce((a,c)=>a+c.rent,0)};
+  const best = cars.find(c => !c.air && c.edge > 0) || null, air = cars.find(c => c.air && c.edge > 0) || null, others = cars.filter(c => c !== best && c !== air), othersRent = others.reduce((a,c)=>a+c.rent,0);
+  cars.sort((a,b) => (b===best||b===air) - (a===best||a===air) || b.edge-a.edge);
+  const carPlan = {best, air, others:others.length, gain:(best?best.drive:0)+(air?air.drive:0)+othersRent, rentAll:cars.reduce((a,c)=>a+c.rent,0)};
   /* homes: each home you live in adds its bonus (up to MAX_HOMES) but gives up its rent */
   const hs = S.props.filter(p => !NOHOME.has(p.type)).map(p => { const c = homeCompare(p.uid), units = UNITS[p.type], full = propVal(p,t)*.0125*tm("land",1.2)*occAt(p,t), lost = units ? full/units : full;
     return {e:PROPM[p.type].e, n:p.name, live:c?c.live:0, rent:full, lost, edge:(c?c.live:0)-lost, now:isHome(p.uid)}; }).sort((a,b) => b.edge-a.edge);
@@ -2631,8 +2632,8 @@ function lifeAdvice(){ const t = Date.now(), tot = () => Object.keys(S.biz).redu
 function sheetLifeAdv(r, k){ const car = k==="car", row = (x,verdict,good) => rowHtml({e:x.e,title:esc(x.n),sub:`${car?"Drive":"Live"}: <b>${signed(x.drive!=null?x.drive:x.live)}/h</b> · Rent: <b>${money(x.rent)}/h</b>`,right:`<b class="${good?"up":"goldt"}">${verdict}</b>`});
   return () => { let body;
     if (car){ const P = r.carPlan, b = P.best;
-      body = `<div class="card" style="padding:12px 14px;margin-bottom:10px"><b>The plan</b><p style="margin:6px 0 0;line-height:1.5">${b?`Drive your <b>${esc(b.n)}</b> for <b class="up num">${signed(b.drive)}/h</b> in business bonuses${P.others?`, and rent out the other ${P.others} for <b class="num">${money(P.gain-b.drive)}/h</b>`:""}.`:(r.cars.length?`Renting beats driving. Rent out all ${r.cars.length} for <b class="num">${money(P.rentAll)}/h</b>.`:`You don't own a car. Once you're 19 that costs rideshare fees, and from 20 your businesses earn 5% less. A bike doesn't count.`)}</p>${r.cars.length?`<p class="note" style="margin:6px 0 0">Total from your garage: <b class="num">${money(P.gain)}/h</b>${P.gain>P.rentAll+.005?`, ${money(P.gain-P.rentAll)}/h better than renting everything.`:"."}</p>`:""}</div>
-      ${r.cars.length?`<div class="lbl">Your cars, best to drive first</div><div class="list">${r.cars.slice(0,3).map((x,i)=>row(x,i===0&&P.best?"Drive":"Rent",i===0&&P.best)).join("")}</div><p class="note">Only your single best car boosts your businesses. Every car you aren't driving can be rented out.</p>`:""}`; }
+      body = `<div class="card" style="padding:12px 14px;margin-bottom:10px"><b>The plan</b><p style="margin:6px 0 0;line-height:1.5">${b||P.air?`${b?`Drive your <b>${esc(b.n)}</b> for <b class="up num">${signed(b.drive)}/h</b>`:""}${b&&P.air?" and ":""}${P.air?`${b?"fly":"Fly"} your <b>${esc(P.air.n)}</b> for <b class="up num">${signed(P.air.drive)}/h</b>`:""} in business bonuses${P.others?`, and rent out the other ${P.others} for <b class="num">${money(P.gain-(b?b.drive:0)-(P.air?P.air.drive:0))}/h</b>`:""}.`:(r.cars.length?`Renting beats driving. Rent out all ${r.cars.length} for <b class="num">${money(P.rentAll)}/h</b>.`:`You don't own a car. Once you're 19 that costs rideshare fees, and from 20 your businesses earn 5% less. A bike doesn't count.`)}</p>${r.cars.length?`<p class="note" style="margin:6px 0 0">Total from your garage: <b class="num">${money(P.gain)}/h</b>${P.gain>P.rentAll+.005?`, ${money(P.gain-P.rentAll)}/h better than renting everything.`:"."}</p>`:""}</div>
+      ${r.cars.length?`<div class="lbl">Your cars, best to drive first</div><div class="list">${r.cars.slice(0,4).map(x=>row(x,x===P.best?"Drive":x===P.air?"Fly":"Rent",x===P.best||x===P.air)).join("")}</div><p class="note">Only your best car and best aircraft boost your businesses. Everything else can be rented out.</p>`:""}`; }
     else { const P = r.homePlan;
       body = `<div class="card" style="padding:12px 14px;margin-bottom:10px"><b>The plan</b><p style="margin:6px 0 0;line-height:1.5">${P.pick.length?`Live in <b>${P.pick.map(h=>esc(h.n)).join(", ")}</b> for <b class="up num">${signed(P.pick.reduce((a,h)=>a+h.live,0))}/h</b> in business bonuses${P.rest.length?`, and rent out the other ${P.rest.length}`:""}.`:(r.homes.length?`Renting beats living in any of them. Rent out all ${r.homes.length}.`:`You don't own any homes yet.`)}</p>${r.homes.length?`<p class="note" style="margin:6px 0 0">Total from your homes: <b class="num">${money(P.gain)}/h</b>${P.gain>P.rentAll+.005?`, ${money(P.gain-P.rentAll)}/h better than renting everything.`:"."}</p>`:""}</div>
       ${P.pick.length?`<div class="lbl">Live in (up to ${MAX_HOMES})</div><div class="list">${P.pick.map(h=>row(h,"Live",true)).join("")}</div>`:""}
@@ -2732,7 +2733,7 @@ function sheetListing(c,lid){ return () => {
   return `<div class="shead"><div class="tile${c==="col"?" gold":""}">${d.e}</div><div><h3>${d.n}</h3><p>${condName(l.cm)} condition</p></div></div>
   ${kv([["Asking price",money(l.ask)],["Market value",money(l.val)],["Trend",d.a>=0?`<span class="up">Gains value</span>`:`<span class="down">Loses value</span>`],["Carrying cost",d.carry?money(l.val*d.carry)+"/h":"None"],["Resale today",money(l.val)],["Set",d.set?SETS[d.set].n:"None"]].concat(d.c==="veh"?[["Rental income",`<span class="up">+${money(l.val*RENT_RATE)}/h</span><br><small>${payH(l.ask,l.val*RENT_RATE-l.val*(d.carry||0))}</small>`]]:[]).concat((d.vb||d.hx||d.ab)?[["Bonuses",`<span class="up">${d.ab?"+"+d.ab+"% income from flying (your best aircraft counts)":(d.vb?"+"+d.vb+"% income · ":"")+hustleX(d)+"x hustle"}</span>`]]:[]))}
   ${noCar()&&lifeAge()>=19&&ownedBiz().length?`<p class="note down">You aren't driving a car, so you're paying rideshare fees${noRide()?" and your businesses earn 5% less":""}. Drive a car with a business bonus to stop it. Renting one out doesn't count.</p>`:""}
-  ${d.vb||d.hx?`<p class="note">Your best two vehicles count toward the bonuses${vehBonus()>1?`. You have +${Math.round((vehBonus()-1)*100)}% now`:""}.</p>`:""}
+  ${d.vb||d.hx?`<p class="note">Only your best car and best aircraft count toward the bonuses${vehBonus()>1?`. You have +${Math.round((vehBonus()-1)*100)}% now`:""}.</p>`:""}
   <button class="btn" data-act="itemBuy" data-arg="${c}|${lid}" ${l.ask>S.cash?"disabled":""}>Buy for ${money(l.ask)}</button>
   ${(()=>{ const cp=Math.min(l.ask, Math.floor(Math.max(0,S.cash)*.95*100)/100), rest=Math.round((l.ask-cp)*100)/100; return rest>=1?`<button class="btn bank" data-act="itemBuyMix" data-arg="${c}|${lid}" style="margin-top:8px" ${rest>loanRoom()+1e-6?"disabled":""}>Spend 95% of cash, Loan the rest · ${money(rest)}</button>`:""; })()}
   <button class="btn bank" data-act="itemBuyLoan" data-arg="${c}|${lid}" style="margin-top:8px" ${l.ask>loanRoom()+1e-6?"disabled":""}>Borrow it all · ${money(l.ask)}</button>
@@ -2744,7 +2745,7 @@ function sheetItem(u){ return () => {
   ${kv([["Value now",`<span data-live="iv:${u}">${money(v)}</span><br><small>${mktTag(wob(i.id,Date.now())-1)}</small>`],["Carrying cost",d.carry?money(itemCarry(i))+"/h":"None"],["You paid",(()=>{ const h=[...String(i.uid)].reduce((a,c)=>a+c.charCodeAt(0)*7,0), r=.055+(h%40)/1000, pr=i.paid/(1+r), tx=i.paid-pr, tot=(v-i.paid)+(i.rtot||0)+(i.bon||0); return `${money(i.paid)}<br><small>Price ${money(pr,{whole:true})}</small><br><small>Tax (${(r*100).toFixed(1)}%) ${money(tx,{whole:true})}</small><br><small>Earned back <span class="${tot>=0?"up":"down"}">${i.paid>0?Math.round(tot/i.paid*100):0}%</span></small>`; })()],["Total made",(()=>{ const g=v-i.paid, r=i.rtot||0, b=i.bon||0, tot=g+r+b; return `<span class="${tot>=0?"up":"down"}">${signed(tot)}</span><br><small>Value ${signed(g)}</small>${d.c==="veh"?`<br><small>Rent ${signed(r)}</small>`:""}${b?`<br><small>Bonus ${signed(b)}</small>`:""}`; })()]].concat(d.c==="veh"?[["Rental income",(i.rent?`<span class="up">+${money(carRent(i,Date.now()))}/h</span>`:"Not rented")+`<br><small>${payH(i.paid,itemVal(i)*RENT_RATE-itemCarry(i),i.rtot||0)}</small><br><small>Collected so far: <span class="up">${money(i.rtot||0)}</span></small>`]]:[]).concat((d.vb||d.hx||d.ab)?[["Bonuses",(i.rent?"Paused while rented":`<span class="up">${d.ab?"+"+d.ab+"% income from flying"+(topAir()&&topAir().uid===i.uid?"":" · only your best aircraft counts"):(d.vb?"+"+d.vb+"% income · ":"")+hustleX(d)+"x hustle"}</span>`)+`<br><small>Earned so far: <span class="up">${money(i.bon||0)}</span></small>`]]:[]))}
   ${whyBtn(u)}${whyOpen[u]?whyItem(i):""}
   ${d.c==="veh"?`<button class="btn ${i.rent?"ghost":"gold"}" data-act="carRent" data-arg="${u}" style="margin:10px 0 4px">${i.rent?"Bring it back":`Rent it out (+${money(itemVal(i)*RENT_RATE)}/h)`}</button><p class="note">Rented cars earn every hour, even while you're away, but wear down faster. While rented, they don't count for your side hustle or business bonus.</p>`:""}
-  ${(d.vb||d.hx)&&!i.rent?`<p class="note">Your best two vehicles count toward the bonuses.</p>`:""}
+  ${(d.vb||d.hx)&&!i.rent?`<p class="note">Only your best car and best aircraft count toward the bonuses.</p>`:""}
   ${sellPanel(i)}`;
 };}
 function sheetStock(s){ return () => {
