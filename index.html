@@ -2187,20 +2187,23 @@ function sparkSvg(vals, color, times, tStart, noGrid){
 
 const PX_HR = 34;
 let chartScroll = null;
-let wAll = false;
+let wR = 48;
 function wealthAll(){ const h0 = S.hist[0] ? S.hist[0][0] : Date.now(), old = (S.histL||[]).filter(h => h[0] < h0), P = old.concat(S.hist).concat([[Date.now(), netWorth()]]); return {ts:P.map(p=>p[0]), hv:P.map(p=>p[1])}; }
 function wealthChartAll(){ const {ts, hv} = wealthAll(), t0 = ts[0], span = Math.max(1, ts[ts.length-1]-t0), pad = 6/320, days = span/(24*H);
   let labs = ""; for (let i = 1; i <= 4; i++){ const t = t0 + span*i/5, dt = new Date(t), x = (pad + i/5*(1-2*pad))*100; labs += `<span class="hl" style="left:${x.toFixed(2)}%">${days < 5 ? dt.toLocaleString("en-US",{weekday:"short",hour:"numeric"}) : dt.toLocaleDateString("en-US",{month:"short",day:"numeric"})}</span>`; }
   chartData = {ts, hv, t0, span, pad, vmn: Math.min(...hv), vmx: Math.max(...hv)};
   return `<div class="cscroll" id="cscroll"><div class="cwide" style="width:100%">${sparkSvg(hv,"#1fc983",ts,t0,true)}<i class="cur" id="ccur"></i><i class="curd" id="ccurd"></i><div class="hrlabs">${labs}</div></div></div>
   <div class="wsl"><div class="wread" id="wread">Touch the line to see your net worth at any moment</div></div>`; }
-function wealthChart(hv){ if (wAll) return wealthChartAll(); const ts = S.hist.map(h=>h[0]).concat([Date.now()]), t0 = Date.now() - 48*H, span = Math.max(1, ts[ts.length-1]-t0), hrsSpan = span/H, w = Math.max(0, Math.round(hrsSpan*PX_HR)), pad = 6/320;
+function wealthChart(){ if (!wR) return wealthChartAll(); const hrs = wR, now = Date.now(), c = now - hrs*H; let {ts, hv} = wealthAll();
+  let i = ts.findIndex(t => t >= c); if (i < 0) i = ts.length - 1;
+  if (i > 0){ const f = (c - ts[i-1]) / Math.max(1, ts[i] - ts[i-1]); ts = [c].concat(ts.slice(i)); hv = [hv[i-1] + (hv[i] - hv[i-1])*f].concat(hv.slice(i)); }
+  const t0 = c, span = Math.max(1, now - t0), pad = 6/320, step = {24:3,48:6,72:12,168:24}[hrs] || 6;
   let labs = ""; const d = new Date(t0); d.setMinutes(0,0,0);
-  for (let t = d.getTime() + H, g = 0; t < t0 + span && g < 400; t += H, g++){ const dt = new Date(t), h = dt.getHours(), x = (pad + (t-t0)/span*(1-2*pad))*100;
+  for (let t = d.getTime() + H, g = 0; t < t0 + span && g < 400; t += H, g++){ const dt = new Date(t), h = dt.getHours(); if (h % step) continue; const x = (pad + (t-t0)/span*(1-2*pad))*100; if (x < 5 || x > 95) continue;
     const lab = h === 0 ? dt.toLocaleDateString("en-US",{weekday:"short"}) : (h%12||12) + (h<12?"a":"p");
-    if (h%6) continue; labs += `<span class="hl${h===0?" day":h%6===0?" six":""}" style="left:${x.toFixed(2)}%">${lab}</span>`; }
+    labs += `<span class="hl${h===0?" day":" six"}" style="left:${x.toFixed(2)}%">${lab}</span>`; }
   chartData = {ts, hv, t0, span, pad, vmn: Math.min(...hv), vmx: Math.max(...hv)};
-  return `<div class="cscroll" id="cscroll"><div class="cwide" style="width:100%">${sparkSvg(hv,"#1fc983",ts,t0)}<i class="cur" id="ccur"></i><i class="curd" id="ccurd"></i><div class="hrlabs">${labs}</div></div></div>
+  return `<div class="cscroll" id="cscroll"><div class="cwide" style="width:100%">${sparkSvg(hv,"#1fc983",ts,t0,hrs>48)}<i class="cur" id="ccur"></i><i class="curd" id="ccurd"></i><div class="hrlabs">${labs}</div></div></div>
   <div class="wsl"><div class="wread" id="wread">Touch the line to see your net worth at any moment</div></div>`; }
 let chartData = null, chartCur = null, sliding = false, pressing = false, pressT = 0;
 document.addEventListener("pointerdown", () => { pressing = true; clearTimeout(pressT); pressT = setTimeout(() => { pressing = false; }, 1500); }, true);
@@ -2220,11 +2223,18 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 (function(){ const at = e => { const w = document.querySelector("#cscroll .cwide"); if (!w || !chartData) return; const r = w.getBoundingClientRect(), pad = chartData.pad; chartCur = Math.max(0, Math.min(1, ((e.clientX - r.left)/r.width - pad)/(1-2*pad))); chartCursorApply(false); };
   document.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("#cscroll")){ sliding = true; try { e.target.setPointerCapture(e.pointerId); } catch(_){} at(e); } }, true);
   document.addEventListener("pointermove", e => { if (sliding) at(e); }, true);
-  ["pointerup","pointercancel"].forEach(ev => document.addEventListener(ev, () => { sliding = false; }, true)); })();
+  ["pointerup","pointercancel"].forEach(ev => document.addEventListener(ev, () => { sliding = false; }, true));
+  /* once a drag starts sideways, it stays a slide: block the page from scrolling until the finger lifts */
+  let tx = 0, ty = 0, lock = "";
+  document.addEventListener("touchstart", e => { if (!(e.target.closest && e.target.closest("#cscroll"))) { lock = "x"; return; } const p = e.touches[0]; tx = p.clientX; ty = p.clientY; lock = ""; }, {passive:true, capture:true});
+  document.addEventListener("touchmove", e => { if (lock === "x" || lock === "v") return; const p = e.touches[0], dx = Math.abs(p.clientX - tx), dy = Math.abs(p.clientY - ty);
+    if (!lock){ if (dx < 2 && dy < 2) return; lock = dx >= dy ? "h" : "v"; if (lock === "v") return; }
+    e.preventDefault(); at(p); }, {passive:false, capture:true});
+  document.addEventListener("touchend", () => { lock = ""; }, true); })();
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796173894";
+const BUILD = "1796186091";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2402,8 +2412,8 @@ function viewHome(){
   <section class="sec"><div class="card hustle" data-act="hustleinfo" style="cursor:pointer;touch-action:manipulation"><button class="btn" data-act="hustle" data-live="hustle"></button><div class="tile gold" data-act="hustleinfo" style="cursor:pointer">💼</div><div class="rmain" data-act="hustleinfo" style="cursor:pointer"><strong>Side hustle</strong><span>${hasRide()?`Delivery gigs · ${rideX()}x ride pay`:"One paid shift a minute"}${S.lvl<MS.length-1?` · Next raise: ${MS[S.lvl+1][1]}`:""}<br><b data-live="hstreak" style="color:var(--gold)"></b></span></div>
     <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><button class="chip" data-act="hsSave" style="padding:6px 12px;font-size:12px;background:#2b2e34;border-color:#3a3e46;color:${S.hsOn?"#d9dce2":"#8b909b"}">${S.hsOn?"Shifts to savings: On":"Shifts to savings: Off"}</button>${hsDebtTarget()?`<button class="chip" data-act="hsPay" style="padding:6px 12px;font-size:12px;background:#2b2e34;border-color:#3a3e46;color:${S.hsPay?"#d9dce2":"#8b909b"}">Shifts to ${hsDebtTarget()}: ${S.hsPay?"On":"Off"}</button>`:""}<button class="chip" data-act="hustleinfo" style="padding:6px 12px;font-size:12px;background:#2b2e34;border-color:#3a3e46;color:#d9dce2">More</button></div>
     <div class="lines" style="grid-column:1/-1"><div><span>Current savings</span><b class="num" data-live="acctbal"></b></div></div></div></section>
-  <section class="sec"><div class="sechead"><h2>Wealth</h2><small>${wAll?"Since the beginning":"Last 48h"}</small></div>
-    <div class="card chart">${(()=>{ const c = wealthChart(hv), v = chartData.hv; return c+`<div class="chartfoot" style="align-items:center"><span>${money(Math.min(...v))}</span><span style="display:flex;gap:6px">${[["48h",false],["All",true]].map(([n,a])=>`<button class="chip ${wAll===a?"on":""}" data-act="wrange" data-arg="${a?1:0}" style="min-height:0;padding:4px 12px;font-size:12px">${n}</button>`).join("")}</span><span>${money(Math.max(...v))}</span></div>`; })()}</div></section>
+  <section class="sec"><div class="sechead"><h2>Wealth</h2><small>${!wR?"Since the beginning":wR===168?"Last 7 days":"Last "+wR+"h"}</small></div>
+    <div class="card chart">${(()=>{ const c = wealthChart(hv), v = chartData.hv; return c+`<div class="chartfoot" style="align-items:center"><span>${money(Math.min(...v))}</span><span style="display:flex;gap:6px">${[["24h",24],["48h",48],["72h",72],["7d",168],["All",0]].map(([n,a])=>`<button class="chip ${wR===a?"on":""}" data-act="wrange" data-arg="${a}" style="min-height:0;padding:4px 8px;font-size:12px">${n}</button>`).join("")}</span><span>${money(Math.max(...v))}</span></div>`; })()}</div></section>
   ${deals.length?`<section class="sec"><div class="sechead"><h2>Opportunities</h2><small>Below market value</small></div><div class="list">${deals.map(l=>{const d=ITEMM[l.id];return rowHtml({e:d.e,title:d.n,sub:`Ask ${money(l.ask)} · worth ${money(l.val)}`,right:`<span class="pill">${Math.round((1-l.ask/l.val)*100)}% off</span>`,act:"openListing",arg:d.c+"|"+l.lid,gold:d.c==="col"});}).join("")}</div></section>`:""}
   <section class="sec"><div class="sechead"><h2>Active businesses</h2><small>${owned.length} owned</small></div>
     ${owned.length?`<div class="list">${owned.map(id=>{const b=BIZM[id],o=S.biz[id],net=bizNetAt(id,Date.now()),m=modAt(id,Date.now());return rowHtml({e:b.e,title:b.n,sub:`${o.n} location${o.n>1?"s":""} · ${lvTxt(o)}${m!==1?` · ${evTags(id)}`:""}`,right:`<b class="up num">${signed(net)}</b><span>per hour</span>`,act:"openBiz",arg:id});}).join("")}</div>`:`<div class="empty">You don't own a business yet. A vending machine costs ${money(80)} in the Market.</div>`}
@@ -3261,7 +3271,7 @@ document.addEventListener("click", e => {
     case "openPListing": curPL=arg; mortAmtV=""; openSheet(sheetPListing(arg)); break;
     case "openListing": { const [c,l]=arg.split("|"); openSheet(sheetListing(c,l)); break; }
     case "openItem": openSheet(sheetItem(arg)); break;
-    case "wrange": wAll = arg === "1"; chartCur = null; chartScroll = null; render(); break;
+    case "wrange": wR = +arg || 0; chartCur = null; chartScroll = null; render(); break;
     case "scrList": openSheet(sheetScratchList()); if (scrLeft()<=0 && !(S.scrCur&&!S.scrCur.done)) A_out(); break;
     case "scrOpen": openSheet(sheetScratch()); break;
     case "scrBuy": { const c0=S.cash; run(()=>A.scrBuy(arg)); if (S.scrCur && !S.scrCur.done && S.cash<c0) openSheet(sheetScratch()); break; }
