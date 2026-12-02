@@ -365,7 +365,6 @@ const r01 = (...p) => h32(p.join("|")) / 4294967296;
 function gauss(...p){const u=Math.max(1e-9,r01(...p,"a")),v=r01(...p,"b");return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function money(x, opts){
-  if (window.__z) return "$0.00";
   opts = opts || {}; const neg = x < 0; x = Math.abs(x); let s;
   if (!opts.full && x >= 1e12) s = (x/1e12).toFixed(2) + "T";
   else if (!opts.full && x >= 1e9) s = (x/1e9).toFixed(2) + "B";
@@ -377,7 +376,7 @@ function money(x, opts){
 const wholeMoney = x => money(x,{full:true,whole:true});
 const pm = x => money(x,{whole:true});
 const perSec = x => { const v=x/3600; return "$"+(v>=1?v.toFixed(2):v>=.1?v.toFixed(3):v.toFixed(4)); };
-const nwMoney = x => { if (window.__z) return "$0.00"; const a=Math.abs(x); if (a<1e6) return money(x); if (a<1e9) return money(x,{full:true,whole:true}); return (x<0?"-$":"$") + (a>=1e12 ? (a/1e12).toFixed(6)+"T" : (a/1e9).toFixed(6)+"B"); };
+const nwMoney = x => { const a=Math.abs(x); if (a<1e6) return money(x); if (a<1e9) return money(x,{full:true,whole:true}); return (x<0?"-$":"$") + (a>=1e12 ? (a/1e12).toFixed(6)+"T" : (a/1e9).toFixed(6)+"B"); };
 const psigned = x => (x>=0?"+":"")+pm(x);
 const signed = x => (x >= 0 ? "+" : "") + money(x);
 const pct = x => (x >= 0 ? "+" : "") + (x*100).toFixed(1) + "%";
@@ -2225,7 +2224,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796173086";
+const BUILD = "1796173894";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3490,58 +3489,6 @@ addEventListener("pagehide", () => { advance(Date.now()); save(); });
   if (reduce) setTimeout(go, 900);
 })();
 boot();
-/* one-time prank: display only, nothing in the save changes */
-function daveShow(){
-  if (document.getElementById("dave")) return;
-  let amt = "$0"; try{ amt = nwMoney(netWorth()); }catch(e){}
-  const dt = new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
-  const d = document.createElement("div"); d.id = "dave";
-  d.style.cssText = "position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.88);padding:14px";
-  const P = "margin:0 0 9px;";
-  d.innerHTML = `<div style="position:relative;max-width:440px;width:100%">
-  <button id="daveX" aria-label="Close" style="position:absolute;top:-6px;right:-6px;z-index:2;width:34px;height:34px;border-radius:50%;background:#1a1a1a;color:#f4ecd8;border:2px solid #f4ecd8;font-size:16px;line-height:1;cursor:pointer">✕</button>
-  <div style="max-height:86vh;overflow:auto;-webkit-overflow-scrolling:touch;background:#f4ecd8;color:#1a1a1a;border-radius:4px;padding:16px 16px 20px;font-family:Georgia,'Times New Roman',serif;box-shadow:0 10px 40px rgba(0,0,0,.6)">
-    <div style="text-align:center;border-bottom:3px double #1a1a1a;padding-bottom:6px">
-      <div style="font-size:30px;font-weight:900;letter-spacing:1px;line-height:1">The Daily Ticker</div>
-      <div style="display:flex;justify-content:space-between;font-size:10px;text-transform:uppercase;letter-spacing:.5px;margin-top:6px;border-top:1px solid #1a1a1a;padding-top:4px"><span>Special Edition</span><span>${dt}</span><span>Free (you're broke)</span></div>
-    </div>
-    <div style="text-align:center;margin:12px 0 4px;font-size:11px;font-weight:700;color:#b3261e;letter-spacing:2px">★ BREAKING ★</div>
-    <h1 style="margin:0 0 8px;font-size:27px;line-height:1.05;text-align:center;font-weight:900;text-transform:uppercase">SeaFray Fortune Vanishes Overnight</h1>
-    <p style="margin:0 0 10px;text-align:center;font-style:italic;font-size:14px;line-height:1.35;border-bottom:1px solid #1a1a1a;padding-bottom:10px">Brother Dave named in disappearance. Lawyers' calls go unanswered. A Ferrari is spotted.</p>
-    <div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">By Staff Reporter · Business Desk</div>
-    <div style="column-count:2;column-gap:14px;column-rule:1px solid rgba(0,0,0,.25);font-size:13px;line-height:1.42;text-align:justify;hyphens:auto">
-      <p style="${P}"><span style="float:left;font-size:44px;line-height:.85;font-weight:900;margin:3px 5px 0 0">L</span>ocal tycoon Cori SeaFray woke up to a balance of zero. Every dollar of her ${amt} fortune, from the business profits and the savings to the cash she'd been stacking since her very first vending machine, was gone by morning.</p>
-      <p style="${P}">Sources close to the family point to one name: her brother, Dave.</p>
-      <p style="${P}">"I called him first. Then I called him again," SeaFray said. Over the next 48 hours she placed 37 calls, left 14 voicemails, and sent a single text that read only "DAVE." None were returned. His read receipts, sources confirm, were on.</p>
-      <p style="${P}">Her lawyers fared no better. Three separate firms reached out. One attorney says he got through exactly once, heard what sounded like an engine revving, and then the line went dead.</p>
-      <p style="${P}">"I didn't want to make this public. He's family," SeaFray told reporters, visibly shaken. "But he left me no choice."</p>
-      <p style="${P}">Late last night she filed a report with the police. Officers confirmed an investigation is open but stressed that nothing has been proven. Dave has not been charged with anything.</p>
-      <p style="${P}">He could not be reached for comment. Neither could his voicemail, which is full.</p>
-      <div style="break-inside:avoid;border:2px solid #1a1a1a;padding:8px;margin:4px 0 10px;text-align:center">
-        <div style="font-size:11px;font-weight:900;letter-spacing:1px">HAVE YOU SEEN THIS MAN?</div>
-        <div style="font-size:34px;margin:4px 0">👨🏻‍🦲</div>
-        <div style="font-size:12px;line-height:1.35"><b>DAVE</b><br>Last seen driving around town in a brand-new red Ferrari, windows down, music up.</div>
-      </div>
-      <p style="${P}">Witnesses describe the car as "very fast" and "very new." One neighbor, asked how Dave could afford it, shrugged. "Didn't know he had Ferrari money. Guess he does now."</p>
-      <p style="${P}">The strangest sighting came from a gas station clerk, who says Dave walked in, bought an armful of candy bars, and was overheard saying, <b>"This is Cori's fun money."</b> He paid in cash.</p>
-      <p style="${P}">Police say Dave appears to be on the move, but they caution that being seen in a Ferrari is not, by itself, a crime.</p>
-      <p style="${P}">Anyone with information on Dave's whereabouts is asked to call SeaFray directly. She is, she notes, the one who actually answers her phone.</p>
-      <p style="margin:0;font-style:italic;font-size:11px">Story developing.</p>
-    </div>
-  </div></div>`;
-  document.body.appendChild(d);
-  document.getElementById("daveX").onclick = () => {
-    d.remove(); try{ localStorage.setItem("mm_dave","1"); }catch(e){}
-    const b = document.createElement("div"); b.style.cssText = "position:fixed;inset:0;z-index:299;background:transparent"; document.body.appendChild(b);
-    window.__z = true; try{ render(); }catch(e){}
-    setTimeout(() => { window.__z = false; b.remove(); try{ render(); }catch(e){}
-      const k = document.createElement("div"); k.style.cssText = "position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.7);padding:24px";
-      k.innerHTML = `<div class="card" style="max-width:340px;width:100%;padding:26px 20px;text-align:center"><div style="font-size:48px">😂</div><h3 style="margin:8px 0">Just kidding</h3><p style="margin:0 0 16px;line-height:1.5">Your money is right where you left it. Dave is innocent. This time.</p><button class="btn gold" style="width:100%" id="daveOk">Phew</button></div>`;
-      document.body.appendChild(k); document.getElementById("daveOk").onclick = () => k.remove(); }, 20000);
-  };
-}
-(function(){ try{ if (localStorage.getItem("mm_dave")) return; const w = (S && S.who) || {}, f = (w.first || "").trim().toLowerCase(), n = (f + " " + (w.last || "")).toLowerCase();
-  if (/[?&]dave\b/.test(location.search) || f.startsWith("cori") || n.includes("seafray") || n.includes("sea fray")) setTimeout(daveShow, 1500); }catch(e){} })();
 setInterval(tick, 1000);
 /* iOS ignores orientation locks, so when the phone turns sideways we turn the whole page back */
 function holdPortrait(){ const b = document.body, W = innerWidth, Hh = innerHeight;
