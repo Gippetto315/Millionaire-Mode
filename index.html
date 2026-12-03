@@ -2305,7 +2305,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796258568";
+const BUILD = "1796258723";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2886,7 +2886,7 @@ function sheetHustle(){ return () => {
     <div style="margin:11px 0 0;padding:9px 12px;border-left:3px solid var(--gold);background:rgba(255,255,255,.03);border-radius:0 10px 10px 0"><div style="font-size:14px;font-style:italic;color:#e6e8ec">"If you're not early, you're late."</div><div style="font-size:12px;color:#9aa0ac;margin-top:3px">- Bryan Dismore</div></div>
     <div style="margin-top:10px;padding-top:9px;border-top:1px solid var(--line);font-size:13px;color:var(--gold);font-weight:700" data-live="hstreak"></div>
   </div>
-  <div class="lines"><div><span>Average pay per shift</span><b class="num">${money(hustleSure())}</b></div>${nx}<div><span>Your ride bonus</span><b>${hasRide()?rideX()+"x":"None"}</b></div></div>
+  <div class="lines"><div><span>Total earned</span><b class="num up">${money(S.earned||0)}</b></div><div><span>Shifts worked</span><b class="num">${(S.shifts||0).toLocaleString()}</b></div><div><span>Average pay per shift</span><b class="num">${money(hustleSure())}</b></div>${nx}<div><span>Your ride bonus</span><b>${hasRide()?rideX()+"x":"None"}</b></div></div>
   <p class="note">Pay only rises at milestone ranks: $1K, $10K, $50K, $100K, $500K, $1M, $10M, $100M and $1B net worth. A bike adds a quarter, a scooter half, a car doubles it, a supercar triples it.</p>
   <p class="note">Shifts to savings puts your pay straight into your savings account. ${(S.debt||0)>.005?"Savings are on hold while you have a loan. Shifts go to your cash, or turn on Shifts to loan to pay it down with every shift. With a mortgage, Shifts to mortgage puts every shift toward the balance.":"It switches itself off if you take a loan."}</p>`; }; }
 function sheetLoanCash(){ return () => `<div class="shead"><div class="tile gold">🏦</div><div><h3>Borrowed cash</h3><p>Money from a bank loan, sitting in your cash</p></div></div>
