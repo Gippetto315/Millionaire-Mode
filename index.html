@@ -88,7 +88,8 @@ h2{font:700 15px/1.2 var(--display);margin:0;letter-spacing:.01em}
 .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
 /* hero */
 .hero{padding-block:6px 4px;display:flex;flex-direction:column;gap:8px}
-.nw{font:800 clamp(34px,11vw,48px)/1 var(--display);letter-spacing:-.02em;background:linear-gradient(180deg,#ffe28c 0%,#d69620 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nw{font:800 clamp(34px,11vw,48px)/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.nw{background:linear-gradient(180deg,#ffe28c 0%,#d69620 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nwbtn{display:flex;flex-direction:column;gap:8px;text-align:left;padding:0}
 .info{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);font:800 10px/1 var(--body);letter-spacing:0;text-transform:none;margin-left:4px;vertical-align:1px}
 .lvrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -396,7 +397,7 @@ const pm = x => money(x,{whole:true});
 const perSec = x => { const v=x/3600; return "$"+(v>=1?v.toFixed(2):v>=.1?v.toFixed(3):v.toFixed(4)); };
 const nwMoney = x => { const a=Math.abs(x); if (a<1e6) return money(x); if (a<1e9) return money(x,{full:true,whole:true}); return money(x,{full:true,whole:true}); };
 /* shrink the big net worth number so long fortunes still fit on one line */
-const fitNw = el => { if (!el || !el.classList.contains("nw")) return; el.style.fontSize = ""; el.style.whiteSpace = "nowrap"; const box = el.parentElement, room = Math.min(box ? box.clientWidth - 2 : 1e9, Math.min(innerWidth, screen.width || 1e9, window.visualViewport ? visualViewport.width : 1e9) - 36), w = el.scrollWidth; if (w > room && room > 0){ const fs = parseFloat(getComputedStyle(el).fontSize); el.style.fontSize = Math.max(16, Math.floor(fs*room/w))+"px"; } };
+const fitNw = el => { if (!el || !el.classList.contains("nw")) return; const n = el.textContent.length; if (el.dataset.fl == n) return; el.dataset.fl = n; /* only resize when the digit count changes, never on every tick */ el.style.fontSize = ""; el.style.whiteSpace = "nowrap"; const box = el.parentElement, room = Math.min(box ? box.clientWidth - 2 : 1e9, Math.min(innerWidth, screen.width || 1e9, window.visualViewport ? visualViewport.width : 1e9) - 36), w = el.scrollWidth; if (w > room && room > 0){ const fs = parseFloat(getComputedStyle(el).fontSize); el.style.fontSize = Math.max(16, Math.floor(fs*room/w))+"px"; } };
 const psigned = x => (x>=0?"+":"")+pm(x);
 const signed = x => (x >= 0 ? "+" : "") + money(x);
 const pct = x => (x >= 0 ? "+" : "") + (x*100).toFixed(1) + "%";
@@ -2341,7 +2342,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796316036";
+const BUILD = "1796316404";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2401,7 +2402,7 @@ function fxGo(el){ const k = el.dataset.fx, t = Date.now(); fxBounce(el);
     /* net worth is always gold; a tap restarts the count in white and it turns gold as it climbs */
     const mix = (a,b,f) => a.map((x,i) => Math.round(x + (b[i]-x)*f)), rgb = c => `rgb(${c.join(",")})`;
     const gold = f => num && (num.style.backgroundImage = `linear-gradient(180deg,${rgb(mix([255,255,255],[255,226,140],f))} 0%,${rgb(mix([217,247,232],[214,150,32],f))} 100%)`);
-    const step = now => { const p = Math.max(0,Math.min(1,(now-t0)/D)), e = p*p*p*p*(5-4*p); if (now - vAt > 150 || p >= 1){ v = netWorth(); vAt = now; } /* chase the live number so the finish lands on it */ if (num){ num.textContent = nwMoney(v*e); fitNw(num); gold(e); } if (p < 1) requestAnimationFrame(step);
+    const step = now => { const p = Math.max(0,Math.min(1,(now-t0)/D)), e = p*p*p*p*(5-4*p); if (now - vAt > 150 || p >= 1){ v = netWorth(); vAt = now; } /* chase the live number so the finish lands on it */ if (num){ num.style.fontVariantNumeric = p < 1 ? "normal" : ""; num.textContent = nwMoney(v*e); if (p < 1) delete num.dataset.fl; fitNw(num); gold(e); const A = Math.min(9, Math.max(.6, (Math.log10(Math.max(1,v)) - 5)*.9))*e; num.style.transform = p < 1 ? `translate(${((Math.random()-.5)*A*2).toFixed(1)}px,${((Math.random()-.5)*A*1.5).toFixed(1)}px)` : ""; } /* shake builds as the number climbs, and the richer you are the harder it shakes */ /* during the roll the digits keep their natural widths and refit every frame, which gives it the shake */ if (p < 1) requestAnimationFrame(step);
       else if (num) num.style.backgroundImage = ""; }; requestAnimationFrame(step);
     setTimeout(() => fxBurst(num||el, ["✨","💎","✨","💰"], 10), W+D-150);
     const pv = S.props.reduce((a,p)=>a+propVal(p,t),0), iv = S.items.reduce((a,i)=>a+itemVal(i,t),0), bv = bizVal(), sv = stockVal(), dt = (S.debt||0)+mortDebt(), ot = netWorth() + dt - S.cash - pv - iv - bv - sv;
