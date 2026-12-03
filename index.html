@@ -2338,7 +2338,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796271211";
+const BUILD = "1796272451";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2513,8 +2513,8 @@ function viewHome(){
   </section>
   <div class="stats">
     <button class="stat" data-act="cashinfo" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Cash</span><b class="em num" data-live="cashw"></b><span class="unit"><b class="num" data-live="gph" style="color:var(--em)"></b> total per hour</span><span class="unit"><b class="num" data-live="nph"></b> net per hour</span><span class="unit"><b class="num" data-live="nps"></b> net per second</span><span class="pill" data-live="evgu" style="margin-top:6px;text-transform:none;letter-spacing:0"></span><span class="pill r" data-live="evgd" style="margin-top:6px;text-transform:none;letter-spacing:0"></span></button>
-    <div class="stat" data-fx="pi" style="cursor:pointer"><span class="lbl">Passive income</span><b class="num" data-live="ph" style="color:#ff9fa0"></b><span class="unit">per day</span><span class="unit"><b class="num" data-live="pm"></b> per minute</span></div>
-    <button class="stat" data-act="assetinfo" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Assets</span><b class="num" data-live="assets" style="color:#f2ece2"></b></button>
+    <div class="stat" data-fx="pi" style="cursor:pointer"><span class="lbl">Passive income</span><b class="gold num" data-live="ph"></b><span class="unit">per day</span><span class="unit"><b class="num" data-live="pm"></b> per minute</span></div>
+    <button class="stat" data-act="assetinfo" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Assets</span><b class="num" data-live="assets"></b></button>
     <button class="stat" data-act="bank" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Debt</span><b class="num" data-live="debt" style="color:${(S.debt||0)>.005?"var(--red)":"#5fa4f5"}"></b><span class="unit" data-live="debtsub"></span><span class="unit" data-live="debtmort" style="color:var(--red)"></span></button>
   </div>
   <section class="sec"><div class="card hustle" data-act="hustleinfo" style="cursor:pointer;touch-action:manipulation"><button class="btn" data-act="hustle" data-live="hustle"></button><div class="tile gold" data-act="hustleinfo" style="cursor:pointer">💼</div><div class="rmain" data-act="hustleinfo" style="cursor:pointer"><strong>Side hustle</strong><span>${hasRide()?`Delivery gigs · ${rideX()}x ride pay`:"One paid shift a minute"}${S.lvl<MS.length-1?` · Next raise: ${MS[S.lvl+1][1]}`:""}<br><b data-live="hstreak" style="color:var(--gold)"></b></span></div>
