@@ -2341,7 +2341,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796315853";
+const BUILD = "1796316036";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2397,11 +2397,11 @@ let nwRollUntil = 0;
   setInterval(() => { const p = document.getElementById("cashpop"); if (!p) return; if (p.dataset.sy === undefined) p.dataset.sy = scrollY; else if (Math.abs(scrollY - p.dataset.sy) > 8) kill(); }, 150); }
 const fxRow = (k,v,c) => `<div class="r"><span>${k}</span><b class="num ${c||""}">${v}</b></div>`;
 function fxGo(el){ const k = el.dataset.fx, t = Date.now(); fxBounce(el);
-  if (k === "nw"){ const v = netWorth(), num = el.querySelector("[data-live=nw]"), W = 0, D = 1400, t0 = performance.now() + W; nwRollUntil = t + W + D + 80; if (num) num.textContent = nwMoney(0);
+  if (k === "nw"){ let v = netWorth(), vAt = 0; const num = el.querySelector("[data-live=nw]"), W = 0, t0 = performance.now() + W, tEnd = (() => { let e = (tickPerf || t0) + 1000; while (e < t0 + 1400) e += 1000; return e; })(), D = tEnd - t0 - 40; /* finishes just as the ticker ticks, so the tick takes over with no gap */ nwRollUntil = t + (tEnd - t0) - 20; if (num) num.textContent = nwMoney(0);
     /* net worth is always gold; a tap restarts the count in white and it turns gold as it climbs */
     const mix = (a,b,f) => a.map((x,i) => Math.round(x + (b[i]-x)*f)), rgb = c => `rgb(${c.join(",")})`;
     const gold = f => num && (num.style.backgroundImage = `linear-gradient(180deg,${rgb(mix([255,255,255],[255,226,140],f))} 0%,${rgb(mix([217,247,232],[214,150,32],f))} 100%)`);
-    const step = now => { const p = Math.max(0,Math.min(1,(now-t0)/D)), e = p*p*p*p*(5-4*p); if (num){ num.textContent = nwMoney(v*e); fitNw(num); gold(e); } if (p < 1) requestAnimationFrame(step);
+    const step = now => { const p = Math.max(0,Math.min(1,(now-t0)/D)), e = p*p*p*p*(5-4*p); if (now - vAt > 150 || p >= 1){ v = netWorth(); vAt = now; } /* chase the live number so the finish lands on it */ if (num){ num.textContent = nwMoney(v*e); fitNw(num); gold(e); } if (p < 1) requestAnimationFrame(step);
       else if (num) num.style.backgroundImage = ""; }; requestAnimationFrame(step);
     setTimeout(() => fxBurst(num||el, ["✨","💎","✨","💰"], 10), W+D-150);
     const pv = S.props.reduce((a,p)=>a+propVal(p,t),0), iv = S.items.reduce((a,i)=>a+itemVal(i,t),0), bv = bizVal(), sv = stockVal(), dt = (S.debt||0)+mortDebt(), ot = netWorth() + dt - S.cash - pv - iv - bv - sv;
@@ -3619,7 +3619,8 @@ function boot(){
 function felixRefund(){ if (S.felixRef1) return; S.felixRef1 = 1; if (!(S.tipsUntil > 0)) return;
   let a = (S.tx||[]).filter(x => /Felix Marsh, stock advisor/.test(x.desc||"") && x.amt < 0).reduce((q,x) => q - x.amt, 0); if (a < .005) a = tipFee();
   S.cash += a; S.tipsUntil = 0; tx("income", `${TIPSTER.who} refund (sorry, nothing happened)`, a); toast(`${TIPSTER.e} Felix refunded ${money(a)}. Hire him again whenever you like`, true); }
-function tick(){
+let tickPerf = 0;
+function tick(){ tickPerf = performance.now();
   const t = Date.now(), gap = t - S.last;
   try { felixRefund(); } catch(e){}
   const r = advance(t);
