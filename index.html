@@ -88,7 +88,7 @@ h2{font:700 15px/1.2 var(--display);margin:0;letter-spacing:.01em}
 .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700}
 /* hero */
 .hero{padding-block:6px 4px;display:flex;flex-direction:column;gap:8px}
-.nw{font:800 clamp(34px,11vw,48px)/1 var(--display);letter-spacing:-.02em;background:linear-gradient(180deg,#fff 0%,#d9f7e8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nw{font:800 clamp(34px,11vw,48px)/1 var(--display);letter-spacing:-.02em;background:linear-gradient(180deg,#ffe28c 0%,#d69620 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nwbtn{display:flex;flex-direction:column;gap:8px;text-align:left;padding:0}
 .info{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);font:800 10px/1 var(--body);letter-spacing:0;text-transform:none;margin-left:4px;vertical-align:1px}
 .lvrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -394,7 +394,9 @@ function money(x, opts){
 const wholeMoney = x => money(x,{full:true,whole:true});
 const pm = x => money(x,{whole:true});
 const perSec = x => { const v=x/3600; return "$"+(v>=1?v.toFixed(2):v>=.1?v.toFixed(3):v.toFixed(4)); };
-const nwMoney = x => { const a=Math.abs(x); if (a<1e6) return money(x); if (a<1e9) return money(x,{full:true,whole:true}); return (x<0?"-$":"$") + (a>=1e12 ? (a/1e12).toFixed(6)+"T" : (a/1e9).toFixed(6)+"B"); };
+const nwMoney = x => { const a=Math.abs(x); if (a<1e6) return money(x); if (a<1e9) return money(x,{full:true,whole:true}); return money(x,{full:true,whole:true}); };
+/* shrink the big net worth number so long fortunes still fit on one line */
+const fitNw = el => { if (!el || !el.classList.contains("nw")) return; const n = el.textContent.length; el.style.fontSize = n > 13 ? Math.max(20, Math.floor(Math.min(innerWidth,480)*.9/(n*.62)))+"px" : ""; };
 const psigned = x => (x>=0?"+":"")+pm(x);
 const signed = x => (x >= 0 ? "+" : "") + money(x);
 const pct = x => (x >= 0 ? "+" : "") + (x*100).toFixed(1) + "%";
@@ -1344,7 +1346,7 @@ const EXP_SPLIT = [["Business running costs",.78],["Business insurance",.22]];
 function incomeBetween(t0,t1){
   const lines=[]; let tot=0; const hrs=(t1-t0)/H; if (hrs <= 0) return {lines,total:0};
   let bx=0;
-  Object.keys(S.biz).forEach(id => {
+  Object.keys(S.biz).sort((a,b) => BIZ.indexOf(BIZM[a]) - BIZ.indexOf(BIZM[b])).forEach(id => { /* same order as the For sale list */
     const rev=bizRev(id); let r=rev*hrs;
     S.mods.forEach(m => { if (m.b==="*"||m.b===id){ const o=Math.max(0,Math.min(t1,m.until)-Math.max(t0,m.from)); r += rev*(m.m-1)*o/H; } });
     bx += bizExp(id)*hrs; tot += r; lines.push([BIZM[id].n, r]); S.biz[id].net = (S.biz[id].net||0) + r - bizExp(id)*hrs; S.biz[id].rev = (S.biz[id].rev||0) + r;
@@ -2336,7 +2338,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796263512";
+const BUILD = "1796271211";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2393,7 +2395,11 @@ let nwRollUntil = 0;
 const fxRow = (k,v,c) => `<div class="r"><span>${k}</span><b class="num ${c||""}">${v}</b></div>`;
 function fxGo(el){ const k = el.dataset.fx, t = Date.now(); fxBounce(el);
   if (k === "nw"){ const v = netWorth(), num = el.querySelector("[data-live=nw]"), W = 0, D = 1400, t0 = performance.now() + W; nwRollUntil = t + W + D + 80; if (num) num.textContent = nwMoney(0);
-    const step = now => { const p = Math.max(0,Math.min(1,(now-t0)/D)), e = p*p*p*p*(5-4*p); if (num) num.textContent = nwMoney(v*e); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+    /* net worth is always gold; a tap restarts the count in white and it turns gold as it climbs */
+    const mix = (a,b,f) => a.map((x,i) => Math.round(x + (b[i]-x)*f)), rgb = c => `rgb(${c.join(",")})`;
+    const gold = f => num && (num.style.backgroundImage = `linear-gradient(180deg,${rgb(mix([255,255,255],[255,226,140],f))} 0%,${rgb(mix([217,247,232],[214,150,32],f))} 100%)`);
+    const step = now => { const p = Math.max(0,Math.min(1,(now-t0)/D)), e = p*p*p*p*(5-4*p); if (num){ num.textContent = nwMoney(v*e); fitNw(num); gold(e); } if (p < 1) requestAnimationFrame(step);
+      else if (num) num.style.backgroundImage = ""; }; requestAnimationFrame(step);
     setTimeout(() => fxBurst(num||el, ["✨","💎","✨","💰"], 10), W+D-150);
     const pv = S.props.reduce((a,p)=>a+propVal(p,t),0), iv = S.items.reduce((a,i)=>a+itemVal(i,t),0), bv = bizVal(), sv = stockVal(), dt = (S.debt||0)+mortDebt(), ot = netWorth() + dt - S.cash - pv - iv - bv - sv;
     fxCard(el, `<div class="lbl">What you're worth</div><div class="big num">${nwMoney(v)}</div>${fxRow("Cash",money(S.cash))}${fxRow("Businesses",money(bv))}${fxRow("Real estate",money(pv))}${fxRow("Vehicles &amp; collectibles",money(iv))}${sv>.005?fxRow("Stocks &amp; crypto",money(sv)):""}${ot>.5?fxRow("Savings &amp; other",money(ot)):""}${dt>.005?fxRow("Debt","-"+money(dt),"down"):""}<button class="btn ghost" data-act="nwinfo" style="width:100%;margin-top:10px">Full breakdown ›</button>`); return; }
@@ -2478,7 +2484,7 @@ function liveTick(){
     const [k, a] = el.dataset.live.split(":"); if (k === "nw" && Date.now() < nwRollUntil) return; const f = LIVE[k]; if (!f) return; const v = f(a); if (el.textContent !== v) el.textContent = v;
     if (k === "lcash"){ const lc = document.getElementById("lchip"); if (lc) lc.style.display = (S.lb||0) > .005 ? "" : "none"; }
     if (k === "hstreak") el.style.color = hsUrgent() ? "var(--red)" : hsOT() ? "var(--em)" : "var(--gold)";
-    if (k === "nph") el.style.color = netHour() < 0 ? "var(--red)" : ""; if (k === "nps") el.style.color = netHour() < 0 ? "var(--red)" : "";
+    if (k === "nw") fitNw(el); if (k === "debt") el.style.color = (S.debt||0) > .005 ? "var(--red)" : "#5fa4f5"; if (k === "nph") el.style.color = netHour() < 0 ? "var(--red)" : ""; if (k === "nps") el.style.color = netHour() < 0 ? "var(--red)" : "";
     if (k === "cph") el.style.color = perHour() < 0 ? "var(--red)" : "var(--em)";
     if (k === "nw") el.style.fontSize = v.length > 11 ? "clamp(24px,8vw,32px)" : "";
     if (k === "cash") el.style.color = S.cash < -.005 ? "var(--red)" : "";
@@ -2507,9 +2513,9 @@ function viewHome(){
   </section>
   <div class="stats">
     <button class="stat" data-act="cashinfo" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Cash</span><b class="em num" data-live="cashw"></b><span class="unit"><b class="num" data-live="gph" style="color:var(--em)"></b> total per hour</span><span class="unit"><b class="num" data-live="nph"></b> net per hour</span><span class="unit"><b class="num" data-live="nps"></b> net per second</span><span class="pill" data-live="evgu" style="margin-top:6px;text-transform:none;letter-spacing:0"></span><span class="pill r" data-live="evgd" style="margin-top:6px;text-transform:none;letter-spacing:0"></span></button>
-    <div class="stat" data-fx="pi" style="cursor:pointer"><span class="lbl">Passive income</span><b class="gold num" data-live="ph"></b><span class="unit">per day</span><span class="unit"><b class="num" data-live="pm"></b> per minute</span></div>
-    <button class="stat" data-act="assetinfo" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Assets</span><b class="num" data-live="assets"></b></button>
-    <button class="stat" data-act="bank" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Debt</span><b class="num ${(S.debt||0)>0?"down":""}" data-live="debt"></b><span class="unit" data-live="debtsub"></span><span class="unit" data-live="debtmort" style="color:var(--red)"></span></button>
+    <div class="stat" data-fx="pi" style="cursor:pointer"><span class="lbl">Passive income</span><b class="num" data-live="ph" style="color:#ff9fa0"></b><span class="unit">per day</span><span class="unit"><b class="num" data-live="pm"></b> per minute</span></div>
+    <button class="stat" data-act="assetinfo" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Assets</span><b class="num" data-live="assets" style="color:#f2ece2"></b></button>
+    <button class="stat" data-act="bank" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Debt</span><b class="num" data-live="debt" style="color:${(S.debt||0)>.005?"var(--red)":"#5fa4f5"}"></b><span class="unit" data-live="debtsub"></span><span class="unit" data-live="debtmort" style="color:var(--red)"></span></button>
   </div>
   <section class="sec"><div class="card hustle" data-act="hustleinfo" style="cursor:pointer;touch-action:manipulation"><button class="btn" data-act="hustle" data-live="hustle"></button><div class="tile gold" data-act="hustleinfo" style="cursor:pointer">💼</div><div class="rmain" data-act="hustleinfo" style="cursor:pointer"><strong>Side hustle</strong><span>${hasRide()?`Delivery gigs · ${rideX()}x ride pay`:"One paid shift a minute"}${S.lvl<MS.length-1?` · Next raise: ${MS[S.lvl+1][1]}`:""}<br><b data-live="hstreak" style="color:var(--gold)"></b></span></div>
     <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><button class="chip" data-act="hsSave" style="padding:6px 12px;font-size:12px;background:#2b2e34;border-color:#3a3e46;color:${S.hsOn?"#d9dce2":"#8b909b"}">${S.hsOn?"Shifts to savings: On":"Shifts to savings: Off"}</button>${hsDebtTarget()?`<button class="chip" data-act="hsPay" style="padding:6px 12px;font-size:12px;background:#2b2e34;border-color:#3a3e46;color:${S.hsPay?"#d9dce2":"#8b909b"}">Shifts to ${hsDebtTarget()}: ${S.hsPay?"On":"Off"}</button>`:""}<button class="chip" data-act="hustleinfo" style="padding:6px 12px;font-size:12px;background:#2b2e34;border-color:#3a3e46;color:#d9dce2">More</button></div>
