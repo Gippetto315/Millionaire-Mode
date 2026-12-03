@@ -745,13 +745,39 @@ ITEMS.forEach(i => { if (i.c === "veh"){ const g = i.g||0; i.carry = g<=2 ? .004
 const ITEMM = Object.fromEntries(ITEMS.map(i => [i.id, i]));
 const SETS = {watch:{n:"Watch Collection",ids:["diver","chrono","tourb"]},cars:{n:"Hypercar Garage",ids:["super","hyper","proto"]}};
 const STK = [
-  {s:"BRKT",n:"Bracket Foods",k:"Stock",p:42,mu:.00002,sd:.0035,risk:"Low"},
-  {s:"FLUX",n:"Flux Energy",k:"Stock",p:118,mu:.00003,sd:.006,risk:"Medium"},
-  {s:"NOVA",n:"Nova Robotics",k:"Stock",p:64,mu:.00004,sd:.011,risk:"High"},
-  {s:"GRDN",n:"Garden 500 Index",k:"Index fund",p:310,mu:.00002,sd:.0022,risk:"Low"},
-  {s:"BOND",n:"Treasury Bond Fund",k:"Bonds",p:100,mu:.000012,sd:.0006,risk:"Very low"},
-  {s:"GLDX",n:"Goldex",k:"Crypto",p:2.4,mu:.00002,sd:.016,risk:"High"},
-  {s:"MOON",n:"MoonCoin",k:"Crypto",p:.083,mu:.00001,sd:.03,risk:"Extreme"}
+  {s:"BRKT",n:"Bracket Foods",k:"Stock",p:42,mu:.00002,sd:.0035,g:"Consumer",risk:"Low"},
+  {s:"FLUX",n:"Flux Energy",k:"Stock",p:118,mu:.00003,sd:.006,g:"Energy",risk:"Medium"},
+  {s:"NOVA",n:"Nova Robotics",k:"Stock",p:64,mu:.00004,sd:.011,g:"Tech",risk:"High"},
+  {s:"GRDN",n:"Garden 500 Index",k:"Index fund",p:310,mu:.00002,sd:.0022,g:"Funds & bonds",risk:"Low"},
+  {s:"BOND",n:"Treasury Bond Fund",k:"Bonds",p:100,mu:.000012,sd:.0006,g:"Funds & bonds",risk:"Very low"},
+  {s:"GLDX",n:"Goldex",k:"Crypto",p:2.4,mu:.00002,sd:.016,g:"Crypto",risk:"High"},
+  {s:"MOON",n:"MoonCoin",k:"Crypto",p:.083,mu:.00001,sd:.03,g:"Crypto",risk:"Extreme"},
+  {s:"VOLT",n:"Voltaic Chips",k:"Stock",p:212,mu:4e-05,sd:0.0106,g:"Tech",risk:"High"},
+  {s:"CLDR",n:"Cloudrift",k:"Stock",p:88,mu:3e-05,sd:0.0054,g:"Tech",risk:"Medium"},
+  {s:"SYNA",n:"Synapse AI",k:"Stock",p:340,mu:4e-05,sd:0.0119,g:"Tech",risk:"High"},
+  {s:"QBIT",n:"Qubit Labs",k:"Stock",p:23,mu:1e-05,sd:0.0263,g:"Tech",risk:"Extreme"},
+  {s:"PIXL",n:"Pixelworks Games",k:"Stock",p:54,mu:3e-05,sd:0.0062,g:"Tech",risk:"Medium"},
+  {s:"SOLR",n:"Sunfield Solar",k:"Stock",p:31,mu:4e-05,sd:0.0108,g:"Energy",risk:"High"},
+  {s:"PTRL",n:"Petrolux",k:"Stock",p:76,mu:3e-05,sd:0.0052,g:"Energy",risk:"Medium"},
+  {s:"WNDY",n:"Windward Power",k:"Stock",p:19,mu:3e-05,sd:0.0062,g:"Energy",risk:"Medium"},
+  {s:"URNM",n:"Uranis Nuclear",k:"Stock",p:47,mu:4e-05,sd:0.0095,g:"Energy",risk:"High"},
+  {s:"BRGR",n:"Burger Barn",k:"Stock",p:58,mu:2e-05,sd:0.003,g:"Consumer",risk:"Low"},
+  {s:"KICK",n:"Kickstep Shoes",k:"Stock",p:96,mu:3e-05,sd:0.0052,g:"Consumer",risk:"Medium"},
+  {s:"PETZ",n:"Pawprint Pets",k:"Stock",p:33,mu:2e-05,sd:0.0026,g:"Consumer",risk:"Low"},
+  {s:"LUXE",n:"Maison Luxe",k:"Stock",p:640,mu:3e-05,sd:0.006,g:"Consumer",risk:"Medium"},
+  {s:"MEDX",n:"Medexa Pharma",k:"Stock",p:127,mu:3e-05,sd:0.0068,g:"Health",risk:"Medium"},
+  {s:"GENE",n:"Genetix Bio",k:"Stock",p:15,mu:4e-05,sd:0.0098,g:"Health",risk:"High"},
+  {s:"CARE",n:"CareWell Hospitals",k:"Stock",p:71,mu:2e-05,sd:0.0028,g:"Health",risk:"Low"},
+  {s:"VALT",n:"Vaultline Bank",k:"Stock",p:49,mu:2e-05,sd:0.0032,g:"Finance",risk:"Low"},
+  {s:"PAYR",n:"Payrail",k:"Stock",p:162,mu:3e-05,sd:0.0071,g:"Finance",risk:"Medium"},
+  {s:"SHLD",n:"Shieldmark Insurance",k:"Stock",p:83,mu:2e-05,sd:0.0032,g:"Finance",risk:"Low"},
+  {s:"RAIL",n:"Ironline Rail",k:"Stock",p:112,mu:2e-05,sd:0.003,g:"Industrial",risk:"Low"},
+  {s:"ORBT",n:"Orbital Freight",k:"Stock",p:29,mu:4e-05,sd:0.0131,g:"Industrial",risk:"High"},
+  {s:"BLDR",n:"Keystone Builders",k:"Stock",p:44,mu:3e-05,sd:0.0052,g:"Industrial",risk:"Medium"},
+  {s:"TECX",n:"Tech 100 Index",k:"Index fund",p:520,mu:2e-05,sd:0.0035,g:"Funds & bonds",risk:"Low"},
+  {s:"DIVD",n:"Dividend King Fund",k:"Index fund",p:64,mu:1.2e-05,sd:0.0012,g:"Funds & bonds",risk:"Very low"},
+  {s:"BYTE",n:"ByteCoin",k:"Crypto",p:61000,mu:4e-05,sd:0.018,g:"Crypto",risk:"High"},
+  {s:"DOGO",n:"DogeOdyssey",k:"Crypto",p:0.0042,mu:1e-05,sd:0.027,g:"Crypto",risk:"Extreme"}
 ];
 const STKM = Object.fromEntries(STK.map(s => [s.s, s]));
 const COND = [[.78,"Fair"],[.9,"Good"],[1,"Excellent"],[1.1,"Mint"]];
@@ -1339,7 +1365,7 @@ function credit(amt){
   if (amt >= 0){ S.cash += amt; S.earned += amt; }
   else S.cash = Math.max(0, S.cash + amt);
 }
-function stkBackfill(){ STK.forEach(x => { const st = S.stk[x.s]; if (st.bf || st.hist.length >= 1440) return; st.bf = 1; let m = st.n - st.hist.length + 1, p = st.hist.length ? st.hist[0] : st.p; while (st.hist.length < 1440){ const ret = x.mu + (econ(m*MIN)-1)*.002 + x.sd*gauss(x.s, m+Math.floor(MO()/MIN)); p = p/Math.exp(ret); st.hist.unshift(Math.round(p*1e4)/1e4); m--; } }); }
+function stkBackfill(){ STK.forEach(x => { if (!S.stk[x.s]) S.stk[x.s] = {n: Math.floor(Date.now()/MIN) - 1440, p: x.p, hist: []}; const st = S.stk[x.s]; if (st.bf || st.hist.length >= 1440) return; st.bf = 1; let m = st.n - st.hist.length + 1, p = st.hist.length ? st.hist[0] : st.p; while (st.hist.length < 1440){ const ret = x.mu + (econ(m*MIN)-1)*.002 + x.sd*gauss(x.s, m+Math.floor(MO()/MIN)); p = p/Math.exp(ret); st.hist.unshift(Math.round(p*1e4)/1e4); m--; } }); }
 /* ================= market news: articles, tips and big catalysts ================= */
 const NEWS_SRC = ["The Daily Ticker","Market Wire","The Ledger","Street Journal","Bullhorn Business"], NEWS_CRYPTO = ["Coinside","Block Report","The Ledger"];
 const NEWS_BY = ["Dana Ortiz","Marcus Hale","Priya Shah","Leo Brandt","Nina Calloway","Theo Park","Rae Whitman","Sam Okafor"];
@@ -1432,6 +1458,7 @@ function stepStocks(t){
       st.p = Math.max(x.p*.02, st.p*Math.exp(ret));
       st.hist.push(Math.round(st.p*1e4)/1e4); if (st.hist.length > 1440) st.hist.shift(); catDone(x, st.n*MIN, st);
       { const au=S.auto&&S.auto[x.s], hh=S.hold[x.s]; if (au && hh && hh.cost>0){ const r=st.p*hh.sh/hh.cost-1; if ((au.up&&r>=au.up)||(au.dn&&r<=-au.dn)){ try{ const got=hh.sh*st.p; A.stkSell(x.s,1,"auto"); delete S.auto[x.s]; toast(`🤖 Atlas sold all ${x.s} for ${money(got)} (${r>=0?"+":""}${Math.round(r*100)}%)`, true); }catch(e){} } } }
+      { const ab=S.abuy&&S.abuy[x.s]; if (ab && st.p <= ab.ref*(1-ab.dn)){ if (S.cash >= ab.amt){ try{ A.stkBuy(x.s, ab.amt/S.cash, "auto"); toast(`🤖 Atlas bought ${money(ab.amt)} of ${x.s} after a ${+(ab.dn*100).toFixed(2)}% drop`, true); }catch(e){} delete S.abuy[x.s]; } else if (!ab.warn){ ab.warn=1; toast(`🤖 Atlas spotted the ${x.s} dip, but you didn't have ${money(ab.amt)} in cash`); } } }
       if (Math.abs(z) > 2.6 && target - st.n < 60 && x.s !== "BOND"){
         const up = z > 0, nm = x.n;
         const ups = [`${nm} jumps after a strong earnings report`,`Buyers pile into ${nm}`,`${nm} lands a major new contract`];
@@ -1718,7 +1745,7 @@ const A = {
     S.offr[lid]={r}; toast(r==="pull" ? `😤 Insulted, the seller pulled the ${d.n}` : r==="up" ? `😤 The seller turned you down and raised the price 10%` : `🙅 The seller turned down ${money(amt)}`); },
   itemBuy(c,lid){ const L=itemListings(c).find(x=>x.lid===lid); if (!L) return; const d=ITEMM[L.id]; if (!spend(L.ask,"buy",`Bought ${d.n}`)) return; S.sold.push(lid); S.items.push({uid:uid(),id:L.id,cm:L.cm,base:L.base,at:Date.now(),paid:L.ask}); },
   itemSell(u){ const i=S.items.findIndex(x=>x.uid===u); if (i<0) return; const it=S.items[i]; const v=itemVal(it); S.items.splice(i,1); gain(v,"sell",`Sold ${it.name||ITEMM[it.id].n}`); },
-  stkBuy(s,f){ const amt = S.cash*f; if (amt < .01) { toast("Not enough cash"); return; } const p=S.stk[s].p; if (!spend(amt,"buy",`Bought ${s}`)) return; const h=S.hold[s]||(S.hold[s]={sh:0,cost:0}); h.sh += amt/p; h.cost += amt; (h.bt||(h.bt=[])).push({t:Date.now(),p}); if (h.bt.length>12) h.bt.shift(); stkLog({s,b:1,sh:amt/p,p,v:amt}); },
+  stkBuy(s,f,how){ const amt = S.cash*f; if (amt < .01) { toast("Not enough cash"); return; } const p=S.stk[s].p; if (!spend(amt,"buy",`Bought ${s}`)) return; const h=S.hold[s]||(S.hold[s]={sh:0,cost:0}); h.sh += amt/p; h.cost += amt; (h.bt||(h.bt=[])).push({t:Date.now(),p}); if (h.bt.length>12) h.bt.shift(); stkLog({s,b:1,sh:amt/p,p,v:amt,a:how?1:0}); },
   stkSell(s,f,how){ const h=S.hold[s]; if (!h || h.sh<=0) return; const sh=h.sh*f, p=S.stk[s].p, v=sh*p, basis=h.cost*f; stkLog({s,sh,p,v,g:v-basis,a:how?1:0}); S.realized += v-basis; h.sh-=sh; h.cost-=basis; if (h.sh < 1e-9 || f>=1) delete S.hold[s]; gain(v,"sell",`Sold ${s} (${signed(v-basis)})`); }
 };
 const HUSTLE = [3, 10, 30, 80, 200, 550, 1500, 5000, 18000, 75000];
@@ -2306,7 +2333,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796259538";
+const BUILD = "1796259831";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2540,9 +2567,19 @@ function miniSpark(vals){
   const d=v.map((x,i)=>(i?"L":"M")+(i*56/(v.length-1)).toFixed(1)+" "+(22-(x-mn)/rg*20).toFixed(1)).join(" ");
   return `<svg class="mini" viewBox="0 0 56 24" aria-hidden="true"><path d="${d}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
 }
+let abDrop = .1;
+function atBuyHtml(s){ const ab=S.abuy&&S.abuy[s], st=S.stk[s];
+  if (ab) return `<div class="lbl">🤖 Atlas · buy the dip</div><div class="card" style="padding:12px 14px;margin:-4px 0 14px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>Buying ${money(ab.amt)} of ${s}</b><p class="note" style="margin:3px 0 0">If it drops ${+(ab.dn*100).toFixed(2)}% to ${money(ab.ref*(1-ab.dn))} or lower. Now ${money(st.p)}.</p></div><button class="btn ghost" data-act="abCancel" data-arg="${s}" style="min-height:0;padding:8px 12px;width:auto">Cancel</button></div>`;
+  return `<div class="lbl">🤖 Atlas · buy the dip</div><p class="note" style="margin-top:-8px;color:var(--muted)">Atlas buys ${s} for you if it falls far enough from today's ${money(st.p)}. One buy, then the order is done.</p>
+  <div class="note" style="margin-bottom:6px">Buy when it drops</div><div class="btns four" style="margin-bottom:8px">${[.05,.1,.2,.3].map(v=>`<button class="btn stk ${Math.abs(abDrop-v)<1e-9?"gold":"ghost"}" data-act="abDrop" data-arg="${v}"><span>-${v*100}%</span></button>`).join("")}</div>
+  <div class="amtrow" style="margin-bottom:8px"><input id="abpct" type="text" inputmode="decimal" placeholder="${[.05,.1,.2,.3].some(v=>Math.abs(abDrop-v)<1e-9)?"Or choose your own %":"-"+(+(abDrop*100).toFixed(2))+"% chosen"}" autocomplete="off" style="padding-left:14px"><button class="btn ghost" data-act="abDropC">Use</button></div>
+  <div class="amtrow" style="margin-bottom:14px"><span class="dollar">$</span><input id="abamt" type="text" inputmode="decimal" placeholder="How much to buy" autocomplete="off"><button class="btn" data-act="abSet" data-arg="${s}">Set</button></div>`; }
+function atCustom(s,k){ const v=(S.auto&&S.auto[s]&&S.auto[s][k])||0, pre=k==="up"?[0,.2,.5,1]:[0,.1,.25,.4], cus=v&&!pre.some(p=>Math.abs(p-v)<1e-9);
+  return `<div class="amtrow" style="margin:-4px 0 12px"><input id="atc_${k}" type="text" inputmode="decimal" placeholder="${cus?(k==="up"?"+":"-")+(+(v*100).toFixed(2))+"% set":"Choose your own %"}" autocomplete="off" style="padding-left:14px${cus?";border-color:var(--gold)":""}"><button class="btn ${cus?"gold":"ghost"}" data-act="stkAutoC" data-arg="${s}|${k}">Set</button></div>`; }
 function stkLog(x){ x.t = Date.now(); (S.stx = S.stx || []).unshift(x); if (S.stx.length > 40) S.stx.length = 40; }
 const tkr = s => `<span style="font:800 11px var(--display);color:var(--gold)">${s}</span>`;
-let invTab = "stocks";
+let invTab = "stocks", stOpen = {};
+const STK_G = ["Tech","Energy","Consumer","Health","Finance","Industrial","Funds & bonds","Crypto"];
 function viewInvest(){
   const hv=stockVal(), basis=Object.values(S.hold).reduce((a,h)=>a+h.cost,0), mine=STK.filter(x=>S.hold[x.s]), pl=hv-basis;
   return `<section class="hero"><div class="lbl">Your investments are worth</div><div class="nw num" data-live="port">${money(hv+projLocked())}</div>
@@ -2557,13 +2594,14 @@ function viewInvest(){
     ${mine.length?`<div class="list">${mine.map(x=>{const st=S.stk[x.s],h=S.hold[x.s],v=h.sh*st.p,g=v-h.cost;
       return rowHtml({e:tkr(x.s),title:x.n,sub:`You paid ${money(h.cost)}`,right:`<b class="num">${money(v)}</b><span class="${g>=0?"up":"down"}">${signed(g)} (${pct(h.cost?v/h.cost-1:0)})</span>`,act:"openStock",arg:x.s});}).join("")}</div>`
     :`<div class="empty">Tap any stock below to see its chart and buy some. It'll show up here with your profit or loss.</div>`}</section>
-  <section class="sec"><div class="sechead"><h2>All stocks</h2><small>Prices change every minute</small></div><div class="list">${STK.map(x=>{const st=S.stk[x.s],hh=st.hist,ref=hh[Math.max(0,hh.length-61)]||st.p,ch=st.p/ref-1,own=S.hold[x.s];
-    return rowHtml({e:tkr(x.s),title:x.n,sub:own?`<span class="pill g">You own this</span>`:`${x.risk} risk`,right:`<div class="sprow">${miniSpark(hh)}<div><b class="num">${money(st.p)}</b><span class="${ch>=0?"up":"down"}" style="display:block">${pct(ch)} 1h</span></div></div>`,act:"openStock",arg:x.s});}).join("")}</div>
+  <section class="sec"><div class="sechead"><h2>All stocks</h2><small>${STK.length} to pick from · prices move every minute</small></div>${STK_G.map(g=>{ const xs=STK.filter(x=>x.g===g), o=!!stOpen[g], mine=xs.filter(x=>S.hold[x.s]).length;
+    return `<button class="msg${o?" open":""}" data-act="stgrp" data-arg="${esc(g)}"><b>${g}</b><span>${xs.length}${mine?` · you own ${mine}`:""} ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin:6px 0 10px">${xs.map(x=>{const st=S.stk[x.s],hh=st.hist,ref=hh[Math.max(0,hh.length-61)]||st.p,ch=st.p/ref-1,own=S.hold[x.s];
+    return rowHtml({e:tkr(x.s),title:x.n,sub:own?`<span class="pill g">You own this</span>`:`${x.risk} risk`,right:`<div class="sprow">${miniSpark(hh)}<div><b class="num">${money(st.p)}</b><span class="${ch>=0?"up":"down"}" style="display:block">${pct(ch)} 1h</span></div></div>`,act:"openStock",arg:x.s});}).join("")}</div>`:""); }).join("")}
     <p class="note">Price is the cost of one share. The percentage and little chart show how it moved in the last hour (1h). Tap a stock for its full chart and risk level.</p></section>
   <section class="sec"><div class="sechead"><h2>Market news</h2></div>${tipsOn()?`<div class="card" style="padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${TIPSTER.e} ${TIPSTER.who} · Stock advisor</b><p class="note" style="margin:2px 0 0">Sending you private tips · <span data-live="tipleft">${dur(S.tipsUntil-Date.now())}</span> left</p></div><button class="btn ghost" data-act="tipHire" style="width:auto;min-height:0;padding:8px 12px;font-size:13px">Extend</button></div>`:`<button class="row" data-act="tipInfo" style="min-height:0;margin-bottom:8px"><div class="tile gold">${TIPSTER.e}</div><div class="rmain"><strong>Hire ${TIPSTER.who}, stock advisor</strong><span>Private tips before big climbs and drops · 2 years for ${money(tipFee())}</span></div><div class="rside">›</div></button>`}${S.news.length?`<div class="list">${S.news.slice(0,6).map(n=>`<button class="row" style="min-height:0" data-act="newsOpen" data-arg="${n.t}|${n.s}"><div class="rmain"><strong style="font-size:14px;white-space:normal">${esc(n.text)}</strong><span>${n.s} · ${ago(n.t)}${n.k==="tip"?" · Exclusive":""}</span></div><div class="rside">${n.k==="tip"?`<span class="pill g">🔥 Tip</span>`:`<span class="pill ${n.up?"":"r"}">${n.up?"Up":"Down"}</span>`} ›</div></button>`).join("")}</div>`:`<div class="empty">Big price moves will make the news here.</div>`}
   </section>
   ${(S.stx||[]).length?`<section class="sec"><div class="sechead"><h2>Recents</h2><small>Your last ${Math.min(10,S.stx.length)} trades</small></div><div class="list">${S.stx.slice(0,10).map(x=>{ const nm=(STK.find(q=>q.s===x.s)||{}).n||x.s, sh=x.sh>=100?Math.round(x.sh).toLocaleString():x.sh.toFixed(2);
-    return rowHtml({e:tkr(x.s),title:`${x.b?"Bought":x.a?"🤖 Atlas sold":"Sold"} ${nm}`,sub:`${sh} shares at ${money(x.p)} · ${ago(x.t)}`,right:`<b class="num">${x.b?"−":"+"}${money(x.v)}</b>${x.b?"":`<span class="${x.g>=0?"up":"down"}">${signed(x.g)}</span>`}`,act:S.stk[x.s]?"openStock":"",arg:x.s}); }).join("")}</div></section>`:""}
+    return rowHtml({e:tkr(x.s),title:`${x.b?(x.a?"🤖 Atlas bought":"Bought"):x.a?"🤖 Atlas sold":"Sold"} ${nm}`,sub:`${sh} shares at ${money(x.p)} · ${ago(x.t)}`,right:`<b class="num">${x.b?"−":"+"}${money(x.v)}</b>${x.b?"":`<span class="${x.g>=0?"up":"down"}">${signed(x.g)}</span>`}`,act:S.stk[x.s]?"openStock":"",arg:x.s}); }).join("")}</div></section>`:""}
   <p class="note">Simulated markets. Past moves don't predict future prices.</p>`}`;
 }
 
@@ -2837,9 +2875,9 @@ function sheetStock(s){ return () => {
   <p class="note" style="margin-top:-8px;color:var(--muted)">Pick how much of your cash (${money(S.cash)}) to put into ${s}. You'll confirm before anything is bought.</p>
   <div class="btns four">${[[.1,"10%"],[.25,"25%"],[.5,"50%"],[1,"All"]].map(([f,n])=>`<button class="btn stk" data-act="stkBuy" data-arg="${s}|${f}" ${S.cash<.01?"disabled":""}><span>${n}</span><small>${money(S.cash*f)}</small></button>`).join("")}</div>
   <div class="amtrow"><span class="dollar">$</span><input id="stkamt" type="text" inputmode="decimal" placeholder="Type an amount" value="${esc(stkAmt)}" autocomplete="off"><button class="btn" data-act="stkBuyAmt" data-arg="${s}">Buy</button></div>
-  ${h?`<div class="lbl">🤖 Atlas</div><p class="note" style="margin-top:-8px;color:var(--muted)">Atlas, your trading computer, watches ${s} every minute, even while you're away, and sells it all if it hits your number.</p>
-  <div class="note" style="margin-bottom:6px">Sell when it's up</div><div class="btns four" style="margin-bottom:10px">${[[0,"Off"],[.2,"+20%"],[.5,"+50%"],[1,"+100%"]].map(([v,n])=>`<button class="btn stk ${((S.auto&&S.auto[s]&&S.auto[s].up)||0)===v?"gold":"ghost"}" data-act="stkAuto" data-arg="${s}|up|${v}"><span>${n}</span></button>`).join("")}</div>
-  <div class="note" style="margin-bottom:6px">Bail out if it drops</div><div class="btns four" style="margin-bottom:10px">${[[0,"Off"],[.1,"-10%"],[.25,"-25%"],[.4,"-40%"]].map(([v,n])=>`<button class="btn stk ${((S.auto&&S.auto[s]&&S.auto[s].dn)||0)===v?"gold":"ghost"}" data-act="stkAuto" data-arg="${s}|dn|${v}"><span>${n}</span></button>`).join("")}</div>`:""}
+  ${atBuyHtml(s)}${h?`<div class="lbl">🤖 Atlas</div><p class="note" style="margin-top:-8px;color:var(--muted)">Atlas, your trading computer, watches ${s} every minute, even while you're away, and sells it all if it hits your number.</p>
+  <div class="note" style="margin-bottom:6px">Sell when it's up</div><div class="btns four" style="margin-bottom:10px">${[[0,"Off"],[.2,"+20%"],[.5,"+50%"],[1,"+100%"]].map(([v,n])=>`<button class="btn stk ${((S.auto&&S.auto[s]&&S.auto[s].up)||0)===v?"gold":"ghost"}" data-act="stkAuto" data-arg="${s}|up|${v}"><span>${n}</span></button>`).join("")}</div>${atCustom(s,"up")}
+  <div class="note" style="margin-bottom:6px">Bail out if it drops</div><div class="btns four" style="margin-bottom:10px">${[[0,"Off"],[.1,"-10%"],[.25,"-25%"],[.4,"-40%"]].map(([v,n])=>`<button class="btn stk ${((S.auto&&S.auto[s]&&S.auto[s].dn)||0)===v?"gold":"ghost"}" data-act="stkAuto" data-arg="${s}|dn|${v}"><span>${n}</span></button>`).join("")}</div>${atCustom(s,"dn")}`:""}
   ${h?`<div class="lbl">Sell</div><p class="note" style="margin-top:-8px;color:var(--muted)">Pick how much of your ${s} (${money(val)}) to sell. You'll confirm before anything is sold.</p><div class="btns four">${[[.1,"10%"],[.25,"25%"],[.5,"50%"],[1,"All"]].map(([f,n])=>`<button class="btn stk" data-act="stkSell" data-arg="${s}|${f}"><span>${n}</span><small>${money(val*f)}</small></button>`).join("")}</div>
   <div class="amtrow"><span class="dollar">$</span><input id="stksell" type="text" inputmode="decimal" placeholder="Type an amount" value="${esc(stkSellAmt)}" autocomplete="off"><button class="btn" data-act="stkSellAmt" data-arg="${s}">Sell</button></div>`:""}
   <p class="note">Simulated prices. Returns are never guaranteed.</p>`;
@@ -3403,6 +3441,11 @@ document.addEventListener("click", e => {
     case "itemOffer": { const [c,l]=arg.split("|"), n0=S.items.length; run(()=>A.itemOffer(arg)); if (S.items.length>n0) openSheet(sheetItem(S.items[S.items.length-1].uid)); else if (itemListings(c).find(x=>x.lid===l)) openSheet(sheetListing(c,l)); else closeSheet(); break; }
     case "itemBuy": { const [c,l]=arg.split("|"); run(()=>A.itemBuy(c,l)); const i=S.items[S.items.length-1]; if (i && Date.now()-i.at<2000) openSheet(sheetItem(i.uid)); break; }
     case "stkBuy": { const [s,f]=arg.split("|"); run(()=>A.stkBuy(s,+f)); break; }
+    case "abDrop": abDrop = +arg; drawSheet(); break;
+    case "abDropC": { const v = parseFloat(String(($("abpct")||{}).value||"").replace(/[^0-9.]/g,"")); if (!(v>0 && v<100)) { toast("Type a drop between 0 and 100%"); break; } abDrop = v/100; drawSheet(); break; }
+    case "abSet": { const a = parseAmt(String(($("abamt")||{}).value||"")); if (!(a>=1)) { toast("Type how much Atlas should buy"); break; } S.abuy = S.abuy||{}; S.abuy[arg] = {dn:abDrop, amt:a, ref:S.stk[arg].p, t:Date.now()}; save(); toast(`🤖 Atlas will buy ${money(a)} of ${arg} if it drops ${+(abDrop*100).toFixed(2)}%`, true); drawSheet(); break; }
+    case "abCancel": if (S.abuy) delete S.abuy[arg]; save(); toast("🤖 Atlas order canceled"); drawSheet(); break;
+    case "stkAutoC": { const [sy,k]=arg.split("|"), el=document.getElementById("atc_"+k), v=parseFloat(String(el&&el.value||"").replace(/[^0-9.]/g,"")); if (!(v>0)) { toast("Type a percent, like 35"); break; } if (k==="dn" && v>=100) { toast("A drop has to be under 100%"); break; } if (v>10000) { toast("That's a bit much. Try under 10,000%"); break; } S.auto=S.auto||{}; const o=S.auto[sy]||(S.auto[sy]={}); o[k]=v/100; save&&save(); toast(`🤖 Atlas will sell ${sy} if it's ${k==="up"?"up":"down"} ${v}%`, true); drawSheet(); break; }
     case "stkAuto": { const [sy,k,v]=arg.split("|"); S.auto=S.auto||{}; const o=S.auto[sy]||(S.auto[sy]={}); o[k]=+v; if (!o.up&&!o.dn) delete S.auto[sy]; save&&save(); drawSheet(); break; }
     case "stkSell": { const [s,f]=arg.split("|"); run(()=>A.stkSell(s,+f)); break; }
     case "stkBuyAmt": { const [s,a]=arg.split("|"); run(()=>A.stkBuy(s, Math.min(1, +a/S.cash))); stkAmt=""; drawSheet(); break; }
@@ -3412,6 +3455,7 @@ document.addEventListener("click", e => {
     case "roomBack": sfxInit(); if (S.room) openRoom(); break;
     case "rbid": roomBid(+arg); progress(); save(); drawSheet(); break;
     case "pcat": pcOpen[arg] = !pcOpen[arg]; render(); break;
+    case "stgrp": stOpen[arg] = !stOpen[arg]; render(); break;
     case "msgrp": msOpen = msOpen===+arg ? -1 : +arg; render(); break;
     case "lotrival": lotRival = lotRival===arg ? "" : arg; render(); break;
     case "rival": rivalOpen = rivalOpen===arg ? "" : arg; drawSheet(); break;
