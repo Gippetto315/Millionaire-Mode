@@ -2333,7 +2333,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796259831";
+const BUILD = "1796260534";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2579,7 +2579,7 @@ function atCustom(s,k){ const v=(S.auto&&S.auto[s]&&S.auto[s][k])||0, pre=k==="u
 function stkLog(x){ x.t = Date.now(); (S.stx = S.stx || []).unshift(x); if (S.stx.length > 40) S.stx.length = 40; }
 const tkr = s => `<span style="font:800 11px var(--display);color:var(--gold)">${s}</span>`;
 let invTab = "stocks", stOpen = {};
-const STK_G = ["Tech","Energy","Consumer","Health","Finance","Industrial","Funds & bonds","Crypto"];
+const STK_G = ["All","Tech","Energy","Consumer","Health","Finance","Industrial","Funds & bonds","Crypto"];
 function viewInvest(){
   const hv=stockVal(), basis=Object.values(S.hold).reduce((a,h)=>a+h.cost,0), mine=STK.filter(x=>S.hold[x.s]), pl=hv-basis;
   return `<section class="hero"><div class="lbl">Your investments are worth</div><div class="nw num" data-live="port">${money(hv+projLocked())}</div>
@@ -2594,7 +2594,7 @@ function viewInvest(){
     ${mine.length?`<div class="list">${mine.map(x=>{const st=S.stk[x.s],h=S.hold[x.s],v=h.sh*st.p,g=v-h.cost;
       return rowHtml({e:tkr(x.s),title:x.n,sub:`You paid ${money(h.cost)}`,right:`<b class="num">${money(v)}</b><span class="${g>=0?"up":"down"}">${signed(g)} (${pct(h.cost?v/h.cost-1:0)})</span>`,act:"openStock",arg:x.s});}).join("")}</div>`
     :`<div class="empty">Tap any stock below to see its chart and buy some. It'll show up here with your profit or loss.</div>`}</section>
-  <section class="sec"><div class="sechead"><h2>All stocks</h2><small>${STK.length} to pick from · prices move every minute</small></div>${STK_G.map(g=>{ const xs=STK.filter(x=>x.g===g), o=!!stOpen[g], mine=xs.filter(x=>S.hold[x.s]).length;
+  <section class="sec"><div class="sechead"><h2>All stocks</h2><small>${STK.length} to pick from · prices move every minute</small></div>${STK_G.map(g=>{ const xs=g==="All"?STK:STK.filter(x=>x.g===g), o=!!stOpen[g], mine=xs.filter(x=>S.hold[x.s]).length;
     return `<button class="msg${o?" open":""}" data-act="stgrp" data-arg="${esc(g)}"><b>${g}</b><span>${xs.length}${mine?` · you own ${mine}`:""} ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin:6px 0 10px">${xs.map(x=>{const st=S.stk[x.s],hh=st.hist,ref=hh[Math.max(0,hh.length-61)]||st.p,ch=st.p/ref-1,own=S.hold[x.s];
     return rowHtml({e:tkr(x.s),title:x.n,sub:own?`<span class="pill g">You own this</span>`:`${x.risk} risk`,right:`<div class="sprow">${miniSpark(hh)}<div><b class="num">${money(st.p)}</b><span class="${ch>=0?"up":"down"}" style="display:block">${pct(ch)} 1h</span></div></div>`,act:"openStock",arg:x.s});}).join("")}</div>`:""); }).join("")}
     <p class="note">Price is the cost of one share. The percentage and little chart show how it moved in the last hour (1h). Tap a stock for its full chart and risk level.</p></section>
