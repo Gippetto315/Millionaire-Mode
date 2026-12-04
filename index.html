@@ -1296,7 +1296,10 @@ const grossWorth = () => S.cash + assetsVal() + bizVal() + savVal() + projLocked
 const crewHeld = () => S.crew ? Object.values(S.crew).reduce((a,j)=>a+(j&&j.held?j.left:0),0) : 0;
 function netWorth(){ return grossWorth() - (S.debt||0) - mortDebt(); }
 const loanRatioAt = l => Math.min(1, .25 + l/12); /* credit limit: 25% of net worth early, climbing with milestones to 100% (VIP perks add on top) */
-const loanRatio = () => loanRatioAt(S.lvl);
+/* anyone holding a loan from before the Dec 3 credit change keeps the old, bigger limit until those loans are paid off */
+const LIM_T = Date.UTC(2026,11,4,3,0,0);
+const oldLim = () => { if (S.capOld === 0) return false; const has = (S.loans||[]).some(l => (l.at||0) < LIM_T && l.p > .005); if (S.capOld && !has) S.capOld = 0; else if (has) S.capOld = 1; return has; };
+const loanRatio = () => oldLim() ? Math.min(2.5, .5 + .2*S.lvl) : loanRatioAt(S.lvl);
 /* banker's perks: savings tiers cut loan interest and raise the credit limit, while savings holds 5% of net worth */
 const BANK_CUT = [0,.1,.2,.3], BANK_LIM = [0,0,.25,.5];
 const bankTier = () => acctPerkOn() ? acctTierAt(Date.now()) : 0;
@@ -2374,7 +2377,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796355137";
+const BUILD = "1796355186";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
