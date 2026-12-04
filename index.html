@@ -486,7 +486,7 @@ const BIZ = [
   {id:"evco",n:"Electric Car Maker",e:"🔋",t:9,cost:665000000000,rev:11748887500,exp:4488750000,max:10},
   {id:"logist",n:"Global Logistics Empire",e:"📦",t:9,cost:768900000000,rev:13473000000,exp:5190000000,max:10},
   {id:"social",n:"Social Media Giant",e:"📱",t:9,cost:883000000000,rev:15355370000,exp:5960250000,max:10},
-  {id:"retail",n:"Online Retail Giant",e:"🛒",t:9,cost:1083000000000,rev:18680000000,exp:7310000000,max:10},
+  {id:"eretail",n:"Online Retail Giant",e:"🛒",t:9,cost:1083000000000,rev:18680000000,exp:7310000000,max:10},
   {id:"grid",n:"Global Power Grid",e:"⚡",t:9,cost:1250000000000,rev:21390625000,exp:8437500000,max:10},
   {id:"fusion",n:"Fusion Energy Corp.",e:"🔆",t:9,cost:1612000000000,rev:27358000000,exp:10880000000,max:10},
   {id:"phone",n:"Smartphone Giant",e:"📲",t:9,cost:2110000000000,rev:35521850000,exp:14242500000,max:10},
@@ -2366,7 +2366,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796352060";
+const BUILD = "1796352424";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
