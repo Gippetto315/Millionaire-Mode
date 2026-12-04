@@ -1586,7 +1586,15 @@ function showRichList(i, fr){ const r = RICHL[i], nx = RICHL[i+1], nm = (fr && f
   document.body.appendChild(el); document.getElementById("rlx").onclick = () => { el.remove(); if (!fr){ S.rlFr = (S.rlFr||[]).filter(x => x.i !== i).concat([{i, t:Date.now(), nw, nm}]); save(); toast("🖼️ Framed. It's hanging in your Profile", true); needRender = true; } }; }
 function richShelf(){ const F = (S.rlFr||[]).slice().sort((a,b) => a.i-b.i); if (!F.length) return "";
   return `<section class="sec"><div class="sechead"><h2>The Rich List</h2><small>${F.length} framed cover${F.length>1?"s":""}</small></div><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch">${F.map(f => { const r = RICHL[f.i]; return `<button data-act="rlOpen" data-arg="${f.i}" style="flex:0 0 96px;aspect-ratio:3/4.2;border-radius:4px;border:3px solid #6b5520;outline:1px solid #2a2210;background:linear-gradient(160deg,#17130a,#0b0904);color:#f0c05a;font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 4px;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.5)"><span style="font-size:8px;font-weight:900;letter-spacing:.08em">THE RICH LIST</span><b style="font-size:30px;line-height:1;color:transparent;-webkit-text-stroke:1px #f0c05a">#${r[1]}</b><span style="font-size:9px;color:#c9b07a;line-height:1.15">${r[2]}<br>${new Date(f.t).toLocaleDateString("en-US",{month:"short",year:"numeric"})}</span></button>`; }).join("")}</div></section>`; }
-function progress(){
+/* one-time repair: for about 7 minutes on Dec 3, Retail Stores were paid like a trillion-dollar company. Take back what that bug added. */
+function fixRetail(){ if (S.fixR1) return; S.fixR1 = 1; const T0 = Date.UTC(2026,11,4,2,41,0), t = Date.now(); if (!S.biz || !S.biz.retail || (S.last||0) < T0 - 60*MIN) return;
+  const pts = (S.hist||[]).concat(S.histL||[]).filter(h => h[0] <= T0).sort((a,b) => a[0]-b[0]), b = pts[pts.length-1]; if (!b) return;
+  const legit = Math.max(0, netHour()) * Math.max(0, (t - b[0])/H), extra = netWorth() - b[1] - legit; if (!(extra > 1e6)) return;
+  let left = extra; if (S.tax && S.tax.lock > 0){ const x = Math.min(S.tax.lock, left); S.tax.lock -= x; left -= x; } { const x = Math.min(Math.max(0,S.cash), left); S.cash -= x; left -= x; }
+  const took = extra - left; S.hist = (S.hist||[]).filter(h => h[0] <= T0); S.histL = (S.histL||[]).filter(h => h[0] <= T0); S.peak = Math.max(b[1], netWorth()); S.rk = rankIdx();
+  if (S.rl != null){ S.rl = richlIdx(S.peak); S.rlShow = null; S.rlFr = (S.rlFr||[]).filter(f => f.i <= S.rl); }
+  tx("spend","Bug fix: Retail Store overpayment taken back",-took); S.fixNote = took; save(); }
+function progress(){ fixRetail();
   const nw = netWorth(); if (nw > S.peak) S.peak = nw;
   let l = 0; MS.forEach((m,i) => { if (S.peak >= m[0]) l = i; });
   celCheck();
@@ -2366,7 +2374,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796352424";
+const BUILD = "1796352458";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3650,6 +3658,7 @@ function tick(){ tickPerf = performance.now();
   try { if (crewStep(t)) needRender = true; } catch(e){}
   if (gap > 5*MIN && !sheetOpen()) showWelcome(r.inc, gap);
   else if (S.rlShow != null && !sheetOpen() && !document.getElementById("party") && !document.getElementById("richl") && document.visibilityState === "visible"){ const i = S.rlShow; S.rlShow = null; save(); showRichList(i); }
+  else if (S.fixNote && !sheetOpen() && !cfm && document.visibilityState === "visible"){ const x = S.fixNote; S.fixNote = null; save(); cfm = {act:"close", arg:"", info:{e:"🛠️", t:"Sorry about that", sub:"A bug paid your Retail Stores way too much", l:[["Taken back",money(x)],["Net worth now",nwMoney(netWorth())]], n:"For a few minutes, an update made your Retail Stores earn like a trillion-dollar company. We took back what the bug added. Everything you earned normally, and everything you own, stays put.", yes:"Got it"}}; if (!sheetFn) sheetFn = () => null; drawSheet(); }
   else if (S.rkNote && !sheetOpen() && !cfm && !document.getElementById("party") && !document.getElementById("rknote") && document.visibilityState === "visible"){ const x = S.rkNote; S.rkNote = null; save();
     rkNoteShow(x); }
   else if ((S.crewNote||[]).length && !sheetOpen() && !cfm && document.visibilityState === "visible") crewNoteShow();
