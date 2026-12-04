@@ -1588,6 +1588,12 @@ function showRichList(i, fr){ const r = RICHL[i], nx = RICHL[i+1], nm = (fr && f
     <div class="rls"><div><small>Net worth</small><b>${sh(nw)}</b></div><div><small>${nx?"Next: "+nx[2]:"Next"}</small><b>${nx?sh(nx[0]):"Nobody left"}</b></div></div>
     <button class="rlx" id="rlx">${fr?"Close":"Frame it"}</button></div>`;
   document.body.appendChild(el); document.getElementById("rlx").onclick = () => { el.remove(); if (!fr){ S.rlFr = (S.rlFr||[]).filter(x => x.i !== i).concat([{i, t:Date.now(), nw, nm}]); save(); toast("🖼️ Framed. It's hanging in your Profile", true); needRender = true; } }; }
+/* gift codes: each one is made for one player and works once */
+const GIFTS = {"YAY":{who:p => (p.first||"").trim().toLowerCase().startsWith("cori") || ((p.first||"")+" "+(p.last||"")).toLowerCase().replace(/\s/g,"").includes("seafray"), amt:20e6}};
+function redeemCode(){ const el = document.getElementById("rcode"), c = String(el && el.value || "").trim().toUpperCase(), g = GIFTS[c]; S.codes = S.codes || [];
+  if (!c) { toast("Type a code first"); return; } if (!g) { toast("That code doesn't exist"); return; } if (S.codes.includes(c)) { toast("You already used that code"); return; } if (!g.who(ensureWho())) { toast("That code was made for someone else"); return; }
+  S.codes.push(c); S.cash += g.amt; tx("income", "Gift code", g.amt); save(); if (el) el.value = "";
+  cfm = {act:"close", arg:"", info:{e:"🎁", t:"Code redeemed", sub:`${money(g.amt)} added to your cash`, l:[["Code",c],["Amount",money(g.amt)]], n:"Each code works one time. Enjoy it.", yes:"Nice"}}; if (!sheetFn) sheetFn = () => null; drawSheet(); render(); }
 function richShelf(){ const F = (S.rlFr||[]).slice().sort((a,b) => a.i-b.i); if (!F.length) return "";
   return `<section class="sec"><div class="sechead"><h2>The Rich List</h2><small>${F.length} framed cover${F.length>1?"s":""}</small></div><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch">${F.map(f => { const r = RICHL[f.i]; return `<button data-act="rlOpen" data-arg="${f.i}" style="flex:0 0 96px;aspect-ratio:3/4.2;border-radius:4px;border:3px solid #6b5520;outline:1px solid #2a2210;background:linear-gradient(160deg,#17130a,#0b0904);color:#f0c05a;font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 4px;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.5)"><span style="font-size:8px;font-weight:900;letter-spacing:.08em">THE RICH LIST</span><b style="font-size:30px;line-height:1;color:transparent;-webkit-text-stroke:1px #f0c05a">#${r[1]}</b><span style="font-size:9px;color:#c9b07a;line-height:1.15">${r[2]}<br>${new Date(f.t).toLocaleDateString("en-US",{month:"short",year:"numeric"})}</span></button>`; }).join("")}</div></section>`; }
 /* one-time repair: for about 7 minutes on Dec 3, Retail Stores were paid like a trillion-dollar company. Take back what that bug added. */
@@ -2386,7 +2392,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796390760";
+const BUILD = "1796391174";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2765,6 +2771,7 @@ function viewProfile(){
   <section class="sec"><div class="sechead"><h2>Milestones</h2></div><div class="ms">${msGroups()}</div></section>
   <section class="sec"><div class="sechead"><h2>Achievements</h2><small>${got} of ${ACH.length}</small></div><div class="ach">${ACH.map(a=>`<div class="${S.ach[a[0]]?"got":""}"><b>${a[1]}</b><span>${a[2]}</span></div>`).join("")}</div></section>
   <section class="sec"><div class="sechead"><h2>Collections</h2><small>+5% business income each</small></div><div class="list">${Object.entries(SETS).map(([k,st])=>{const have=st.ids.filter(id=>S.items.some(i=>i.id===id)).length;return rowHtml({e:ITEMM[st.ids[0]].e,gold:true,title:st.n,sub:st.ids.map(id=>ITEMM[id].n).join(", "),right:`<b class="${have===st.ids.length?"goldt":""}">${have}/${st.ids.length}</b>`});}).join("")}</div></section>
+  <section class="sec"><div class="sechead"><h2>Redeem a code</h2></div><div class="amtrow"><input id="rcode" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Enter a code" style="padding-left:14px;text-transform:uppercase"><button class="btn gold" data-act="redeem">Redeem</button></div></section>
   ${richShelf()}
   <section class="sec"><button class="msg${voOpen.tx?" open":""}" data-act="vocat" data-arg="tx"><b>Transaction history</b><span>${S.tx.length} recent ${voOpen.tx?"▲":"▼"}</span></button>${voOpen.tx?(S.tx.length?`<div class="list" style="margin-top:6px">${S.tx.slice(0,30).map(txRow).join("")}</div>`:`<div class="empty" style="margin-top:6px">Nothing yet.</div>`):""}</section>
   <!-- backup & restore is switched off for now (code kept below in A.bkCopy / A.bkRestore) -->
@@ -3556,6 +3563,7 @@ document.addEventListener("click", e => {
     case "lcashinfo": openSheet(sheetLoanCash()); break;
     case "cashinfo": openSheet(sheetCash()); liveTick(); try{ fxRain(); if (navigator.vibrate) navigator.vibrate(15); }catch(_){} break;
     case "hustleinfo": openSheet(sheetHustle()); break;
+    case "redeem": redeemCode(); break;
     case "rlOpen": { const f = (S.rlFr||[]).find(x => x.i === +arg); if (f) showRichList(f.i, f); break; }
     case "levels": { const cp = document.getElementById("cashpop"); if (cp) cp.remove(); } openSheet(sheetLevels()); setTimeout(() => { const c = document.getElementById("lvcur"); if (c) c.scrollIntoView({block:"center"}); }, 60); break;
     case "assetinfo": assetTab="list"; openSheet(sheetAssets()); break;
