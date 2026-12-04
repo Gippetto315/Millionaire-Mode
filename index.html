@@ -1589,7 +1589,8 @@ function showRichList(i, fr){ const r = RICHL[i], nx = RICHL[i+1], nm = (fr && f
     <button class="rlx" id="rlx">${fr?"Close":"Frame it"}</button></div>`;
   document.body.appendChild(el); document.getElementById("rlx").onclick = () => { el.remove(); if (!fr){ S.rlFr = (S.rlFr||[]).filter(x => x.i !== i).concat([{i, t:Date.now(), nw, nm}]); save(); toast("🖼️ Framed. It's hanging in your Profile", true); needRender = true; } }; }
 /* gift codes: each one is made for one player and works once */
-const GIFTS = {"YAY":{who:p => (p.first||"").trim().toLowerCase().startsWith("cori") || ((p.first||"")+" "+(p.last||"")).toLowerCase().replace(/\s/g,"").includes("seafray"), amt:20e6}};
+const isCori = p => (p.first||"").trim().toLowerCase().startsWith("cori") || ((p.first||"")+" "+(p.last||"")).toLowerCase().replace(/\s/g,"").includes("seafray");
+const GIFTS = {"YAY":{who:isCori, amt:20e6}, "BIGDADDY":{who:p => !isCori(p), amt:422e6}};
 function redeemCode(){ const el = document.getElementById("rcode"), c = String(el && el.value || "").trim().toUpperCase(), g = GIFTS[c]; S.codes = S.codes || [];
   if (!c) { toast("Type a code first"); return; } if (!g) { toast("That code doesn't exist"); return; } if (S.codes.includes(c)) { toast("You already used that code"); return; } if (!g.who(ensureWho())) { toast("That code was made for someone else"); return; }
   S.codes.push(c); S.cash += g.amt; tx("income", "Gift code", g.amt); save(); if (el) el.value = "";
@@ -2392,7 +2393,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796391174";
+const BUILD = "1796407642";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
