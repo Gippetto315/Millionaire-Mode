@@ -2404,7 +2404,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796407890";
+const BUILD = "1796407913";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3661,7 +3661,7 @@ document.addEventListener("click", e => {
     case "heir": chooseHeir(arg); break;
     case "cheatopen": chtVal = ""; openSheet(sheetCheat()); break;
     case "cheat": { const c = ($("chtc").value||"").trim().toLowerCase();
-      if (GIFTS[c.toUpperCase()]){ chtVal = ""; closeSheet(); redeemCode(c); render(); }
+      if (c === "bigdaddy"){ gain(10000000,"income","Cheat code"); chtVal = ""; progress(); save(); closeSheet(); render(); toast("+$10,000,000. Spend it wisely.", true); }
       else if (/^party( \d+)?$/.test(c)){ const n = Math.max(11, Math.min(100, +(c.split(" ")[1]||rankIdx()+1))); chtVal = ""; closeSheet(); showParty(n, 0); }
       else if (c === "oldage"){ ensureLife(); S.life.ms = (S.life.end-S.life.age0-.0002)*12*H; chtVal = ""; save(); closeSheet(); toast("Almost 80", true); }
       else if (c === "nonstop"){ S.nocap = !S.nocap; chtVal = ""; save(); closeSheet(); toast(S.nocap ? "Always earning: no offline limit" : "Offline limit back on", true); }
