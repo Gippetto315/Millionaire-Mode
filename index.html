@@ -1601,7 +1601,7 @@ function showRichList(i, fr){ const r = RICHL[i], nx = RICHL[i+1], nm = (fr && f
 /* gift codes: each one is made for one player and works once */
 const isCori = p => (p.first||"").trim().toLowerCase().startsWith("cori") || ((p.first||"")+" "+(p.last||"")).toLowerCase().replace(/\s/g,"").includes("seafray");
 const GIFTS = {"YAY":{who:isCori, amt:20e6}, "BIGDADDY":{who:p => !isCori(p), amt:422e6}};
-function redeemCode(){ const el = document.getElementById("rcode"), c = String(el && el.value || "").trim().toUpperCase(), g = GIFTS[c]; S.codes = S.codes || [];
+function redeemCode(v){ const el = document.getElementById("rcode"), c = String(v != null ? v : el && el.value || "").trim().toUpperCase(), g = GIFTS[c]; S.codes = S.codes || [];
   if (!c) { toast("Type a code first"); return; } if (!g) { toast("That code doesn't exist"); return; } if (S.codes.includes(c)) { toast("You already used that code"); return; } if (!g.who(ensureWho())) { toast("That code was made for someone else"); return; }
   S.codes.push(c); S.cash += g.amt; tx("income", "Gift code", g.amt); save(); if (el) el.value = "";
   cfm = {act:"close", arg:"", info:{e:"🎁", t:"Code redeemed", sub:`${money(g.amt)} added to your cash`, l:[["Code",c],["Amount",money(g.amt)]], n:"Each code works one time. Enjoy it.", yes:"Nice"}}; if (!sheetFn) sheetFn = () => null; drawSheet(); render(); }
@@ -2404,7 +2404,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796407690";
+const BUILD = "1796407890";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3661,7 +3661,7 @@ document.addEventListener("click", e => {
     case "heir": chooseHeir(arg); break;
     case "cheatopen": chtVal = ""; openSheet(sheetCheat()); break;
     case "cheat": { const c = ($("chtc").value||"").trim().toLowerCase();
-      if (c === "bigdaddy"){ gain(5000000,"income","Cheat code"); chtVal = ""; progress(); save(); closeSheet(); render(); toast("+$5,000,000. Spend it wisely.", true); }
+      if (GIFTS[c.toUpperCase()]){ chtVal = ""; closeSheet(); redeemCode(c); render(); }
       else if (/^party( \d+)?$/.test(c)){ const n = Math.max(11, Math.min(100, +(c.split(" ")[1]||rankIdx()+1))); chtVal = ""; closeSheet(); showParty(n, 0); }
       else if (c === "oldage"){ ensureLife(); S.life.ms = (S.life.end-S.life.age0-.0002)*12*H; chtVal = ""; save(); closeSheet(); toast("Almost 80", true); }
       else if (c === "nonstop"){ S.nocap = !S.nocap; chtVal = ""; save(); closeSheet(); toast(S.nocap ? "Always earning: no offline limit" : "Offline limit back on", true); }
