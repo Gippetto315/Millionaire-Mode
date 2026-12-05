@@ -2414,7 +2414,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796456114";
+const BUILD = "1796456243";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3210,7 +3210,7 @@ function sheetLoan(){ return () => { const l = loansOf().find(x => String(x.at) 
   ${(()=>{const due=Math.floor(Math.min(loanInstOf(l)*(l.d/Math.max(.01,l.p)),l.d,S.cash)*100)/100; return due>=.01?`<button class="btn bank" data-act="loanPayOne" data-arg="${l.at}|${due}" style="width:100%;margin-bottom:8px">Pay towards next payment · ${money(due)}</button>`:`<p class="note" style="margin:0 0 8px">The next payment on this loan is already covered.</p>`;})()}
   ${(()=>{ if (l.dr){ const nx = dripNext(l.dr); return `<div class="lines" style="margin-bottom:8px"><div><span>🏦 Bank takes a payment every 5 min<br><small style="color:var(--muted)">${nx?`Next: ${money(nx.amt)} in ${dur(Math.max(0,nx.at-Date.now()))}`:"Last one now"}</small></span><b class="num">${money(l.d)}</b></div></div>`; }
     if (!graceLoans().includes(l) || dripEnd(l)-Date.now() <= 30000) return "";
-    return `<button class="btn bank" data-act="loanDrip" data-arg="${l.at}" style="width:100%;margin-bottom:8px;flex-direction:column;gap:2px;height:auto;padding:10px 14px"><span>⏱ Pay it off in ${dur(dripEnd(l)-Date.now())} · every 5 min</span><small>Keeps the ${loanPct(LOAN_FEE)} fee · ${money(l.d)}</small></button>`; })()}
+    return `<button class="btn bank" data-act="loanDrip" data-arg="${l.at}" style="width:100%;margin-bottom:8px;flex-direction:column;gap:2px;height:auto;padding:10px 14px"><span>⏱ Pay it off in ${dur(dripEnd(l)-Date.now())} · every 5 min</span><small>${Math.max(1,Math.ceil((dripEnd(l)-Date.now())/DRIP_EVERY))} payments of ${money(l.d/Math.max(1,Math.ceil((dripEnd(l)-Date.now())/DRIP_EVERY)))} · keeps the ${loanPct(LOAN_FEE)} fee</small></button>`; })()}
   <div class="lbl">Pay toward this loan</div>
   <div class="btns three">${[.25,.5,1].map(f=>`<button class="btn stk bank" data-act="loanPayOne" data-arg="${l.at}|${Math.floor(pay*f*100)/100}" ${pay*f<.01?"disabled":""}><span>${f===1?"Max":Math.round(f*100)+"%"}</span><small>${money(Math.floor(pay*f*100)/100)}</small></button>`).join("")}</div>
   <div class="lbl">Pay it off faster${l.sp?" · now "+(PRESET_SP.includes(l.sp)?l.sp+"x":money(Math.min(l.d, l.i*l.sp*loanMulOf(l)))+" each"):""}</div>
