@@ -581,6 +581,13 @@ const PROP = [
   {id:"warehouse",n:"Warehouse",e:"🏭",t:5,base:1400000,g:6,c:"Commercial"},
   {id:"hillvilla",n:"Hillside Estate",e:"🏡",t:6,base:4500000,g:8,c:"Luxury"},
   {id:"chateau",n:"French Chateau",e:"🏰",t:7,base:28000000,g:10,c:"Luxury"},
+  /* housing developments: whole neighborhoods of single-family homes, bought as one and rented house by house (build-to-rent), ~10-15% under retail per home */
+  {id:"devstarter",n:"Starter Home Development (10 homes)",e:"🏡",t:6,base:3400000,g:8,c:"Multi-family"},
+  {id:"devculdesac",n:"Cul-de-Sac Neighborhood (12 homes)",e:"🏘️",t:6,base:5200000,g:8,c:"Multi-family"},
+  {id:"devsubdiv",n:"Suburban Subdivision (25 homes)",e:"🏘️",t:7,base:11500000,g:10,c:"Multi-family"},
+  {id:"devgated",n:"Gated Community (40 homes)",e:"🚧",t:7,base:26000000,g:10,c:"Multi-family"},
+  {id:"devlux",n:"Luxury Estate Development (20 estates)",e:"🏰",t:8,base:64000000,g:11,c:"Multi-family"},
+  {id:"devmaster",n:"Master-Planned Community (120 homes)",e:"🌳",t:8,base:58000000,g:11,c:"Multi-family"},
   /* real-market homes, priced off 2025-26 sale medians */
   {id:"victorian",n:"Victorian Home",e:"🏚️",t:5,base:640000,g:5,c:"Homes"},
   {id:"golfhome",n:"Golf Course Home",e:"⛳",t:5,base:760000,g:5,c:"Homes"},
@@ -868,6 +875,10 @@ function wob(id,t){const h=(t+MO())/H,p1=8+r01(id,"p1")*20,p2=2+r01(id,"p2")*5;r
 let S;
 /* What's new: add one entry per hike, newest first. Players see every entry they haven't seen, once, and must tap Okay. */
 const WHATS_NEW = [
+  {id:"2026-12-06c", items:[
+    ["🏘️","Housing developments","Buy a whole neighborhood of homes and rent out every house. Find them in Real estate."],
+    ["🌍","Your world rank","Past $10B, your rank among the world's richest shows under your name."],
+    ["❓","A better tour","The ? pages and full tour got a fresh look and up-to-date tips."]]},
   {id:"2026-12-06b", items:[
     ["🕴️","Felix actually works now","He sends a private stock tip about every hour (one game month) while he's hired."],
     ["📅","Hire Felix for 1 year","A shorter plan: 12 hours for 66% of the 2-year price."],
@@ -951,6 +962,10 @@ const sheetAboutFelix = () => `<style>#sheetroot .sheet{background:#1a1712}
     <div class="afend">■ ■ ■</div>
   </div>
   <button class="btn ghost" data-act="close">Back</button>`;
+/* estimated world wealth rank, from Forbes real-time anchors (Nov 2026), log-log between points */
+const WR_PTS = [[10e9,400],[25.6e9,100],[40e9,50],[100e9,20],[150e9,10],[213e9,5],[234e9,3],[375e9,2],[893e9,1]];
+function worldRank(v){ v = v == null ? netWorth() : v; if (!(v >= WR_PTS[0][0])) return 0; if (v >= WR_PTS[WR_PTS.length-1][0]) return 1;
+  for (let i=0; i<WR_PTS.length-1; i++){ const [a,ra]=WR_PTS[i], [b,rb]=WR_PTS[i+1]; if (v < b){ const f=Math.log(v/a)/Math.log(b/a); return Math.max(rb, Math.round(Math.exp(Math.log(ra)+f*(Math.log(rb)-Math.log(ra))))); } } return 1; }
 const sheetWhatsNew = () => () => { const L = newsUnseen(); return `<div class="shead"><div class="tile gold">✨</div><div><h3>What's new</h3><p>Changes since you last played</p></div></div>
   <div class="lines">${L.flatMap(w => w.items).map(([e,t,d]) => `<div style="align-items:flex-start"><span style="font-size:22px;width:30px;flex:none">${e}</span><span style="flex:1;text-align:left"><b>${t}</b><br><small style="color:var(--muted)">${d}</small></span></div>`).join("")}</div>
   <button class="btn" data-act="newsOk">Okay</button>`; };
@@ -1077,7 +1092,7 @@ function ensureParts(p, t){ if (p.parts) return; t = t||Date.now(); p.parts = {}
 const partLeft = (p,k,t) => { const d = PARTS.find(x=>x[0]===k), pt = p.parts && p.parts[k], L = d[3]*H*pprof(p).l; return pt ? L - ((t||Date.now()) - pt.b) : L; };
 const brokenParts = p => p.parts ? PARTS.filter(([k]) => p.parts[k] && p.parts[k].x) : [];
 const turnCost = (p,k) => Math.round(p.base*(k==="flip" ? .035 : .008));
-const UNITS = {duplex:2, triplex:3, threedecker:3, fourplex:4, rowblock:6, walkup:10, condobld:8, aptbld:12};
+const UNITS = {devstarter:10, devculdesac:12, devsubdiv:25, devgated:40, devlux:20, devmaster:120, duplex:2, triplex:3, threedecker:3, fourplex:4, rowblock:6, walkup:10, condobld:8, aptbld:12};
 const PCATS = ["Homes","Multi-family","Land & farms","Vacation","Commercial","Luxury"];
 /* up to 3 homes; each one you live in adds its bonus, and gives up its rent */
 const MAX_HOMES = 3;
@@ -2561,7 +2576,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796566379";
+const BUILD = "1796590239";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2733,7 +2748,7 @@ function viewHome(){
   <section class="hero">
     <button class="nwbtn" data-fx="nw" aria-label="What makes up your net worth"><span class="lbl">Net worth <span class="info">i</span></span>
     <span class="nw num" data-live="nw" style="background-image:${nwGrad(nwGoldF(netWorth()))}">${nwMoney(netWorth())}</span></button>
-    <button data-act="legacy" style="background:none;border:0;color:var(--muted);font:inherit;font-size:13px;padding:2px 0 8px;display:block">${whoName()?esc(whoName())+" · ":""}🎂 Age ${Math.floor(lifeAge())} · Gen ${S.life.gen}${lifePow()<1?" · "+Math.round(lifePow()*100)+"% power":""}${myTrait()?" · "+TRAITS[myTrait()].e:""}${S.fv&&S.fv.bal>.005?" · 🏛️ "+nwMoney(S.fv.bal):""}</button>
+    <button data-act="legacy" style="background:none;border:0;color:var(--muted);font:inherit;font-size:13px;padding:2px 0 8px;display:block">${whoName()?esc(whoName())+" · ":""}🎂 Age ${Math.floor(lifeAge())} · Gen ${S.life.gen}${worldRank()?" · 🌍 World #"+worldRank()+" richest":""}${lifePow()<1?" · "+Math.round(lifePow()*100)+"% power":""}${myTrait()?" · "+TRAITS[myTrait()].e:""}${S.fv&&S.fv.bal>.005?" · 🏛️ "+nwMoney(S.fv.bal):""}</button>
     <div class="lvrow"><span class="rank" data-fx="lv" style="cursor:pointer">Lv ${rI+1} · ${RANKS[rI][1]}</span>
       <div class="prog"><div class="bar"><i style="width:${(prog*100).toFixed(1)}%"></i></div><small data-live="nextms"></small></div></div>
   </section>
@@ -3239,49 +3254,55 @@ function showWelcome(inc, gap){
 
 /* ================= help & first-run guide ================= */
 const GUIDE = [
-  {tab:null,e:"💰",t:"Welcome to Millionaire Mode",p:"Start with $100. Turn it into $1 billion.",l:[
-    "<b>Net worth</b> is your score: your cash plus everything you own.",
-    "Businesses and rentals <b>earn money every second</b>, even with the app closed (up to 72.99 hours).",
-    "Every choice can make you money <b>or lose it</b>. Nothing here is real money."]},
-  {tab:"home",e:"🏠",t:"Home",p:"Your empire at a glance.",l:[
-    "<b>Net worth</b> is everything you own plus your cash. Tap it to see the breakdown. The gold bar shows how close you are to your next rank.",
-    "<b>Passive income</b> is what you earn per day without lifting a finger.",
-    "<b>Side hustle</b> pays a little cash once a minute. Great for getting started.",
-    "<b>Opportunities</b> are items for sale below what they're worth."]},
-  {tab:"market",e:"🛍️",t:"Market",p:"Where you buy things that make money.",l:[
-    "<b>My stuff</b> shows everything you own in one place, with what it's worth.",
-    "<b>Businesses</b> earn every hour. Open more locations or upgrade to earn more.",
-    "<b>Real estate</b> (from $10,000 net worth): buy cheap, renovate, then rent it out or sell it.",
-    "<b>Vehicles</b> double your side hustle pay and boost all business income: +3% for everyday cars, +6% for sports, luxury and classics, +10% for supercars. Only your best one counts.",
-    "<b>Collectibles</b>: buy below value and sell higher. Watches and classics gain value; everyday cars lose it.",
-    "<b>Getting around:</b> at 18 your parents drive you. From 19 you pay rideshare fees until you <i>drive</i> a car with a business bonus. From 20 your businesses also earn 5% less. Bikes and rented-out cars don't count.",
-    "New listings show up every <b>20 minutes</b>."]},
-  {tab:"invest",e:"📈",t:"Invest",p:"Stocks, funds and crypto. All fictional.",l:[
-    "<b>What you own</b> is at the top, with your profit or loss on each one. <b>All stocks</b> is below.",
-    "Prices move <b>every minute</b>, even while you're away.",
-    "Tap one to see its chart. Spend a slice of your cash with <b>10%, 25%, 50% or All</b>, or <b>type any dollar amount</b>.",
-    "Higher risk means bigger swings, up and down. <b>Bonds</b> are slow and steady; <b>MoonCoin</b> is a rollercoaster."]},
-  {tab:"auctions",e:"🔨",t:"Auctions",p:"Bid against rival buyers.",l:[
-    "Three sections: <b>Bargain Bin</b> for cheap flips, <b>Main Floor</b> for lots at your rank, and <b>Private Sale</b> for big-money pieces above your rank. Pick a lot and <b>enter the room</b>.",
-    "<b>Nudge, Raise or Jump.</b> Small bids get fast answers. A jump costs more but can scare rivals out.",
-    "After the last bid the auctioneer calls <b>going once, going twice, SOLD</b>. Any new bid resets the call.",
-    "<b>30 rival bidders</b>, each with a style. Bargain hunters quit early, specialists overpay for what they love (Sneakerhead Sam and sneakers, Grandma Rose and antiques), and big spenders like The Whale rarely lose. Each lot shows who's in the room.",
-    "The <b>estimate</b> is a guess. Pay for an appraisal to narrow it. The true value shows after the gavel."]},
-  {tab:"profile",e:"👤",t:"Profile",p:"Your rank, trophies and history.",l:[
-    "<b>Milestones</b> unlock new businesses, properties and items as you get richer.",
-    "<b>Achievements</b> track your firsts. <b>Collections</b> add +5% to all business income when complete.",
-    "<b>Reset game</b> starts you over at $100."]},
-  {tab:null,e:"⚡",t:"Expect surprises",p:"Every so often, something happens.",l:[
-    "Breakdowns, rush hours, hot deals, tax audits. <b>You decide</b> how to handle each one.",
-    "Some help you, some hurt. Choose carefully.",
-    "Tap the gold <b>?</b> at the top any time to see how a screen works."]}
+  {tab:null,e:"💰",c:"#f2d27f",t:"Welcome to Millionaire Mode",p:"Start with $100. See how far you can take it.",l:[
+    ["🏆","<b>Net worth</b> is your score: your cash plus everything you own, minus what you owe."],
+    ["⏱️","<b>1 real hour is 1 game month.</b> Businesses and rentals earn every second, even with the app closed (up to 72.99 hours)."],
+    ["🚀","The ladder runs <b>100 levels</b>, from $100 all the way to a quadrillion."],
+    ["🎲","Every choice can make you money <b>or lose it</b>. Nothing here is real money."]]},
+  {tab:"home",e:"🏠",c:"#2ecc8f",t:"Home",p:"Your empire at a glance.",l:[
+    ["👑","<b>Net worth</b> turns more gold as you get richer. Under your name: your age, generation and, past $10B, your <b>world rank</b>."],
+    ["💵","<b>Cash</b> shows what you make per hour and per second. <b>Passive income</b> is what you earn without lifting a finger."],
+    ["🏦","<b>Debt</b> lists each loan, what's paid and the next payment. Tap it for the bank: loans, savings and VIP perks."],
+    ["💼","<b>Side hustle</b> pays once a minute. Your job title climbs as you get richer, and your rides multiply the pay. Tap <b>More</b> for your job ladder."],
+    ["📊","<b>Wealth</b> charts your net worth over 24 hours, 72 hours or 7 days."]]},
+  {tab:"market",e:"🛍️",c:"#f39c3d",t:"Market",p:"Where you buy things that make money.",l:[
+    ["🏪","<b>Businesses</b> earn every hour. Open more locations, upgrade them, or hire Vince and Tess to do it for you."],
+    ["🏡","<b>Real estate</b>: homes, rentals, land and whole <b>housing developments</b>. Buy, renovate, then rent or sell. Dex can manage renters for you."],
+    ["🚗","<b>Vehicles</b> boost every business: cars up to +7%, aircraft up to +10%. Your best car and best aircraft both count."],
+    ["💎","<b>Collectibles</b> gain or lose value. Make an offer under asking and the seller answers in <b>15 minutes</b>."],
+    ["🔄","New listings show up every <b>20 minutes</b>."]]},
+  {tab:"invest",e:"📈",c:"#5aa9ff",t:"Invest",p:"Stocks, funds and crypto. All fictional.",l:[
+    ["📉","Prices move <b>every minute</b>, even while you're away. Tap a stock for its chart and 7-day history."],
+    ["💸","Buy with <b>10%, 25%, 50% or All</b> of your cash, or type any amount. Higher risk means bigger swings."],
+    ["🕴️","<b>Felix Marsh</b> sends a private tip about once an hour, before big climbs and drops. Hire him for 1 or 2 years."],
+    ["🤖","<b>Atlas</b> can sell for you at a profit you choose, and buy the dip."]]},
+  {tab:"auctions",e:"🔨",c:"#e05d5d",t:"Auctions",p:"Bid against rival buyers.",l:[
+    ["🚪","Three rooms: <b>Bargain Bin</b> for cheap flips, <b>Main Floor</b> for your rank, and <b>Private Sale</b> for big money."],
+    ["☝️","<b>Nudge, Raise or Jump.</b> A jump costs more but can scare rivals out. Any new bid resets going once, going twice."],
+    ["🐋","<b>30 rival bidders</b>, each with a style. Bargain hunters quit early, specialists overpay, and The Whale rarely loses."],
+    ["🔍","The <b>estimate</b> is a guess. Pay for an appraisal to narrow it. The true value shows after the gavel."]]},
+  {tab:"profile",e:"👤",c:"#b79cff",t:"Profile",p:"Your rank, trophies and legacy.",l:[
+    ["📜","<b>Levels</b> unlock new businesses, properties and items as you get richer."],
+    ["🌍","<b>The Rich List</b> frames every list you make, from World Top 400 to Richest Person Ever."],
+    ["🌳","<b>Generations</b>: you age a year every 12 hours. Leave your fortune to an heir and keep the family going."],
+    ["🎁","<b>Redeem a code</b> if someone gives you one."]]},
+  {tab:null,e:"⚡",c:"#f2d27f",t:"Expect surprises",p:"Every so often, something happens.",l:[
+    ["🎯","Breakdowns, hot deals, buyout offers, tax audits. <b>You decide</b> how to handle each one."],
+    ["⚖️","Some help you, some hurt. Choose carefully."],
+    ["❓","Tap the gold <b>?</b> at the top any time to see how a screen works."]]}
 ];
-function guideCard(g){ return `<div class="shead"><div class="tile gold">${g.e}</div><div><h3>${g.t}</h3><p>${g.p}</p></div></div><ul class="ilist">${g.l.map(x=>`<li><span>${x}</span></li>`).join("")}</ul>`; }
+function guideCard(g){ const c = g.c || "#f2d27f";
+  return `<div style="position:relative;overflow:hidden;border-radius:20px;padding:22px 18px 18px;margin:0 0 14px;background:linear-gradient(145deg,${c}38,${c}0d 70%);border:1px solid ${c}66">
+    <div style="position:absolute;right:-18px;top:-26px;font-size:120px;opacity:.13;transform:rotate(12deg)">${g.e}</div>
+    <div style="width:58px;height:58px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;background:${c}2e;box-shadow:0 0 24px ${c}55;margin-bottom:12px">${g.e}</div>
+    <div style="font:900 25px/1.1 system-ui,-apple-system,sans-serif;letter-spacing:-.3px">${g.t}</div>
+    <div style="color:${c};font-weight:700;font-size:15px;margin-top:4px">${g.p}</div></div>
+  <div style="display:flex;flex-direction:column;gap:8px">${g.l.map(([e,x]) => `<div style="display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)"><div style="flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:${c}22">${e}</div><div style="font-size:14px;line-height:1.45;padding-top:2px">${x}</div></div>`).join("")}</div>`; }
 let gStep = 0;
 function openGuide(){ gStep = 0; openSheet(() => { const g = GUIDE[gStep], last = gStep === GUIDE.length-1;
-  return `${guideCard(g)}<div class="dots">${GUIDE.map((_,i)=>`<i class="${i===gStep?"on":""}"></i>`).join("")}</div>
+  return `${guideCard(g)}<div style="display:flex;justify-content:center;gap:6px;margin:16px 0 12px">${GUIDE.map((x,i)=>`<i style="display:block;height:7px;border-radius:4px;transition:all .25s;width:${i===gStep?22:7}px;background:${i===gStep?(g.c||"#f2d27f"):"rgba(255,255,255,.18)"}"></i>`).join("")}</div>
   <div class="btns">${gStep?`<button class="btn ghost" data-act="gback">Back</button>`:`<button class="btn ghost" data-act="gskip">Skip</button>`}<button class="btn ${last?"gold":""}" data-act="${last?"gdone":"gnext"}">${last?"Let's get rich":"Next"}</button></div>`; }, true); }
-function openHelp(){ const g = GUIDE.find(x=>x.tab===tab) || GUIDE[0]; openSheet(() => `${guideCard(g)}<button class="btn ghost" data-act="gall">Show the full tour</button>`); }
+function openHelp(){ const g = GUIDE.find(x=>x.tab===tab) || GUIDE[0]; openSheet(() => `${guideCard(g)}<button class="btn ghost" data-act="gall" style="margin-top:14px">✨ Show the full tour</button>`); }
 function guideSeen(){ try { return localStorage.getItem("mm-guide") === "1"; } catch(e){ return true; } }
 function markGuide(){ try { localStorage.setItem("mm-guide","1"); } catch(e){} }
 
