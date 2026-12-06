@@ -506,11 +506,11 @@ const locMult = n => Math.pow(1.10, Math.min(n,25)) * Math.pow(1.01, Math.max(0,
 const PROP = [
   {id:"studio",n:"Studio Apartment",e:"🚪",t:2,base:110000,g:0,c:"Homes"},
   {id:"mobile",n:"Mobile Home",e:"🛖",t:2,base:70000,g:0,c:"Homes"},
-  {id:"cabin",n:"Hunting Cabin",e:"🪵",t:2,base:95000,g:0,c:"Homes"},
+  {id:"huntcabin",n:"Hunting Cabin",e:"🪵",t:2,base:95000,g:0,c:"Homes"},
   {id:"starter",n:"Starter Home",e:"🏠",t:3,base:200000,g:1,c:"Homes"},
-  {id:"cottage",n:"Country Cottage",e:"🌻",t:3,base:170000,g:1,c:"Homes"},
+  {id:"ctrycottage",n:"Country Cottage",e:"🌻",t:3,base:170000,g:1,c:"Homes"},
   {id:"condo",n:"City Condo",e:"🏢",t:3,base:230000,g:1,c:"Homes"},
-  {id:"townhouse",n:"Townhouse",e:"🏙️",t:3,base:260000,g:2,c:"Homes"},
+  {id:"citytown",n:"City Townhouse",e:"🏙️",t:3,base:260000,g:2,c:"Homes"},
   {id:"farmland",n:"Farmland (40 acres)",e:"🌾",t:3,base:180000,g:2,c:"Land & farms"},
   {id:"lakehouse",n:"Lake House",e:"🛶",t:3,base:340000,g:3,c:"Vacation"},
   {id:"family",n:"Single-Family Home",e:"🏡",t:4,base:320000,g:3,c:"Homes"},
@@ -580,7 +580,49 @@ const PROP = [
   {id:"brownstone",n:"Brownstone",e:"🏛️",t:5,base:1200000,g:6,c:"Homes"},
   {id:"warehouse",n:"Warehouse",e:"🏭",t:5,base:1400000,g:6,c:"Commercial"},
   {id:"hillvilla",n:"Hillside Estate",e:"🏡",t:6,base:4500000,g:8,c:"Luxury"},
-  {id:"chateau",n:"French Chateau",e:"🏰",t:7,base:28000000,g:10,c:"Luxury"}
+  {id:"chateau",n:"French Chateau",e:"🏰",t:7,base:28000000,g:10,c:"Luxury"},
+  /* real-market homes, priced off 2025-26 sale medians */
+  {id:"victorian",n:"Victorian Home",e:"🏚️",t:5,base:640000,g:5,c:"Homes"},
+  {id:"golfhome",n:"Golf Course Home",e:"⛳",t:5,base:760000,g:5,c:"Homes"},
+  {id:"midcentury",n:"Mid-Century Modern",e:"🛋️",t:5,base:870000,g:5,c:"Homes"},
+  {id:"bayview",n:"Bay-View Condo",e:"🌉",t:5,base:980000,g:5,c:"Vacation"},
+  {id:"histfarm",n:"Historic Farmhouse",e:"🏡",t:5,base:1150000,g:6,c:"Homes"},
+  {id:"tudor",n:"Tudor Home",e:"🏘️",t:5,base:1250000,g:6,c:"Homes"},
+  {id:"spanish",n:"Spanish Revival Home",e:"🌵",t:5,base:1350000,g:6,c:"Homes"},
+  {id:"tahoecabin",n:"Lake Tahoe Cabin",e:"🌲",t:5,base:1450000,g:6,c:"Vacation"},
+  {id:"hillcountry",n:"Texas Hill Country Home",e:"🤠",t:5,base:1650000,g:6,c:"Homes"},
+  {id:"bouldermod",n:"Boulder Mountain Modern",e:"⛰️",t:6,base:2200000,g:7,c:"Homes"},
+  {id:"scottsdale",n:"Scottsdale Desert Villa",e:"🏜️",t:6,base:2350000,g:7,c:"Luxury"},
+  {id:"georgetown",n:"Georgetown Rowhouse",e:"🏛️",t:6,base:2600000,g:7,c:"Homes"},
+  {id:"charleston",n:"Charleston Historic Home",e:"🌳",t:6,base:2750000,g:7,c:"Homes"},
+  {id:"napafarm",n:"Napa Valley Farmhouse",e:"🍷",t:6,base:2900000,g:8,c:"Luxury"},
+  {id:"sfvictorian",n:"San Francisco Painted Lady",e:"🎨",t:6,base:3100000,g:8,c:"Homes"},
+  {id:"nantucket",n:"Nantucket Shingle Cottage",e:"⚓",t:6,base:3400000,g:8,c:"Vacation"},
+  {id:"lakegeneva",n:"Lake Geneva Estate",e:"🛶",t:6,base:3800000,g:8,c:"Vacation"},
+  {id:"coralgables",n:"Coral Gables Estate",e:"🌺",t:6,base:4100000,g:8,c:"Luxury"},
+  {id:"santabarbara",n:"Santa Barbara Hacienda",e:"🌅",t:6,base:4600000,g:8,c:"Luxury"},
+  {id:"hamptoncot",n:"Hamptons Cottage",e:"🌾",t:7,base:5400000,g:8,c:"Vacation"},
+  {id:"mbhome",n:"Manhattan Beach Home",e:"🏄",t:7,base:5600000,g:8,c:"Homes"},
+  {id:"parkcity",n:"Park City Ski-In Home",e:"🎿",t:7,base:5900000,g:8,c:"Vacation"},
+  {id:"greenwich",n:"Greenwich Colonial Estate",e:"🏛️",t:7,base:6300000,g:9,c:"Luxury"},
+  {id:"montecito",n:"Montecito Estate",e:"🌿",t:7,base:6900000,g:9,c:"Luxury"},
+  {id:"jacksonhole",n:"Jackson Hole Log Home",e:"🦬",t:7,base:7400000,g:9,c:"Vacation"},
+  {id:"naples",n:"Naples Gulf-Front Home",e:"🐬",t:7,base:7900000,g:9,c:"Vacation"},
+  {id:"atherton",n:"Atherton Estate",e:"💻",t:7,base:8100000,g:9,c:"Luxury"},
+  {id:"malibubeach",n:"Malibu Beach House",e:"🌊",t:7,base:8700000,g:9,c:"Vacation"},
+  {id:"uestown",n:"Upper East Side Townhouse",e:"🗽",t:7,base:9200000,g:9,c:"Luxury"},
+  {id:"napawine",n:"Napa Wine Estate",e:"🍇",t:7,base:16500000,g:10,c:"Luxury"},
+  {id:"bigsky",n:"Montana Mountain Ranch",e:"🐎",t:7,base:19500000,g:10,c:"Luxury"},
+  {id:"aspen",n:"Aspen Mountain Estate",e:"🏔️",t:7,base:21000000,g:10,c:"Vacation"},
+  {id:"manhatph",n:"Manhattan Penthouse",e:"🌃",t:7,base:24000000,g:10,c:"Luxury"},
+  {id:"tahoeestate",n:"Lake Tahoe Lakefront Estate",e:"🚤",t:7,base:27000000,g:10,c:"Vacation"},
+  {id:"hamptonocean",n:"Hamptons Oceanfront Estate",e:"🏖️",t:7,base:31000000,g:10,c:"Vacation"},
+  {id:"palmbeach",n:"Palm Beach Oceanfront Estate",e:"🌴",t:7,base:36000000,g:10,c:"Luxury"},
+  {id:"starisland",n:"Star Island Estate, Miami",e:"🛥️",t:8,base:48000000,g:10,c:"Luxury"},
+  {id:"belair",n:"Bel Air Compound",e:"🎬",t:8,base:58000000,g:11,c:"Luxury"},
+  {id:"carbonbeach",n:"Malibu Carbon Beach Estate",e:"🌅",t:8,base:72000000,g:11,c:"Vacation"},
+  {id:"bhmega",n:"Beverly Hills Megamansion",e:"💎",t:8,base:118000000,g:11,c:"Luxury"},
+  {id:"billionrow",n:"Billionaires' Row Penthouse",e:"🏙️",t:8,base:165000000,g:11,c:"Luxury"}
 ];
 const PROPM = Object.fromEntries(PROP.map(p => [p.id, p]));
 const NOHOME = new Set(["acreage","pasture","berry","cornerbld","meddoc","warehouse","farmland","cropland","stable","storage","plaza","marina","tower","inn","resort","hunting","timber","laundromat","carwash","gas","stripmall","parking","hotel","office"]);
@@ -1606,9 +1648,9 @@ function showRichList(i, fr){ const r = RICHL[i], nx = RICHL[i+1], nm = (fr && f
 const isCori = p => (p.first||"").trim().toLowerCase().startsWith("cori") || ((p.first||"")+" "+(p.last||"")).toLowerCase().replace(/\s/g,"").includes("seafray");
 const GIFTS = {"YAY":{who:isCori, amt:20e6}, "BIGDADDY":{who:p => !isCori(p), amt:1.5e9, id:"BIGDADDY#2"}};
 function redeemCode(v){ const el = document.getElementById("rcode"), c = String(v != null ? v : el && el.value || "").trim().toUpperCase(), g = GIFTS[c]; S.codes = S.codes || [];
-  if (!c) { toast("Type a code first"); return; } if (!g) { toast("That code doesn't exist"); return; } const uid = g.id || c; if (S.codes.includes(uid)) { toast("You already used that code"); return; } if (!g.who(ensureWho())) { toast("That code was made for someone else"); return; }
-  S.codes.push(uid); S.cash += g.amt; tx("income", "Gift code", g.amt); save(); if (el) el.value = "";
-  cfm = {act:"close", arg:"", info:{e:"🎁", t:"Code redeemed", sub:`${money(g.amt)} added to your cash`, l:[["Code",c],["Amount",money(g.amt)]], n:"Each code works one time. Enjoy it.", yes:"Nice"}}; if (!sheetFn) sheetFn = () => null; drawSheet(); render(); }
+  if (!c) { toast("Type a code first"); return; } if (!g) { toast("That code doesn't exist"); return; } const uid = g.id || c; if (S.codes.includes(uid)) { toast("You already used that code"); return; } if (!g.who(ensureWho())) { toast("That code was made for someone else"); return; } if (g.amt < 0 && S.cash + g.amt < 0) { toast(`You need ${money(-g.amt)} in cash to apply this one`); return; }
+  S.codes.push(uid); S.cash += g.amt; tx(g.amt < 0 ? "buy" : "income", g.amt < 0 ? "Balance correction" : "Gift code", g.amt); save(); if (el) el.value = "";
+  cfm = {act:"close", arg:"", info:{e:g.amt < 0 ? "🧾" : "🎁", t:g.amt < 0 ? "Correction applied" : "Code redeemed", sub:g.amt < 0 ? `${money(-g.amt)} removed from your cash` : `${money(g.amt)} added to your cash`, l:[["Code",c],["Amount",(g.amt < 0 ? "-" : "") + money(Math.abs(g.amt))]], n:"Each code works one time. Enjoy it.", yes:"Nice"}}; if (!sheetFn) sheetFn = () => null; drawSheet(); render(); }
 function richShelf(){ const F = (S.rlFr||[]).slice().sort((a,b) => a.i-b.i); if (!F.length) return "";
   return `<section class="sec"><div class="sechead"><h2>The Rich List</h2><small>${F.length} framed cover${F.length>1?"s":""}</small></div><div style="display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;-webkit-overflow-scrolling:touch">${F.map(f => { const r = RICHL[f.i]; return `<button data-act="rlOpen" data-arg="${f.i}" style="flex:0 0 96px;aspect-ratio:3/4.2;border-radius:4px;border:3px solid #6b5520;outline:1px solid #2a2210;background:linear-gradient(160deg,#17130a,#0b0904);color:#f0c05a;font-family:Georgia,serif;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:7px 4px;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.5)"><span style="font-size:8px;font-weight:900;letter-spacing:.08em">THE RICH LIST</span><b style="font-size:30px;line-height:1;color:transparent;-webkit-text-stroke:1px #f0c05a">#${r[1]}</b><span style="font-size:9px;color:#c9b07a;line-height:1.15">${r[2]}<br>${new Date(f.t).toLocaleDateString("en-US",{month:"short",year:"numeric"})}</span></button>`; }).join("")}</div></section>`; }
 /* one-time repair: for about 7 minutes on Dec 3, Retail Stores were paid like a trillion-dollar company. Take back what that bug added. */
@@ -1680,7 +1722,16 @@ function vCatList(L, c, CATS, catOf){ CATS = CATS || VCATS; catOf = catOf || vCa
 const rangeOf = k => RANGES.find(r=>r[0]===k) || RANGES[0];
 const rangeSel = (id, cur, cat) => `<select id="${id}" style="width:100%;padding:11px;margin:0 0 8px;border-radius:12px;background:var(--surface2);color:var(--text);border:1px solid var(--line);font:700 13px var(--body)">${RANGES.filter(r=>r[0]==="mine"||cat.some(d=>d.base>=r[2]&&d.base<r[3])).map(r=>`<option value="${r[0]}"${r[0]===cur?" selected":""}>${r[0]==="mine"?"Price range: ":""}${r[1]}</option>`).join("")}</select>`;
 /* collectible offers: one per listing; the lower the offer, the longer the odds. Some lowballs make the seller raise the price or pull the piece */
-const OFFR = [[10,3],[20,10],[30,25],[40,50]];
+const OFFR = [[10,3],[20,10],[30,25],[40,50]], OFFER_WAIT = 15*60000;
+function offResolve(){ const q = S.offp; if (!q || !q.length) return; const t = Date.now(); let ch = false; S.offr = S.offr || {}; S.offNotes = S.offNotes || [];
+  q.slice().forEach(o => { if (o.due > t) return; q.splice(q.indexOf(o),1); ch = true; const rows = [["Asking",money(o.ask)],["Your offer",money(o.amt)+` (${o.p}% under)`]]; let n;
+    if (o.res === "yes" && S.cash + 1e-6 >= o.amt && spend(o.amt,"buy",`Bought ${o.name} (offer)`)){ S.sold.push(o.lid); S.items.push({uid:uid(),id:o.id,cm:o.cm,base:o.base,at:t,paid:o.amt}); S.offr[o.lid] = {r:"yes"}; rows.push(["You saved",money(o.ask-o.amt)]); n = {e:"🤝",t:"Deal!",sub:`The seller took your offer on the ${o.name}`,l:rows,n:"It's in your collection now.",yes:"Nice"}; }
+    else if (o.res === "yes"){ S.offr[o.lid] = {r:"no"}; n = {e:"⌛",t:"You missed it",sub:`The seller was ready to take ${money(o.amt)} for the ${o.name}`,l:rows,n:"They got back to you and you didn't have the cash. They've moved on, and there are no more offers on this one.",yes:"Got it"}; }
+    else if (o.res === "pull"){ S.offr[o.lid] = {r:"pull"}; n = {e:"😤",t:"Insulted",sub:`The seller pulled the ${o.name}`,l:rows,n:"That offer was too low. The piece is off the market.",yes:"Got it"}; }
+    else if (o.res === "up"){ S.offr[o.lid] = {r:"up"}; rows.push(["New asking",money(Math.round(o.ask*1.1*100)/100)]); n = {e:"😤",t:"Turned down, and the price went up",sub:`The seller wasn't happy about your offer on the ${o.name}`,l:rows,n:"They raised the asking price 10%. No more offers on this one.",yes:"Got it"}; }
+    else { S.offr[o.lid] = {r:"no"}; n = {e:"🙅",t:"Offer turned down",sub:`The seller said no to ${money(o.amt)} for the ${o.name}`,l:rows,n:"The price stays where it was. No more offers on this one.",yes:"Got it"}; }
+    S.offNotes.push(n); });
+  if (ch){ save(); needRender = true; } }
 function offrApply(list, w){ const o = S.offr = S.offr || {}; Object.keys(o).forEach(k => { if (!k.includes(`-${w}-`)) delete o[k]; });
   return list.filter(l => !o[l.lid] || o[l.lid].r !== "pull").map(l => o[l.lid] && o[l.lid].r === "up" ? {...l, ask:Math.round(l.ask*1.1*100)/100, steal:false} : l); }
 function itemListings(c){
@@ -1726,7 +1777,7 @@ const noQs = r => STEAL_P + r*(1-STEAL_P);
 function askFor(val, rs, ra){ if (rs < STEAL_P) return {ask: val*(.65+ra*.15), steal:true, over:false}; if (rs > 1-OVER_P) return {ask: val*(1.15+ra*.2), steal:false, over:true}; return {ask: val*(.88+ra*.24), steal:false, over:false}; }
 function propListings(){
   const w = win(), t = Date.now();
-  if (pRange!=="mine"){ const [,,lo,hi] = rangeOf(pRange), cand = PROP.filter(d=>d.base>=lo&&d.base<hi).map(d=>({d,o:r01("pr",w,pRange,d.id)})).sort((a,b)=>a.o-b.o).slice(0,12), out2 = [];
+  if (pRange!=="mine"){ const [,,lo,hi] = rangeOf(pRange), cand = PROP.filter(d=>d.base>=lo&&d.base<hi).map(d=>({d,o:r01("pr",w,pRange,d.id)})).sort((a,b)=>a.o-b.o).slice(0,20), out2 = [];
     cand.forEach(({d},k) => { const cu = r01("p",w,k,pRange,"c"), cond = Math.round(cu<.15 ? 20+cu/.15*24 : cu<.4 ? 45+(cu-.15)/.25*24 : cu<.85 ? 70+(cu-.4)/.45*24 : 95+(cu-.85)/.15*5), base = d.base*(.88+r01("p",w,k,pRange,"b")*.24), p = {type:d.id,base,cond}, val = propVal(p,t), pr = askFor(val, k===qsSlot(w,pRange) ? 0 : noQs(r01("p",w,k,pRange,"steal")), r01("p",w,k,pRange,"a")), steal = pr.steal, over = pr.over, ask = Math.round(pr.ask/500)*500, lid = `p-${w}-${k}-${pRange}`; if (!S.sold.includes(lid)) out2.push({lid,...p,val,ask,steal,over}); });
     return out2; }
   const lad = []; PROP.forEach(d => { (lad[d.g]||(lad[d.g]=[])).push(d); }); const tb = i => Math.min(...lad[i].map(d=>d.base));
@@ -1811,9 +1862,9 @@ const A = {
   itemBuyMix(arg){ const [c,lid]=String(arg).split("|"), L=itemListings(c).find(x=>x.lid===lid); if (!L) return; const cp=Math.min(L.ask, Math.floor(Math.max(0,S.cash)*.95*100)/100), loan=Math.round((L.ask-cp)*100)/100; if (loan < 1) { A.itemBuy(c,lid); return; } if (loan > loanRoom()+1e-6){ toast("The bank won't lend that much right now"); return; } const c0=S.cash; A.loanTake(loan); if (S.cash<c0+loan-1e-6) return; S.lb=Math.max(0,(S.lb||0)-loan); A.itemBuy(c,lid); },
   itemOffer(arg){ const [c,lid,ps]=String(arg).split("|"), p=+ps, L=itemListings(c).find(x=>x.lid===lid), od=OFFR.find(x=>x[0]===p); if (!L || !od) return; S.offr=S.offr||{}; if (S.offr[lid]){ toast("The seller already gave you an answer"); return; }
     const amt=Math.round(L.ask*(1-p/100)*100)/100, d=ITEMM[L.id]; if (amt>S.cash+1e-6){ toast("You don't have that much cash"); return; }
-    if (Math.random() < 1/od[1]){ if (!spend(amt,"buy",`Bought ${d.n} (offer)`)) return; S.sold.push(lid); S.items.push({uid:uid(),id:L.id,cm:L.cm,base:L.base,at:Date.now(),paid:amt}); S.offr[lid]={r:"yes"}; toast(`🤝 Deal. The seller took ${money(amt)} for the ${d.n}`); return; }
-    const bad = Math.random() < (p>=30 ? .3 : .1), r = !bad ? "no" : (p>=30 && Math.random()<.5) ? "pull" : "up";
-    S.offr[lid]={r}; toast(r==="pull" ? `😤 Insulted, the seller pulled the ${d.n}` : r==="up" ? `😤 The seller turned you down and raised the price 10%` : `🙅 The seller turned down ${money(amt)}`); },
+    const won = Math.random() < 1/od[1], bad = Math.random() < (p>=30 ? .3 : .1), res = won ? "yes" : !bad ? "no" : (p>=30 && Math.random()<.5) ? "pull" : "up";
+    (S.offp = S.offp || []).push({lid, c, id:L.id, cm:L.cm, base:L.base, name:d.n, e:d.e, ask:L.ask, amt, p, res, due:Date.now()+OFFER_WAIT}); S.offr[lid] = {r:"wait"};
+    toast(`📨 Offer sent: ${money(amt)} for the ${d.n}. The seller answers in 15 minutes`); },
   itemBuy(c,lid){ const L=itemListings(c).find(x=>x.lid===lid); if (!L) return; const d=ITEMM[L.id]; if (!spend(L.ask,"buy",`Bought ${d.n}`)) return; S.sold.push(lid); S.items.push({uid:uid(),id:L.id,cm:L.cm,base:L.base,at:Date.now(),paid:L.ask}); },
   itemSell(u){ const i=S.items.findIndex(x=>x.uid===u); if (i<0) return; const it=S.items[i]; const v=itemVal(it); S.items.splice(i,1); gain(v,"sell",`Sold ${it.name||ITEMM[it.id].n}`); },
   stkBuy(s,f,how){ const amt = S.cash*f; if (amt < .01) { toast("Not enough cash"); return; } const p=S.stk[s].p; if (!spend(amt,"buy",`Bought ${s}`)) return; const h=S.hold[s]||(S.hold[s]={sh:0,cost:0}); h.sh += amt/p; h.cost += amt; (h.bt||(h.bt=[])).push({t:Date.now(),p}); if (h.bt.length>12) h.bt.shift(); stkLog({s,b:1,sh:amt/p,p,v:amt,a:how?1:0}); },
@@ -2414,7 +2465,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796490601";
+const BUILD = "1796561486";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2523,6 +2574,7 @@ const LIVE = {
   acctbal: () => money(acctBal()),
   accthr: () => money(acctHour()),
   acctearn: () => money(acctEarned()),
+  offp: lid => { const q=(S.offp||[]).find(x=>x.lid===lid); return q ? dur(Math.max(0,q.due-Date.now())) : ""; },
   debtloans: () => { const L = loansOf().slice().sort((a,b) => a.at-b.at); if (L.length < 2 || overdrawn()) return ""; const nx = dur((S.dueAt||0)-Date.now()); return L.map((l,i) => `Loan ${i+1}: ${money(l.d)} (${Math.max(0,Math.min(100,Math.floor((1-l.p/Math.max(.01,l.o))*100)))}% paid)\nDue next: ${money(loanInstOf(l)*loanMulOf(l))} in ${nx}`).join("\n"); },
   debtsub: () => S.debt > .005 ? (overdrawn() ? "OVERDRAWN" : loansOf().length > 1 ? "" : `Loan next ${money(loanDueNow())} in ${dur((S.dueAt||0)-Date.now())}`) : (mortDebt() > .005 ? "No loans" : "Tap for the bank"),
   crewl: k => { const j = crewJob(k); return j ? money(j.left) : ""; }, crewc: k => { const j = crewJob(k); return j ? String(j.n) : ""; }, crews: k => { const j = crewJob(k); return j ? money(j.spent) : ""; }, crewk: k => { const j = crewJob(k); return j ? money(j.cut||0) : ""; },
@@ -2944,7 +2996,7 @@ function sheetListing(c,lid){ return () => {
   ${noCar()&&lifeAge()>=19&&ownedBiz().length?`<p class="note down">You aren't driving a car, so you're paying rideshare fees${noRide()?" and your businesses earn 5% less":""}. Drive a car with a business bonus to stop it. Renting one out doesn't count.</p>`:""}
   ${d.vb||d.hx?`<p class="note">Only your best car and best aircraft count toward the bonuses${vehBonus()>1?`. You have +${Math.round((vehBonus()-1)*100)}% now`:""}.</p>`:""}
   <button class="btn" data-act="itemBuy" data-arg="${c}|${lid}" ${l.ask>S.cash?"disabled":""}>Buy for ${money(l.ask)}</button>
-  ${c==="col"?(()=>{ const o=(S.offr||{})[lid]; if (o) return `<p class="note" style="margin:8px 0 0">${o.r==="up"?"The seller turned down your offer and raised the price. No more offers on this one.":"The seller turned down your offer. No more offers on this one."}</p>`;
+  ${c==="col"?(()=>{ const o=(S.offr||{})[lid]; if (o && o.r==="wait"){ const q=(S.offp||[]).find(x=>x.lid===lid); return q ? `<div class="lines" style="margin-top:10px"><div><span>📨 Offer sent<br><small style="color:var(--muted)">${money(q.amt)} · ${q.p}% under asking</small></span><b class="num" data-live="offp:${lid}"></b></div></div><p class="note" style="margin:6px 0 0">The seller answers when the timer ends. You can close this and keep playing.</p>` : ""; } if (o) return `<p class="note" style="margin:8px 0 0">${o.r==="up"?"The seller turned down your offer and raised the price. No more offers on this one.":"The seller turned down your offer. No more offers on this one."}</p>`;
     return `<div class="lbl" style="margin:12px 0 6px">Make an offer · one shot</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${OFFR.map(([p,n])=>{ const a=Math.round(l.ask*(1-p/100)*100)/100; return `<button class="btn ghost" data-act="itemOffer" data-arg="${c}|${lid}|${p}" style="min-height:0;padding:8px 6px;flex-direction:column;gap:1px" ${a>S.cash?"disabled":""}><b class="num">${money(a)}</b><small style="opacity:.75">${p}% under · 1 in ${n}</small></button>`; }).join("")}</div><p class="note" style="margin:6px 0 0">One offer per piece. Lowball too hard and the seller may raise the price or pull it.</p>`; })():""}
   ${(()=>{ const cp=Math.min(l.ask, Math.floor(Math.max(0,S.cash)*.95*100)/100), rest=Math.round((l.ask-cp)*100)/100; return rest>=1?`<button class="btn bank" data-act="itemBuyMix" data-arg="${c}|${lid}" style="margin-top:8px" ${rest>loanRoom()+1e-6?"disabled":""}>Spend 95% of cash, Loan the rest · ${money(rest)}</button>`:""; })()}
   <button class="btn bank" data-act="itemBuyLoan" data-arg="${c}|${lid}" style="margin-top:8px" ${l.ask>loanRoom()+1e-6?"disabled":""}>Borrow it all · ${money(l.ask)}</button>
@@ -3713,11 +3765,12 @@ function felixRefund(){ if (S.felixRef1) return; S.felixRef1 = 1; if (!(S.tipsUn
 let tickPerf = 0;
 function tick(){ tickPerf = performance.now();
   const t = Date.now(), gap = t - S.last;
-  try { felixRefund(); } catch(e){}
+  try { felixRefund(); } catch(e){} try { offResolve(); } catch(e){}
   const r = advance(t);
   try { if (crewStep(t)) needRender = true; } catch(e){}
   if (gap > 5*MIN && !sheetOpen()) showWelcome(r.inc, gap);
   else if (S.rlShow != null && !sheetOpen() && !document.getElementById("party") && !document.getElementById("richl") && document.visibilityState === "visible"){ const i = S.rlShow; S.rlShow = null; save(); showRichList(i); }
+  else if (S.offNotes && S.offNotes.length && !sheetOpen() && !cfm && document.visibilityState === "visible"){ const x = S.offNotes.shift(); save(); cfm = {act:"close", arg:"", info:x}; if (!sheetFn) sheetFn = () => null; drawSheet(); }
   else if (S.fixNote && !sheetOpen() && !cfm && document.visibilityState === "visible"){ const x = S.fixNote; S.fixNote = null; save(); cfm = {act:"close", arg:"", info:{e:"🛠️", t:"Sorry about that", sub:"A bug paid your Retail Stores way too much", l:[["Taken back",money(x)],["Net worth now",nwMoney(netWorth())]], n:"For a few minutes, an update made your Retail Stores earn like a trillion-dollar company. We took back what the bug added. Everything you earned normally, and everything you own, stays put.", yes:"Got it"}}; if (!sheetFn) sheetFn = () => null; drawSheet(); }
   else if (S.rkNote && !sheetOpen() && !cfm && !document.getElementById("party") && !document.getElementById("rknote") && document.visibilityState === "visible"){ const x = S.rkNote; S.rkNote = null; save();
     rkNoteShow(x); }
