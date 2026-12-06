@@ -199,9 +199,9 @@ html.light .btn.bank{background:linear-gradient(180deg,#5fa4f5,#2a6fd0);color:#f
 .pnext{font-size:13px;color:rgba(255,255,255,.55);margin-bottom:16px}
 .pcount{font-size:12px;color:var(--pc2);margin-bottom:6px}
 .scrim{cursor:pointer;position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;animation:fade .18s ease-out}
-.sheet{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:10px max(18px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px;animation:rise .24s cubic-bezier(.2,.9,.3,1)}
+.sheet{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--surface);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:10px max(18px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px;animation:rise .24s cubic-bezier(.2,.9,.3,1)}
 .grab{width:40px;height:5px;border-radius:9px;background:var(--line);margin:2px auto 0}
-.sheet{cursor:auto}.sheet>*{flex-shrink:0}
+.sheet{cursor:auto;touch-action:pan-y}.sheet>*{flex-shrink:0}
 .stop{display:flex;align-items:center;justify-content:space-between;margin-bottom:-6px}
 .stop .grab{margin:0}
 .xbtn{width:36px;height:36px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);color:var(--muted);font-size:16px;font-weight:800;display:grid;place-items:center}
@@ -866,10 +866,98 @@ function wob(id,t){const h=(t+MO())/H,p1=8+r01(id,"p1")*20,p2=2+r01(id,"p2")*5;r
 
 /* ================= state ================= */
 let S;
+/* What's new: add one entry per hike, newest first. Players see every entry they haven't seen, once, and must tap Okay. */
+const WHATS_NEW = [
+  {id:"2026-12-06b", items:[
+    ["🕴️","Felix actually works now","He sends a private stock tip about every hour (one game month) while he's hired."],
+    ["📅","Hire Felix for 1 year","A shorter plan: 12 hours for 66% of the 2-year price."],
+    ["📖","About Felix","Read his story in The Daily Ledger. Tap About Felix on his hire screen."],
+    ["📱","Pages stay put","The screen behind a popup no longer scrolls when you swipe."],
+    ["📰","What's new","You'll see a list like this after each update."]]}
+];
+const newsUnseen = () => { const k = WHATS_NEW.findIndex(w => w.id === S.seenNew); return k < 0 ? WHATS_NEW : WHATS_NEW.slice(0, k); };
+/* one-time Felix gift for Cori, with a prank first */
+const felixGiftDue = () => !S.felixGift && isCori(ensureWho());
+const sheetFelixGift = step => () => step === 1
+  ? `<style>#sheetroot .stop{display:none}#sheetroot .sheet{max-height:100vh;height:100vh;border-radius:0;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 40%,#3a0808,#0b0606 70%);animation:fgShake .5s .35s both}
+      @keyframes fgSlam{0%{transform:scale(5) rotate(-18deg);opacity:0}55%{transform:scale(.9) rotate(-8deg);opacity:1}75%{transform:scale(1.08) rotate(-8deg)}100%{transform:scale(1) rotate(-8deg)}}
+      @keyframes fgShake{0%,100%{transform:none}15%{transform:translate(-14px,8px)}30%{transform:translate(12px,-10px)}45%{transform:translate(-10px,6px)}60%{transform:translate(8px,-4px)}75%{transform:translate(-4px,2px)}}
+      @keyframes fgIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+      .fgw{font:900 86px/1 system-ui,-apple-system,sans-serif;color:#ff3b3b;text-shadow:0 0 30px rgba(255,40,40,.7),4px 4px 0 #000;animation:fgSlam .45s cubic-bezier(.2,1.6,.4,1) both;margin:0}
+      .fgh{font:900 34px/1.05 system-ui,-apple-system,sans-serif;color:#fff;letter-spacing:-.5px;margin:18px 0 0;animation:fgIn .4s .8s both;text-transform:uppercase}
+      .fgq{font-size:19px;font-weight:800;line-height:1.3;color:#ff6b6b;margin:16px 0 0;animation:fgIn .4s 1.2s both}
+      .fgn{color:#b9a3a3;font-size:14px;margin:10px 0 18px;animation:fgIn .4s 1.5s both}
+      .fgb{animation:fgIn .4s 1.8s both}</style>
+    <div style="font-size:54px;animation:fgIn .3s .5s both">🚨</div>
+    <p class="fgw">WHAM!</p>
+    <p class="fgh">Felix was a<br>bad boy.</p>
+    <p class="fgq">${TIPSTER.e} ${TIPSTER.who} just got a call:<br>"Hey, You're Being Prosecuted For Crimes Against Humanity"</p>
+    <p class="fgn">Felix has gone dark. His lawyer says no stock tips until further notice.</p>
+    <button class="btn danger fgb" data-act="felixGift2">What?!</button>`
+  : `<style>#sheetroot .stop{display:none}#sheetroot .sheet{max-height:100vh;height:100vh;border-radius:0;justify-content:center;text-align:center;background:radial-gradient(circle at 50% 38%,#3d3208,#0b0a05 70%)}
+      @keyframes fgSlam{0%{transform:scale(5) rotate(14deg);opacity:0}55%{transform:scale(.9) rotate(6deg);opacity:1}75%{transform:scale(1.08) rotate(6deg)}100%{transform:scale(1) rotate(6deg)}}
+      @keyframes fgShake{0%,100%{transform:none}15%{transform:translate(14px,-8px)}30%{transform:translate(-12px,10px)}45%{transform:translate(10px,-6px)}60%{transform:translate(-8px,4px)}75%{transform:translate(4px,-2px)}}
+      @keyframes fgIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+      @keyframes fgBob{0%,100%{transform:rotate(-10deg) scale(1)}50%{transform:rotate(10deg) scale(1.15)}}
+      .fgw{font:900 64px/1 system-ui,-apple-system,sans-serif;color:#f2d27f;text-shadow:0 0 30px rgba(242,190,60,.7),4px 4px 0 #000;transform:rotate(6deg);margin:0}
+      .fgh{font:900 30px/1.1 system-ui,-apple-system,sans-serif;color:#fff;margin:18px 0 0;animation:fgIn .4s .8s both;text-transform:uppercase}
+      .fgq{font-size:18px;font-weight:800;line-height:1.35;color:#f2d27f;margin:14px 0 0;animation:fgIn .4s 1.2s both}
+      .fgn{color:#bdb39a;font-size:14px;margin:10px 0 18px;animation:fgIn .4s 1.5s both}
+      .fgb{animation:fgIn .4s 1.8s both}</style>
+    <div style="font-size:60px;animation:fgIn .3s .4s both"><span style="display:inline-block;animation:fgBob .6s .7s 3 ease-in-out">😂</span></div>
+    <p class="fgw">JUST<br>KIDDING!</p>
+    <p class="fgh">Felix is fine.</p>
+    <p class="fgq">Stephen Embers, the world's 400th richest human, just paid for 3 months of ${TIPSTER.e} ${TIPSTER.who}. For you.</p>
+    <p class="fgn">Felix is on the job now: a private stock tip every about an hour (one game month) for the next 3 hours. Check Market news. After that, you can hire him again anytime.</p>
+    <style>@keyframes arL{0%,100%{transform:translateX(0)}50%{transform:translateX(8px)}}@keyframes arR{0%,100%{transform:translateX(0)}50%{transform:translateX(-8px)}}</style><div class="fgb" style="display:flex;align-items:center;gap:8px"><span style="font-size:28px;animation:arL .7s ease-in-out infinite">➡️</span><button class="btn" data-act="aboutFelix" style="flex:1">📖 About Felix</button><span style="font-size:28px;animation:arR .7s ease-in-out infinite">⬅️</span></div>
+    <style>@keyframes tsJump{0%,84%,100%{transform:translateY(0)}90%{transform:translateY(-80px)}95%{transform:translateY(-80px)}}@keyframes tsWan{0%{left:8%;top:10%}14%{left:78%;top:55%}28%{left:40%;top:5%}42%{left:85%;top:15%}57%{left:10%;top:60%}71%{left:60%;top:65%}85%{left:25%;top:30%}100%{left:8%;top:10%}}</style>
+    <p class="fgb" style="margin:14px 0 0;font-size:17px;font-weight:800;color:#ff6b6b">Thanks, Stephen 🙄</p>
+    <p class="fgb" style="margin:4px 0 0;font-size:13px;color:#bdb39a">Tap red button to return to main screen without reading about Felix</p>
+    <div class="fgb" style="position:relative;height:90px;margin-top:4px"><button data-act="felixGiftOk" aria-label="Thanks, Stephen" style="position:absolute;width:26px;height:18px;padding:0;border:0;border-radius:5px;background:#ff3b3b;box-shadow:0 0 10px rgba(255,59,59,.8);cursor:pointer;animation:tsWan 3.2s ease-in-out infinite,tsJump 4s ease-in-out infinite"></button></div>`;
+const FELIX_BIO = [
+  ["The paper route","Felix Marsh grew up in Bayonne, New Jersey, the son of a dock worker and a school bookkeeper. At eleven he delivered the Wall Street Journal before school and read every stock table on the route. By twelve he was selling what he read to the dry cleaner downstairs, a nickel a tip, on which stocks were about to move. The dry cleaner did well enough to retire early. At fourteen Felix was tracking a paper portfolio in a spiral notebook. It beat the S&P 500 three years running. He still has the notebook."],
+  ["The mailroom","He passed on a scholarship to Rutgers and took a mailroom job at a Manhattan investment bank at eighteen. He studied for his Series 7 license on the train and passed it on the first try at nineteen. Within two years he was an analyst covering shipping and industrial stocks, the sectors nobody else wanted."],
+  ["The trading floor","By 30 he ran a proprietary trading desk managing $1.8 billion. His desk posted eleven straight profitable years, including 2008. At 41 he left to go independent, saying a big firm wanted his ideas shared with too many people. \"A tip that goes to a thousand people,\" he likes to say, \"is just the news, but late.\""],
+  ["The rich and famous","Today he advises a short list of private clients: founders, family offices, a few athletes and entertainers. He doesn't market himself and doesn't take referrals from people he hasn't met. Most of his clients have been with him more than a decade. None of them will discuss him on the record. Anonymously, Stephen Embers, currently the 400th richest man on Earth, declined to comment on whether he uses Felix. However, when asked the same question, his newly hired assistant Jack answered, \"Yes.\" Once Jack, Embers' recently fired assistant, broke the news about Felix's famous clientele, the word was out and the calls were in."],
+  ["How he works","He reads what most investors skip: company filings, shipping and freight data, supplier orders, and insider stock sales. He sends one call at a time: the stock, the direction, and how strongly he believes it. He's right far more often than not. When he's wrong, he says so first and moves on."],
+  ["The legend","He has never given an interview, never appeared on financial TV, and doesn't use social media. A rumor once spread that he'd been arrested, and several of his clients' holdings dipped within the hour. It wasn't true. He'd turned his phone off for his daughter's recital."]
+];
+const sheetAboutFelix = () => `<style>#sheetroot .sheet{background:#1a1712}
+    @keyframes afSpin{0%{transform:scale(.1) rotate(-720deg);opacity:0}80%{transform:scale(1.04) rotate(-2deg);opacity:1}100%{transform:scale(1) rotate(-1deg)}}
+    @keyframes afStamp{0%{transform:scale(4) rotate(-30deg);opacity:0}60%{transform:scale(.9) rotate(12deg);opacity:1}100%{transform:scale(1) rotate(12deg);opacity:1}}
+    .af{position:relative;background:#f3ecd9;color:#161310;border-radius:3px;padding:16px 16px 12px;font-family:Georgia,"Times New Roman",serif;box-shadow:0 14px 40px rgba(0,0,0,.6);animation:afSpin .8s cubic-bezier(.2,.9,.3,1) both}
+    .afm{text-align:center;font:900 28px/1 "Times New Roman",Georgia,serif;border-bottom:3px double #161310;padding-bottom:6px}
+    .afd{display:flex;justify-content:space-between;gap:6px;font:600 8.5px/1.2 Georgia,serif;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #161310;padding:5px 0;margin-bottom:10px}
+    .afk{font:700 11px/1 Georgia,serif;text-transform:uppercase;letter-spacing:2px;text-align:center;color:#8a1c1c;margin:4px 0}
+    .afh{font:900 38px/.95 "Times New Roman",Georgia,serif;text-transform:uppercase;text-align:center;margin:2px 0 6px;letter-spacing:-1px}
+    .afs{font:italic 15px/1.3 Georgia,serif;text-align:center;border-top:1px solid #161310;border-bottom:1px solid #161310;padding:6px 0;margin:0 0 12px}
+    .afph{display:flex;align-items:center;justify-content:center;gap:10px;background:#ddd3bb;border:1px solid #b8ad92;height:110px;margin:0 0 4px;font-size:64px;filter:grayscale(1) contrast(1.2)}
+    .afcap{font:italic 11px/1.3 Georgia,serif;color:#5b5243;margin:0 0 12px;text-align:center}
+    .afx{position:absolute;top:-14px;right:-10px;font:900 18px/1 system-ui,sans-serif;color:#e01b1b;border:4px solid #e01b1b;border-radius:6px;padding:5px 8px;background:rgba(243,236,217,.85);letter-spacing:1px;animation:afStamp .35s .9s cubic-bezier(.2,1.5,.4,1) both}
+    .afsec{font:900 15px/1.1 "Times New Roman",Georgia,serif;text-transform:uppercase;letter-spacing:1px;margin:12px 0 4px;border-bottom:1px solid #161310;padding-bottom:3px}
+    .afp{font:14px/1.5 Georgia,serif;text-align:justify;margin:0}
+    .afp.dc::first-letter{float:left;font:900 40px/.85 "Times New Roman",serif;margin:4px 5px 0 0}
+    .afq{font:italic 900 21px/1.2 "Times New Roman",Georgia,serif;text-align:center;border-top:3px solid #161310;border-bottom:3px solid #161310;padding:10px 4px;margin:14px 0}
+    .afend{text-align:center;font:900 14px/1 Georgia,serif;margin-top:12px}</style>
+  <div class="af"><div class="afx">EXCLUSIVE</div>
+    <div class="afm">The Daily Ledger</div>
+    <div class="afd"><span>Vol. CXLII · No. 49,318</span><span>Fleetville, Pa., ${new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})}</span><span>$4.00</span></div>
+    <div class="afk">The man behind the money</div>
+    <div class="afh">Who is Felix Marsh?</div>
+    <p class="afs">He works out of a private office on Park Avenue with no name on the door. Billionaires still find him.</p>
+    <div class="afph">${TIPSTER.e}<span style="font-size:44px">📱</span></div>
+    <p class="afcap">Felix Marsh, photographed once, by accident, in 2019. He was not pleased.</p>
+    ${FELIX_BIO.map(([h,p],k) => `<div class="afsec">${h}</div><p class="afp${k===0?" dc":""}">${p}</p>${k===2?`<div class="afq">"A tip that goes to a thousand people is just the news, but late."</div>`:""}`).join("")}
+    <div class="afend">■ ■ ■</div>
+  </div>
+  <button class="btn ghost" data-act="close">Back</button>`;
+const sheetWhatsNew = () => () => { const L = newsUnseen(); return `<div class="shead"><div class="tile gold">✨</div><div><h3>What's new</h3><p>Changes since you last played</p></div></div>
+  <div class="lines">${L.flatMap(w => w.items).map(([e,t,d]) => `<div style="align-items:flex-start"><span style="font-size:22px;width:30px;flex:none">${e}</span><span style="flex:1;text-align:left"><b>${t}</b><br><small style="color:var(--muted)">${d}</small></span></div>`).join("")}</div>
+  <button class="btn" data-act="newsOk">Okay</button>`; };
 function fresh(){
   const t = Date.now(), stk = {};
   STK.forEach(x => { stk[x.s] = {n: Math.floor(t/MIN) - 120, p: x.p, hist: []}; });
-  return {v:1,mo:newMO(),cash:100,created:t,last:t,peak:100,lvl:0,earned:0,biz:{},props:[],items:[],hold:{},stk,lots:[],room:null,nextHead:0,lotInit:0,nextLot:0,aucLog:[],mods:[],sold:[],ach:{},tx:[],hist:[[t,100]],nextEv:t+5*MIN,shifts:0,shiftAt:0,news:[],realized:0,flips:0,aucWins:0,evs:0,pending:0,pendingAt:t};
+  return {v:1,seenNew:WHATS_NEW[0].id,mo:newMO(),cash:100,created:t,last:t,peak:100,lvl:0,earned:0,biz:{},props:[],items:[],hold:{},stk,lots:[],room:null,nextHead:0,lotInit:0,nextLot:0,aucLog:[],mods:[],sold:[],ach:{},tx:[],hist:[[t,100]],nextEv:t+5*MIN,shifts:0,shiftAt:0,news:[],realized:0,flips:0,aucWins:0,evs:0,pending:0,pendingAt:t};
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 function load(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return j; } catch(e){} return null; }
@@ -1476,7 +1564,7 @@ const CAT_TIPS = {
 const CAT_DONE = {up:[n=>`${n} soars as the big news finally lands`,n=>`${n} rockets higher on blockbuster announcement`], down:[n=>`${n} plunges as bad news goes public`,n=>`${n} craters after shock announcement`]};
 const MOVE_BODY = {up:n=>`Shares of ${n} moved sharply higher as buyers rushed in. Volume ran well above normal for the session.`, down:n=>`Shares of ${n} fell hard as sellers took over. Volume ran well above normal for the session.`};
 const catSize = x => ({"Low":[.12,.25],"Very low":[.03,.06],"Medium":[.2,.45],"High":[.35,.9],"Extreme":[.6,1.8]}[x.risk]||[.2,.4]);
-const TIPSTER = {who:"Felix Marsh", e:"🕴️"}, TIP_YEAR = 24*H, tipFee = () => Math.max(500, Math.round(netWorth()*.015)), tipsOn = t => (S.tipsUntil||0) > (t||Date.now());
+const TIPSTER = {who:"Felix Marsh", e:"🕴️"}, TIP_YEAR = 24*H, tipFee = () => Math.max(500, Math.round(netWorth()*.015)), tipPlanOf = a => String(a)==="1" ? {y:1, f:Math.max(330, Math.round(tipFee()*.66)), h:TIP_YEAR/2} : {y:2, f:tipFee(), h:TIP_YEAR}, tipsOn = t => (S.tipsUntil||0) > (t||Date.now());
 function newsPush(n){ S.news.unshift(n); if (S.news.length > 14) S.news.length = 14; }
 const CONV = ["Leaning","Strong","Very strong"], convOf = k => CONV[k];
 function catMake(t, tip){
@@ -1493,8 +1581,11 @@ function catPlan(t){
   if (S.catNext == null){ S.catNext = t + (40+Math.random()*60)*MIN; return; }
   if (t < S.catNext) return;
   S.catNext = t + (70+Math.random()*90)*MIN;
-  catMake(t, tipsOn(t) && Math.random() < .8);
+  catMake(t, false);
 }
+/* Felix keeps his own schedule: a private tip roughly every hour (a game month) while he's hired */
+const TIP_GAP = () => (50+Math.random()*20)*MIN;
+function tipPlan(t){ if (!tipsOn(t)){ S.tipNext = null; return; } if (S.tipNext == null){ S.tipNext = t + TIP_GAP(); return; } if (t < S.tipNext) return; S.tipNext = t + TIP_GAP(); catMake(t, true); }
 const catDrift = (s, tm) => (S.cat||[]).reduce((a,c) => c.s===s && tm >= c.at && tm < c.end ? a + Math.log(1+c.mv)/((c.end-c.at)/MIN) : a, 0);
 function catDone(x, tm, st){ (S.cat||[]).forEach(c => { if (c.s===x.s && !c.done && tm >= c.end){ c.done = 1; const p0 = st.hist[Math.max(0, st.hist.length-1-Math.round((c.end-c.at)/MIN))]||st.p;
   newsPush({t:c.end, s:x.s, up:c.up, k:"result", text:pick(CAT_DONE[c.up?"up":"down"])(x.n), body:`${x.n} ${c.up?"jumped":"dropped"} about ${Math.round(Math.abs(st.p/p0-1)*100)}% in about ${Math.round((c.end-c.at)/MIN)} minutes. ${c.tip?`${TIPSTER.who}'s clients had a head start.`:"Almost nobody saw it coming."}`, px:st.p, src:pick(x.k==="Crypto"?NEWS_CRYPTO:NEWS_SRC), by:pick(NEWS_BY)}); } }); }
@@ -1524,9 +1615,9 @@ function sheetLevels(){ return () => { const rI = rankIdx(), top = rI >= RANKS.l
 function sheetFelixIntro(){ return () => { const f = tipFee();
   return `<div class="shead"><div class="tile gold">${TIPSTER.e}</div><div><h3>${TIPSTER.who}</h3><p>Stock advisor</p></div></div>
   <div class="lbl">How I work</div>
-  <ul class="ilist"><li><span>I watch for a big move before it happens. When I spot one, you get a <b>private tip</b> in Market news, plus a notice.</span></li><li><span>Every tip says <b>which stock, up or down</b>, and <b>how strongly I like it</b>.</span></li><li><span>Expect one every couple of hours. The move usually starts <b>15 to 50 minutes</b> later. I'm good, not perfect, and timing is never exact.</span></li><li><span>Hire me and your <b>first tip</b> comes right away.</span></li></ul>
-  ${kv([["Cost",money(f)],["Lasts","2 years (24 hours)"]])}
-  <button class="btn gold" data-act="tipHire" ${S.cash<f?"disabled":""}>Hire ${TIPSTER.who} · ${money(f)}</button>`; }; }
+  <ul class="ilist"><li><span>I watch for a big move before it happens. When I spot one, you get a <b>private tip</b> in Market news, plus a notice.</span></li><li><span>Every tip says <b>which stock, up or down</b>, and <b>how strongly I like it</b>.</span></li><li><span>Expect one every <b>about an hour (one game month)</b>. The move usually starts <b>15 to 50 minutes</b> later. I'm good, not perfect, and timing is never exact.</span></li><li><span>Hire me and your <b>first tip</b> comes right away.</span></li></ul>
+  ${(()=>{ const p1=tipPlanOf(1); return `<button class="btn gold" data-act="tipHire" data-arg="2" ${S.cash<f?"disabled":""}>2 years (24 hours) · ${money(f)}</button><button class="btn gold" data-act="tipHire" data-arg="1" style="margin-top:8px" ${S.cash<p1.f?"disabled":""}>1 year (12 hours) · ${money(p1.f)}</button>`; })()}
+  <button class="btn ghost" data-act="aboutFelix" style="margin-top:8px">📖 About Felix</button>`; }; }
 function sheetNews(key){ return () => { const n = S.news.find(z => z.t+"|"+z.s === key); if (!n) return null; const x = STKM[n.s], st = S.stk[n.s], e = newsExp(n), src = n.src || NEWS_SRC[Math.floor(r01(n.s,n.t,"src")*NEWS_SRC.length)], by = n.by || NEWS_BY[Math.floor(r01(n.s,n.t,"by")*NEWS_BY.length)], px = n.px || st.p;
   return `<div style="font:800 11px var(--display);letter-spacing:.18em;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px">${esc(src)}${n.k==="tip"?" · Exclusive":n.k==="result"?" · Breaking":""}</div>
   <h3 style="font-size:22px;line-height:1.2;margin:0 0 6px">${esc(n.text)}</h3>
@@ -1537,7 +1628,7 @@ function sheetNews(key){ return () => { const n = S.news.find(z => z.t+"|"+z.s =
   ${n.k==="tip"?`<p class="note" style="margin:0 0 12px">A private tip from ${TIPSTER.who}, your stock advisor. His tips come from sources, not the company. They're usually right, but the timing is never exact.</p>`:""}
   <button class="btn gold" data-act="openStock" data-arg="${n.s}">Trade ${n.s}</button>`; }; }
 function stepStocks(t){
-  stkBackfill(); catPlan(t);
+  stkBackfill(); catPlan(t); tipPlan(t);
   const target = Math.floor(t/MIN); let changed=false;
   STK.forEach(x => {
     const st = S.stk[x.s];
@@ -1834,7 +1925,7 @@ const A = {
   bizUpMax(id){ const o=S.biz[id]; if (!o) return; const L=migrateLocs(o); for(;;){ let k=-1; L.forEach((l,i)=>{ if (l<5 && (k<0 || l<L[k])) k=i; }); if (k<0) break; const c=upCost(id,L[k]); if (c>S.cash+1e-6) break; if (!spend(c,"buy",`Upgraded ${BIZM[id].n} #${k+1} to level ${L[k]+1}`)) break; L[k]++; o.spent+=c; } },
   bizUpLoc(id,i){ const o=S.biz[id]; if (!o) return; const L=migrateLocs(o); i=+i; if (!(i>=0 && i<L.length)) return; while (L[i]<5){ const c=upCost(id,L[i]); if (c>S.cash+1e-6 || !spend(c,"buy",`Upgraded ${BIZM[id].n} #${i+1} to level ${L[i]+1}`)) break; L[i]++; o.spent+=c; } },
   bizUp(id,i){ const o=S.biz[id]; if (!o) return; const L=migrateLocs(o); i=+i; if (!(i>=0 && i<L.length) || L[i]>=5) return; const c=upCost(id,L[i]); if (!spend(c,"buy",`Upgraded ${BIZM[id].n} #${i+1} to level ${L[i]+1}`)) return; L[i]++; o.spent+=c; },
-  tipHire(){ const f = tipFee(); if (!spend(f,"spend",`${TIPSTER.who}, stock advisor (2 years)`)) return; S.tipsUntil = Math.max(Date.now(), S.tipsUntil||0) + TIP_YEAR; const t = Date.now(); S.cat = (S.cat||[]).filter(c => c.end > t - 6*H); const n = catMake(t, true); S.catNext = Math.max(S.catNext||0, t + (70+Math.random()*50)*MIN);
+  tipHire(a){ const p = tipPlanOf(a), f = p.f; if (!spend(f,"spend",`${TIPSTER.who}, stock advisor (${p.y} year${p.y>1?"s":""})`)) return; S.tipsUntil = Math.max(Date.now(), S.tipsUntil||0) + p.h; const t = Date.now(); S.cat = (S.cat||[]).filter(c => c.end > t - 6*H); const n = catMake(t, true); S.tipNext = t + TIP_GAP();
     if (n) setTimeout(() => openSheet(sheetNews(n.t+"|"+n.s)), 60); else toast(`${TIPSTER.e} ${TIPSTER.who} is on the job. Tips will show up in Market news.`); },
   crewHire(arg){ const [k,v,pp] = String(arg).split("|"), p = +pp||0, a = parseAmt(v), fee = crewFee(a,p), w = CREW[k]; if (!w || a < 1 || crewJob(k)) return; if (a > S.cash + .005){ toast(`You only have ${money(S.cash)}`); return; } S.crew = S.crew||{}; S.cash -= a; S.crew[k] = {cr:crewCut(p), left:Math.round(a*100)/100, held:true, spent:0, n:0, next:Date.now(), ms:CREW_PACE[p][0]*1000}; crewAmt = ""; crewStep(Date.now()); toast(`${w.e} ${w.who} is on it`); },
   advSwap(id){ if (!advActive()) return; const f = advSwapFee(); if (!spend(f,"buy",`Advisor swap: ${BIZM[id].n}`)) return; S.advSkip = (S.advSkip||[]).concat(id); toast(`🔄 ${BIZM[id].n} dropped. Ren found the next best`); },
@@ -2376,6 +2467,11 @@ function toast(msg, em){
   [...r.children].slice(0,-1).forEach(c=>c.remove());
 }
 const sheetOpen = () => !!$("sheetroot").firstChild;
+/* freeze the page behind any popup so swipes only scroll the popup */
+let bgLockY = null;
+function bgLock(on){ const b = document.body; if (on && bgLockY == null){ bgLockY = window.scrollY; b.style.position = "fixed"; b.style.top = -bgLockY + "px"; b.style.left = "0"; b.style.right = "0"; b.style.width = "100%"; }
+  else if (!on && bgLockY != null){ const y = bgLockY; bgLockY = null; b.style.position = b.style.top = b.style.left = b.style.right = b.style.width = ""; window.scrollTo(0, y); } }
+try { new MutationObserver(() => bgLock(sheetOpen())).observe(document.getElementById("sheetroot"), {childList:true}); } catch(e){}
 let sheetFn = null, sheetLocked = false;
 let sheetBack = null, sheetBackY = 0;
 const sheetScroller = () => [...$("sheetroot").querySelectorAll("*")].find(e => /(auto|scroll)/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight);
@@ -2465,7 +2561,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796561486";
+const BUILD = "1796566379";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2737,7 +2833,7 @@ function viewInvest(){
     return `<button class="msg${o?" open":""}" data-act="stgrp" data-arg="${esc(g)}"><b>${g}</b><span>${xs.length}${mine?` · you own ${mine}`:""} ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin:6px 0 10px">${xs.map(x=>{const st=S.stk[x.s],hh=st.hist,ref=hh[Math.max(0,hh.length-61)]||st.p,ch=st.p/ref-1,own=S.hold[x.s];
     return rowHtml({e:tkr(x.s),title:x.n,sub:own?`<span class="pill g">You own this</span>`:`${x.risk} risk`,right:`<div class="sprow">${miniSpark(hh)}<div><b class="num">${money(st.p)}</b><span class="${ch>=0?"up":"down"}" style="display:block">${pct(ch)} 1h</span></div></div>`,act:"openStock",arg:x.s});}).join("")}</div>`:""); }).join("")}
     <p class="note">Price is the cost of one share. The percentage and little chart show how it moved in the last hour (1h). Tap a stock for its full chart and risk level.</p></section>
-  <section class="sec"><div class="sechead"><h2>Market news</h2></div>${tipsOn()?`<div class="card" style="padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${TIPSTER.e} ${TIPSTER.who} · Stock advisor</b><p class="note" style="margin:2px 0 0">Sending you private tips · <span data-live="tipleft">${dur(S.tipsUntil-Date.now())}</span> left</p></div><button class="btn ghost" data-act="tipHire" style="width:auto;min-height:0;padding:8px 12px;font-size:13px">Extend</button></div>`:`<button class="row" data-act="tipInfo" style="min-height:0;margin-bottom:8px"><div class="tile gold">${TIPSTER.e}</div><div class="rmain"><strong>Hire ${TIPSTER.who}, stock advisor</strong><span>Private tips before big climbs and drops · 2 years for ${money(tipFee())}</span></div><div class="rside">›</div></button>`}${S.news.length?`<div class="list">${S.news.slice(0,6).map(n=>`<button class="row" style="min-height:0" data-act="newsOpen" data-arg="${n.t}|${n.s}"><div class="rmain"><strong style="font-size:14px;white-space:normal">${esc(n.text)}</strong><span>${n.s} · ${ago(n.t)}${n.k==="tip"?" · Exclusive":""}</span></div><div class="rside">${n.k==="tip"?`<span class="pill g">🔥 Tip</span>`:`<span class="pill ${n.up?"":"r"}">${n.up?"Up":"Down"}</span>`} ›</div></button>`).join("")}</div>`:`<div class="empty">Big price moves will make the news here.</div>`}
+  <section class="sec"><div class="sechead"><h2>Market news</h2></div>${tipsOn()?`<div class="card" style="padding:12px 14px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>${TIPSTER.e} ${TIPSTER.who} · Stock advisor</b><p class="note" style="margin:2px 0 0">Sending you a private tip about every hour · <span data-live="tipleft">${dur(S.tipsUntil-Date.now())}</span> left</p></div><button class="btn ghost" data-act="tipInfo" style="width:auto;min-height:0;padding:8px 12px;font-size:13px">Extend</button></div>`:`<button data-act="tipInfo" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-bottom:10px;padding:14px;border-radius:16px;border:1px solid rgba(242,210,127,.55);background:linear-gradient(135deg,rgba(242,210,127,.22),rgba(242,210,127,.05));box-shadow:0 0 18px rgba(242,210,127,.18);color:inherit;cursor:pointer"><div style="font-size:34px;line-height:1">${TIPSTER.e}</div><div style="flex:1;min-width:0"><div style="font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--gold)">Private stock advisor</div><strong style="display:block;font-size:17px;margin:2px 0">Hire ${TIPSTER.who}</strong><span style="font-size:13px;color:var(--muted)">A private tip about every hour, before big climbs and drops · 2 years for ${money(tipFee())}</span></div><div style="font-size:22px;color:var(--gold)">›</div></button>`}${S.news.length?`<div class="list">${S.news.slice(0,6).map(n=>`<button class="row" style="min-height:0" data-act="newsOpen" data-arg="${n.t}|${n.s}"><div class="rmain"><strong style="font-size:14px;white-space:normal">${esc(n.text)}</strong><span>${n.s} · ${ago(n.t)}${n.k==="tip"?" · Exclusive":""}</span></div><div class="rside">${n.k==="tip"?`<span class="pill g">🔥 Tip</span>`:`<span class="pill ${n.up?"":"r"}">${n.up?"Up":"Down"}</span>`} ›</div></button>`).join("")}</div>`:`<div class="empty">Big price moves will make the news here.</div>`}
   </section>
   ${(S.stx||[]).length?`<section class="sec"><div class="sechead"><h2>Recents</h2><small>Your last ${Math.min(10,S.stx.length)} trades</small></div><div class="list">${S.stx.slice(0,10).map(x=>{ const nm=(STK.find(q=>q.s===x.s)||{}).n||x.s, sh=x.sh>=100?Math.round(x.sh).toLocaleString():x.sh.toFixed(2);
     return rowHtml({e:tkr(x.s),title:`${x.b?(x.a?"🤖 Atlas bought":"Bought"):x.a?"🤖 Atlas sold":"Sold"} ${nm}`,sub:`${sh} shares at ${money(x.p)} · ${ago(x.t)}`,right:`<b class="num">${x.b?"−":"+"}${money(x.v)}</b>${x.b?"":`<span class="${x.g>=0?"up":"down"}">${signed(x.g)}</span>`}`,act:S.stk[x.s]?"openStock":"",arg:x.s}); }).join("")}</div></section>`:""}
@@ -3428,7 +3524,7 @@ function cfmInfo(act, arg){
     if (due > .005 && c < due - .005) return base + `<br><b class="down">⚠️ Your next loan payment is ${money(due)} in ${dur((S.dueAt||0)-Date.now())}. This leaves you short, so you'd go negative and the bank adds late interest.</b>`;
     return base; };
   if (act==="crewHire"){ const [k,v,pp]=arg.split("|"), p=+pp||0, a=parseAmt(v), w=CREW[k]; return {e:w.e,t:`Hire ${w.who}?`,l:[["Budget from your cash",money(a)],["Upfront fee","None"],["Pace",CREW_PACE[p][2]],["Commission",Math.round(crewCut(p)*1000)/10+"% of every buy, from the budget"]],n:`Your number is the most you'll ever put in. Every commission comes out of it, nothing extra. ${w.who} buys from the rest and stops when none of the top 3 fit. Unused money comes back to you.`,yes:`Hire ${w.who} · ${money(a)}`}; }
-  if (act==="tipHire"){ const f=tipFee(); return {e:TIPSTER.e,t:`Hire ${TIPSTER.who}?`,l:[["Cost",money(f)],["Lasts","2 years (24 hours)"],["You get","Private tips before big stock moves"],["Your cash",money(S.cash)]],n:"Not every big move gets a tip, and the timing is never exact. Tips only come while he's hired.",yes:`Hire ${TIPSTER.who} · ${money(f)}`}; }
+  if (act==="tipHire"){ const p=tipPlanOf(arg), f=p.f; return {e:TIPSTER.e,t:`Hire ${TIPSTER.who}?`,l:[["Cost",money(f)],["Lasts",p.y===1?"1 year (12 hours)":"2 years (24 hours)"],["You get","Private tips before big stock moves"],["Your cash",money(S.cash)]],n:"Not every big move gets a tip, and the timing is never exact. Tips only come while he's hired.",yes:`Hire ${TIPSTER.who} · ${money(f)}`}; }
   if (act==="crewStop"){ const w=CREW[arg]; return {e:w.e,t:`Stop ${w.who}?`,l:[["Budget left",money(crewJob(arg)?crewJob(arg).left:0)]],n:"The unused budget was never taken from your cash. Commissions already paid stay paid.",yes:`Stop ${w.who}`}; }
   if (act==="advHire"){ const f=advFee(); return {e:"👨🏽‍🦳",t:"Hire a business advisor?",l:[["Covers",ADV_L[advSel-1]],["Fee",money(f)],["Lasts","1 hour"]],n:"Your advisor shows which business pays itself back fastest, updated live as prices rise.",yes:`Pay ${money(f)}`}; }
   if (act==="bizBuyLoan"){ const b=BIZM[arg], o=S.biz[arg], c=unitCost(arg), u=upCost(arg,0), tot=c+u, pay1=tot*LOAN_PART*(1+LOAN_TIERS[1][1]); return {e:b.e,t:`Borrow to open ${b.n}?`,l:[["Business",money(c)],["+1 upgrade",money(u)],["Loan",money(tot)],["Repaid within "+LOAN_GRACE_H,money(tot*(1+LOAN_FEE))],["Every "+LOAN_EVERY_H+" hours","about "+money(pay1)+" and up"]],n:"A regular bank loan covers the business and its first upgrade, so it opens at level 1. Pay it back fast and you pay far less. Miss a payment and the 15% fee applies.",yes:`Borrow ${money(tot)}`}; }
@@ -3538,6 +3634,10 @@ document.addEventListener("click", e => {
   const run = fn => { ownCash(); const c0 = S.cash, lb0 = S.lb||0; fn(); const d = c0 - S.cash; if (d > .005 && lb0 > 0 && (S.lb||0) === lb0 && !HOME_ACTS.includes(act)) S.lb = Math.max(0, lb0 - d); progress(); save(); render(); drawSheet(); };
   switch(act){
     case "close": closeSheet(); render(); break;
+    case "aboutFelix": sheetBack = sheetFn; sheetBackY = 0; sheetFn = sheetAboutFelix; drawSheet(); { const e = sheetScroller(); if (e) e.scrollTop = 0; } break;
+    case "felixGift2": sheetFn = sheetFelixGift(2); drawSheet(); break;
+    case "felixGiftOk": { if (!S.felixGift){ const t = Date.now(); S.felixGift = t; S.tipsUntil = Math.max(t, S.tipsUntil||0) + 3*H; tx("income", "Stephen Embers gifted 3 months of "+TIPSTER.who, 0); S.cat = S.cat||[]; catMake(t, true); S.tipNext = t + TIP_GAP(); save(); } sheetLocked = false; closeSheet(); render(); } break;
+    case "newsOk": S.seenNew = WHATS_NEW[0].id; save(); sheetLocked = false; closeSheet(); render(); break;
     case "pocat": poOpen[arg] = !poOpen[arg]; render(); break;
     case "vocat": voOpen[arg] = !voOpen[arg]; render(); break;
     case "whyv": whyOpen[arg] = !whyOpen[arg]; drawSheet(); break;
@@ -3563,7 +3663,7 @@ document.addEventListener("click", e => {
     case "scrBuy": { const c0=S.cash; run(()=>A.scrBuy(arg)); if (S.scrCur && !S.scrCur.done && S.cash<c0) openSheet(sheetScratch()); break; }
     case "scrReveal": scrFinish(); break;
     case "tipInfo": openSheet(sheetFelixIntro()); break;
-    case "tipHire": run(()=>A.tipHire()); break;
+    case "tipHire": run(()=>A.tipHire(arg)); break;
     case "newsOpen": openSheet(sheetNews(arg)); break;
     case "openStock": openSheet(sheetStock(arg)); break;
     case "advSwap": run(()=>A.advSwap(arg)); break;
@@ -3770,6 +3870,8 @@ function tick(){ tickPerf = performance.now();
   try { if (crewStep(t)) needRender = true; } catch(e){}
   if (gap > 5*MIN && !sheetOpen()) showWelcome(r.inc, gap);
   else if (S.rlShow != null && !sheetOpen() && !document.getElementById("party") && !document.getElementById("richl") && document.visibilityState === "visible"){ const i = S.rlShow; S.rlShow = null; save(); showRichList(i); }
+  else if (felixGiftDue() && !sheetOpen() && !cfm && document.visibilityState === "visible"){ openSheet(sheetFelixGift(1), true); }
+  else if (S.seenNew !== WHATS_NEW[0].id && !sheetOpen() && !cfm && document.visibilityState === "visible"){ openSheet(sheetWhatsNew(), true); }
   else if (S.offNotes && S.offNotes.length && !sheetOpen() && !cfm && document.visibilityState === "visible"){ const x = S.offNotes.shift(); save(); cfm = {act:"close", arg:"", info:x}; if (!sheetFn) sheetFn = () => null; drawSheet(); }
   else if (S.fixNote && !sheetOpen() && !cfm && document.visibilityState === "visible"){ const x = S.fixNote; S.fixNote = null; save(); cfm = {act:"close", arg:"", info:{e:"🛠️", t:"Sorry about that", sub:"A bug paid your Retail Stores way too much", l:[["Taken back",money(x)],["Net worth now",nwMoney(netWorth())]], n:"For a few minutes, an update made your Retail Stores earn like a trillion-dollar company. We took back what the bug added. Everything you earned normally, and everything you own, stays put.", yes:"Got it"}}; if (!sheetFn) sheetFn = () => null; drawSheet(); }
   else if (S.rkNote && !sheetOpen() && !cfm && !document.getElementById("party") && !document.getElementById("rknote") && document.visibilityState === "visible"){ const x = S.rkNote; S.rkNote = null; save();
