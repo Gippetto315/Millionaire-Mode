@@ -231,10 +231,10 @@ html.light .btn.bank{background:linear-gradient(180deg,#5fa4f5,#2a6fd0);color:#f
 .lines div b{color:var(--text);font-weight:800}
 .welcome{font:800 13px/1 var(--display);letter-spacing:.2em;color:var(--gold);text-align:center;margin-top:6px}
 .evtext{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0}
-.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:1000;background:linear-gradient(180deg,#2c1a4d,#1c1033);border:1px solid #9b7bff;color:#e6dbff;font-weight:800;font-size:19px;line-height:1.4;padding:22px 24px;min-height:84px;border-width:2px;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.65),0 0 26px rgba(155,123,255,.25);display:flex;align-items:center;gap:12px;width:min(94vw,480px);max-width:calc(100% - 16px);text-align:left;animation:drop .3s cubic-bezier(.2,1.4,.4,1)}
+.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:1000;background:linear-gradient(180deg,#2a2210,#1b160a);border:1px solid var(--gold-deep);color:var(--gold);font-weight:800;font-size:19px;line-height:1.4;padding:22px 24px;min-height:84px;border-width:2px;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.65);display:flex;align-items:center;gap:12px;width:min(94vw,480px);max-width:calc(100% - 16px);text-align:left;animation:drop .3s cubic-bezier(.2,1.4,.4,1)}
 .toast.em{background:linear-gradient(180deg,#0f2a1e,#0a1b13);border-color:var(--em-deep);color:#5ff0b0}
-.brand,[data-live="nw"]{transition:filter .4s ease}
-body.hsfl .brand,body.hsfl [data-live="nw"]{filter:hue-rotate(225deg) saturate(1.5) brightness(1.1)}
+.brand,.help,[data-live="nw"]{transition:filter .4s ease}
+body.hsfl .brand,body.hsfl .help,body.hsfl [data-live="nw"]{filter:hue-rotate(225deg) saturate(1.5) brightness(1.1)}
 .ach{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .ach div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:3px}
 .ach div b{font-size:13.5px}
@@ -907,7 +907,7 @@ function wob(id,t){const h=(t+MO())/H,p1=8+r01(id,"p1")*20,p2=2+r01(id,"p2")*5;r
 let S;
 /* What's new: add one entry per hike, newest first. Players see every entry they haven't seen, once, and must tap Okay. */
 const WHATS_NEW = [
-  {id:"2026-12-07b", items:[["🏰","Luxury pays off now","Every kind of property grows in value at its own pace, and luxury grows fastest. Low rent, big gains."],["📝","Leases","Tenants sign leases now. Homes renew every year at the going rate. Commercial tenants sign for 3 to 7 years with a raise each year."],["💜","New look for alerts","Alerts are bigger and purple. Work a shift and watch your net worth light up."]]},
+  {id:"2026-12-07b", items:[["🏰","Luxury pays off now","Every kind of property grows in value at its own pace, and luxury grows fastest. Low rent, big gains."],["📝","Leases","Tenants sign leases now. Homes renew every year at the going rate. Commercial tenants sign for 3 to 10 years with a raise each year."],["🔔","Bigger alerts","Alerts are bigger and sit at the top. Work a shift and watch your net worth light up."]]},
   {id:"2026-12-07a", items:[["📈","Longer stock history","Stock charts now go back 30 days, plus All for everything the game has kept."],["🏦","Loan fixes","The 30-minute payoff no longer takes the hourly payment too, and you can pay its next payment early."]]},
   {id:"2026-12-06e", items:[["🏢","12 new billion-dollar businesses","From a $12.9B Luxury Fashion House to a $28.9B Hospital Network."]]},
   {id:"2026-12-06d", items:[
@@ -1370,9 +1370,9 @@ const mortCap = () => 4*Math.max(0,netWorth());
 const OCC_BLK = 8*H;
 function occAt(p,t){ return Math.max(.05, Math.min(1, (p.cond==null?100:p.cond)/100)); }
 function occHours(p,a,b){ let h=0, t=a; while (t<b){ const e=Math.min(b,(Math.floor(t/OCC_BLK)+1)*OCC_BLK); h += occAt(p,t)*(e-t)/H; t=e; } return h; }
-/* Leases: rent locks when a tenant signs. Housing and land renew yearly at market; commercial runs 3-7 years with 3% raises each year; vacation follows the market nightly. */
+/* Leases: rent locks when a tenant signs. Housing and land renew yearly at market; commercial runs 3-10 years with 3% raises each year; vacation follows the market nightly. */
 const LEASE_Y = 12*H;
-const leaseYrs = p => (PROPM[p.type]||{}).c === "Commercial" ? 3 + Math.floor(Math.random()*5) : 1;
+const leaseYrs = p => (PROPM[p.type]||{}).c === "Commercial" ? 3 + Math.floor(Math.random()*8) : 1;
 function leaseV(p,t){ t = t||Date.now(); if (!p.uid || !p.rented || (PROPM[p.type]||{}).c === "Vacation") return propVal(p,t);
   const now = t <= Date.now() + 1000; let L = p.lease;
   if (!L){ L = {at:t, v:propVal(p,t), y:leaseYrs(p)}; if (now) p.lease = L; }
@@ -2649,7 +2649,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796627837";
+const BUILD = "1796628013";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
