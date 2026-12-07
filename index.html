@@ -232,7 +232,10 @@ html.light .btn.bank{background:linear-gradient(180deg,#5fa4f5,#2a6fd0);color:#f
 .welcome{font:800 13px/1 var(--display);letter-spacing:.2em;color:var(--gold);text-align:center;margin-top:6px}
 .evtext{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0}
 .toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:1000;background:linear-gradient(180deg,#2a2210,#1b160a);border:1px solid var(--gold-deep);color:var(--gold);font-weight:800;font-size:19px;line-height:1.4;padding:22px 24px;min-height:84px;border-width:2px;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.65);display:flex;align-items:center;gap:12px;width:min(94vw,480px);max-width:calc(100% - 16px);text-align:left;animation:drop .3s cubic-bezier(.2,1.4,.4,1)}
-.toast.em{background:linear-gradient(180deg,#0f2a1e,#0a1b13);border-color:var(--em-deep);color:#5ff0b0}
+.toast.c-g{background:linear-gradient(180deg,#0f2a1e,#0a1b13);border-color:var(--em-deep);color:#5ff0b0}
+.toast.c-r{background:linear-gradient(180deg,#2e1014,#1d0a0d);border-color:#c0434f;color:#ff8a94}
+.toast.c-b{background:linear-gradient(180deg,#0f1d33,#0a1322);border-color:#3f7fd6;color:#8cc4ff}
+.toast.c-p{background:linear-gradient(180deg,#2c1a4d,#1c1033);border-color:#9b7bff;color:#e6dbff}
 .brand,.help,[data-live="nw"]{transition:filter .4s ease}
 body.hsfl .brand,body.hsfl .help,body.hsfl [data-live="nw"]{animation:hscyc 2.8s ease-in-out}
 @keyframes hscyc{0%{filter:hue-rotate(0deg) saturate(1) brightness(1)}8%{filter:hue-rotate(80deg) saturate(1.5) brightness(1.1)}24%{filter:hue-rotate(105deg) saturate(1.5) brightness(1.1)}46%{filter:hue-rotate(170deg) saturate(1.5) brightness(1.1)}68%{filter:hue-rotate(225deg) saturate(1.5) brightness(1.1)}90%{filter:hue-rotate(310deg) saturate(1.8) brightness(1.05)}100%{filter:hue-rotate(360deg) saturate(1) brightness(1)}}
@@ -706,6 +709,15 @@ const ITEMS = [
   {id:"jetski",c:"veh",g:3,hx:1.75,n:"Jet Ski",e:"🌊",t:2,base:14000,a:-0.0003,carry:.00014},
   {id:"wagon",c:"veh",g:3,vb:3,n:"Vintage Station Wagon",e:"🚙",t:2,base:15000,a:.0003,carry:.0001},
   {id:"sportbike",c:"veh",g:3,hx:1.75,n:"Sport Motorcycle",e:"🏍️",t:3,base:22000,a:-0.0002,carry:.00013},
+{id:"naked",c:"veh",g:2,hx:1.75,n:"Naked Street Bike",e:"🏍️",t:2,base:9800,a:-0.0003,carry:0.00013},
+{id:"midtour",c:"veh",g:3,hx:1.75,n:"Middleweight Touring Bike",e:"🏍️",t:2,base:15200,a:-0.0002,carry:0.00013},
+{id:"bagger",c:"veh",g:3,hx:1.75,n:"Grand Touring Bagger",e:"🏍️",t:3,base:38500,a:-0.0002,carry:0.00013},
+{id:"luxtour",c:"veh",g:4,hx:1.75,n:"Luxury Touring Motorcycle",e:"🏍️",t:3,base:44000,a:-0.00018,carry:0.00013},
+{id:"superbike",c:"veh",g:4,hx:1.75,n:"Italian Superbike",e:"🏍️",t:3,base:49000,a:-0.00015,carry:0.00013},
+{id:"chopper",c:"veh",g:4,hx:1.75,n:"Custom Chopper",e:"🏍️",t:4,base:68000,a:0.0,carry:0.00013},
+{id:"hypersport",c:"veh",g:5,hx:1.75,n:"Limited Hypersport Motorcycle",e:"🏍️",t:4,base:112000,a:0.0001,carry:0.00013},
+{id:"vintmoto",c:"veh",g:5,hx:1.75,n:"Vintage Collector Motorcycle",e:"🏍️",t:5,base:145000,a:0.0004,carry:0.00013},
+{id:"carbonsb",c:"veh",g:6,hx:1.75,n:"Carbon Special Edition Superbike",e:"🏍️",t:5,base:230000,a:0.0002,carry:0.00013},
   {id:"crossover",c:"veh",g:3,vb:3,n:"Midsize Crossover",e:"🚙",t:3,base:38000,a:-0.0002,carry:.00012},
   {id:"pontoon",c:"veh",g:3,vb:3,n:"Pontoon Boat",e:"⛵",t:3,base:36000,a:-0.0002,carry:.00018},
   {id:"evsedan",c:"veh",g:4,vb:3,n:"Electric Sedan",e:"🚘",t:3,base:45000,a:-0.00025,carry:.0001},
@@ -796,12 +808,237 @@ const ITEMS = [
   {id:"ball",c:"col",n:"Signed Baseball",e:"⚾",t:0,base:400,a:.0002,carry:0,hidden:true},
   {id:"comic",c:"col",n:"Vintage Comic #1",e:"📕",t:1,base:1200,a:.0004,carry:0,hidden:true},
   {id:"kicks",c:"col",n:"Rare Sneakers",e:"👟",t:1,base:2500,a:.0001,carry:0,hidden:true},
-  {id:"diver",c:"col",n:"Steel Diver Watch",e:"⌚",t:2,base:8000,a:.0004,carry:0,set:"watch"},
-  {id:"chrono",c:"col",n:"Gold Chronograph",e:"⏱️",t:3,base:40000,a:.0004,carry:0,set:"watch"},
-  {id:"tourb",c:"col",n:"Platinum Tourbillon",e:"💎",t:5,base:400000,a:.0004,carry:0,set:"watch"},
-  {id:"paint",c:"col",n:"Abstract Painting",e:"🖼️",t:6,base:900000,a:.0005,carry:0},
-  {id:"fossil",c:"col",n:"T-Rex Fossil",e:"🦖",t:7,base:5e6,a:.0003,carry:0},
-  {id:"storage",c:"col",n:"Storage Unit Find",e:"📦",t:99,base:1,a:0,carry:0,hidden:true}
+  {id:"diver",c:"col",n:"Rolex Submariner",e:"⌚",t:2,base:10500,a:.0004,carry:0,set:"watch"},
+  {id:"chrono",c:"col",n:"Rolex Daytona",e:"⏱️",t:3,base:30000,a:.0004,carry:0,set:"watch"},
+  {id:"tourb",c:"col",n:"Patek Philippe Nautilus 5711",e:"⌚",t:4,base:130000,a:.0004,carry:0,set:"watch"},
+  {id:"paint",c:"col",n:"Andy Warhol 'Campbell's Soup I' screenprint set",e:"🖼️",t:6,base:900000,a:.0005,carry:0},
+  {id:"fossil",c:"col",n:"Triceratops skeleton",e:"🦖",t:7,base:7.7e6,a:.0003,carry:0},
+  {id:"storage",c:"col",n:"Storage Unit Find",e:"📦",t:99,base:1,a:0,carry:0,hidden:true},
+  /* real collectibles: real names, priced off real sales and auction records */
+  {id:"r-jeterball",c:"col",cat:"sig",n:"Derek Jeter signed baseball",e:"⚾",t:1,base:600,a:0.0002,carry:0,real:1},
+  {id:"r-griffeyrc",c:"col",cat:"sig",n:"Ken Griffey Jr. 1989 Upper Deck rookie, PSA 10",e:"🃏",t:1,base:2500,a:0.0003,carry:0,real:1},
+  {id:"r-troutrc",c:"col",cat:"sig",n:"Mike Trout 2011 Topps Update rookie, PSA 10",e:"🃏",t:1,base:1500,a:0.0002,carry:0,real:1},
+  {id:"r-clarkball",c:"col",cat:"sig",n:"Caitlin Clark signed basketball",e:"🏀",t:1,base:800,a:0.0002,carry:0,real:1},
+  {id:"r-curryball",c:"col",cat:"sig",n:"Stephen Curry signed basketball",e:"🏀",t:1,base:1500,a:0.0002,carry:0,real:1},
+  {id:"r-shaqball",c:"col",cat:"sig",n:"Shaquille O'Neal signed basketball",e:"🏀",t:1,base:500,a:0.0002,carry:0,real:1},
+  {id:"r-messijersey",c:"col",cat:"sig",n:"Lionel Messi signed jersey",e:"⚽",t:1,base:2500,a:0.0003,carry:0,real:1},
+  {id:"r-ronaldojersey",c:"col",cat:"sig",n:"Cristiano Ronaldo signed jersey",e:"⚽",t:1,base:1500,a:0.0002,carry:0,real:1},
+  {id:"r-peleball",c:"col",cat:"sig",n:"Pelé signed soccer ball",e:"⚽",t:1,base:2500,a:0.0003,carry:0,real:1},
+  {id:"r-montanafb",c:"col",cat:"sig",n:"Joe Montana signed football",e:"🏈",t:1,base:600,a:0.0002,carry:0,real:1},
+  {id:"r-ricefb",c:"col",cat:"sig",n:"Jerry Rice signed football",e:"🏈",t:0,base:350,a:0.0002,carry:0,real:1},
+  {id:"r-peytonhelmet",c:"col",cat:"sig",n:"Peyton Manning signed helmet",e:"🪖",t:1,base:1200,a:0.0002,carry:0,real:1},
+  {id:"r-tysonglove",c:"col",cat:"sig",n:"Mike Tyson signed boxing glove",e:"🥊",t:0,base:450,a:0.0002,carry:0,real:1},
+  {id:"r-serenaball",c:"col",cat:"sig",n:"Serena Williams signed tennis ball",e:"🎾",t:0,base:300,a:0.0002,carry:0,real:1},
+  {id:"r-nicklausflag",c:"col",cat:"sig",n:"Jack Nicklaus signed Masters flag",e:"⛳",t:1,base:900,a:0.0002,carry:0,real:1},
+  {id:"r-ruthgoudey",c:"col",cat:"sig",n:"Babe Ruth 1933 Goudey card, PSA 5",e:"🃏",t:3,base:55000,a:0.0004,carry:0,real:1},
+  {id:"r-jackierc",c:"col",cat:"sig",n:"Jackie Robinson 1948 Leaf rookie, PSA 5",e:"🃏",t:3,base:30000,a:0.0004,carry:0,real:1},
+  {id:"r-aaronrc",c:"col",cat:"sig",n:"Hank Aaron 1954 Topps rookie, PSA 6",e:"🃏",t:2,base:12000,a:0.0003,carry:0,real:1},
+  {id:"r-bradybc",c:"col",cat:"sig",n:"Tom Brady 2000 Bowman Chrome rookie, PSA 10",e:"🃏",t:3,base:25000,a:0.0002,carry:0,real:1},
+  {id:"r-lebrontc",c:"col",cat:"sig",n:"LeBron James 2003 Topps Chrome rookie, PSA 10",e:"🃏",t:3,base:20000,a:0.0002,carry:0,real:1},
+  {id:"r-lukarc",c:"col",cat:"sig",n:"Luka Dončić 2018 Prizm rookie, PSA 10",e:"🃏",t:1,base:600,a:0.0001,carry:0,real:1},
+  {id:"r-mahomesrc",c:"col",cat:"sig",n:"Patrick Mahomes 2017 Prizm rookie, PSA 10",e:"🃏",t:1,base:1500,a:0.0001,carry:0,real:1},
+  {id:"r-ohtanirc",c:"col",cat:"sig",n:"Shohei Ohtani 2018 Topps Chrome rookie, PSA 10",e:"🃏",t:1,base:600,a:0.0002,carry:0,real:1},
+  {id:"r-gretzkyjersey",c:"col",cat:"sig",n:"Wayne Gretzky signed jersey",e:"🏒",t:1,base:1200,a:0.0002,carry:0,real:1},
+  {id:"r-birdball",c:"col",cat:"sig",n:"Larry Bird signed basketball",e:"🏀",t:1,base:700,a:0.0002,carry:0,real:1},
+  {id:"r-magicball",c:"col",cat:"sig",n:"Magic Johnson signed basketball",e:"🏀",t:1,base:500,a:0.0002,carry:0,real:1},
+  {id:"r-aliphoto",c:"col",cat:"sig",n:"Muhammad Ali signed photo",e:"🥊",t:1,base:1800,a:0.0003,carry:0,real:1},
+  {id:"r-gehrigball",c:"col",cat:"sig",n:"Lou Gehrig signed baseball",e:"⚾",t:4,base:75000,a:0.0004,carry:0,real:1},
+  {id:"r-cobbball",c:"col",cat:"sig",n:"Ty Cobb signed baseball",e:"⚾",t:3,base:60000,a:0.0004,carry:0,real:1},
+  {id:"r-eaglesring",c:"col",cat:"sig",n:"Eagles Super Bowl LII player ring",e:"💍",t:3,base:45000,a:0.0003,carry:0,real:1},
+  {id:"r-koberefractor",c:"col",cat:"sig",n:"Kobe Bryant 1996 Topps Chrome Refractor rookie, PSA 10",e:"🃏",t:6,base:1800000,a:0.0004,carry:0,real:1},
+  {id:"r-mjkobelogo",c:"col",cat:"sig",u:1,n:"Michael Jordan & Kobe Bryant dual Logoman autograph 1/1",e:"🃏",t:7,base:12932000,a:0.0004,carry:0,real:1},
+  {id:"r-troutsuper",c:"col",cat:"sig",u:1,n:"Mike Trout 2009 Bowman Chrome Superfractor autograph 1/1",e:"🃏",t:6,base:3936000,a:0.0003,carry:0,real:1},
+  {id:"r-asm129",c:"col",cat:"comic",n:"Amazing Spider-Man #129, CGC 9.8",e:"🕷️",t:3,base:30000,a:0.0003,carry:0,real:1},
+  {id:"r-nm98",c:"col",cat:"comic",n:"New Mutants #98, CGC 9.8",e:"📕",t:1,base:2000,a:0.0002,carry:0,real:1},
+  {id:"r-gsxm1",c:"col",cat:"comic",n:"Giant-Size X-Men #1, CGC 9.6",e:"📘",t:3,base:20000,a:0.0003,carry:0,real:1},
+  {id:"r-ff1",c:"col",cat:"comic",n:"Fantastic Four #1, CGC 9.2",e:"📙",t:6,base:1500000,a:0.0004,carry:0,real:1},
+  {id:"r-tos39",c:"col",cat:"comic",n:"Tales of Suspense #39, CGC 9.0",e:"📗",t:4,base:150000,a:0.0004,carry:0,real:1},
+  {id:"r-tmnt1",c:"col",cat:"comic",n:"Teenage Mutant Ninja Turtles #1 (1984), CGC 9.8",e:"🐢",t:3,base:45000,a:0.0003,carry:0,real:1},
+  {id:"r-twd1",c:"col",cat:"comic",n:"The Walking Dead #1, CGC 9.8",e:"🧟",t:1,base:2500,a:0.0002,carry:0,real:1},
+  {id:"r-harley",c:"col",cat:"comic",n:"Batman Adventures #12, CGC 9.8",e:"🃏",t:2,base:3000,a:0.0003,carry:0,real:1},
+  {id:"r-spawn1",c:"col",cat:"comic",n:"Spawn #1, CGC 9.8",e:"📕",t:0,base:150,a:0.0001,carry:0,real:1},
+  {id:"r-capam1",c:"col",cat:"comic",u:1,n:"Captain America Comics #1, CGC 9.4",e:"🛡️",t:6,base:3120000,a:0.0004,carry:0,real:1},
+  {id:"r-marvel1",c:"col",cat:"comic",u:1,n:"Marvel Comics #1 (1939), CGC 9.4",e:"📙",t:6,base:2400000,a:0.0004,carry:0,real:1},
+  {id:"r-panda",c:"col",cat:"kicks",n:"Nike Dunk Low 'Panda'",e:"👟",t:0,base:120,a:-0.0001,carry:0,real:1},
+  {id:"r-blackcat",c:"col",cat:"kicks",n:"Air Jordan 4 'Black Cat'",e:"👟",t:0,base:450,a:0,carry:0,real:1},
+  {id:"r-sbparis",c:"col",cat:"kicks",n:"Nike SB Dunk Low 'Paris'",e:"👟",t:3,base:15000,a:0.0003,carry:0,real:1},
+  {id:"r-concord",c:"col",cat:"kicks",n:"Air Jordan 11 'Concord'",e:"👟",t:0,base:300,a:0,carry:0,real:1},
+  {id:"r-diorj1",c:"col",cat:"kicks",n:"Dior x Air Jordan 1 High",e:"👟",t:2,base:6500,a:0.0001,carry:0,real:1},
+  {id:"r-chi2015",c:"col",cat:"kicks",n:"Air Jordan 1 'Chicago' (2015), unworn",e:"👟",t:1,base:1200,a:0.0001,carry:0,real:1},
+  {id:"r-redoctober",c:"col",cat:"kicks",n:"Nike Air Yeezy 2 'Red October'",e:"👟",t:2,base:4500,a:0.0001,carry:0,real:1},
+  {id:"r-mag2011",c:"col",cat:"kicks",n:"Nike MAG (2011)",e:"👟",t:3,base:15000,a:0.0002,carry:0,real:1},
+  {id:"r-mj85game",c:"col",cat:"kicks",n:"Michael Jordan's game-worn 1985 Air Jordan 1s",e:"👟",t:5,base:560000,a:0.0004,carry:0,real:1},
+  {id:"r-kawscomp",c:"col",cat:"art",n:"KAWS 'Companion' vinyl figure",e:"🧸",t:1,base:800,a:0.0001,carry:0,real:1},
+  {id:"r-mrbw",c:"col",cat:"art",n:"Mr. Brainwash signed print",e:"🎨",t:1,base:1500,a:0,carry:0,real:1},
+  {id:"r-obey",c:"col",cat:"art",n:"Shepard Fairey signed 'Obey Giant' print",e:"🎨",t:1,base:600,a:0.0001,carry:0,real:1},
+  {id:"r-murakami",c:"col",cat:"art",n:"Takashi Murakami signed 'Flower' print",e:"🌸",t:2,base:3000,a:0.0002,carry:0,real:1},
+  {id:"r-kusama",c:"col",cat:"art",n:"Yayoi Kusama signed 'Pumpkin' print",e:"🎃",t:3,base:45000,a:0.0004,carry:0,real:1},
+  {id:"r-warholmprint",c:"col",cat:"art",n:"Andy Warhol signed 'Marilyn' screenprint (1967)",e:"🖼️",t:4,base:220000,a:0.0004,carry:0,real:1},
+  {id:"r-lichtenstein",c:"col",cat:"art",n:"Roy Lichtenstein signed print",e:"🎨",t:3,base:40000,a:0.0003,carry:0,real:1},
+  {id:"r-hirstspot",c:"col",cat:"art",n:"Damien Hirst signed spot print",e:"🎨",t:2,base:8000,a:0.0001,carry:0,real:1},
+  {id:"r-chagall",c:"col",cat:"art",n:"Marc Chagall signed lithograph",e:"🎨",t:2,base:12000,a:0.0002,carry:0,real:1},
+  {id:"r-miro",c:"col",cat:"art",n:"Joan Miró signed lithograph",e:"🎨",t:2,base:8000,a:0.0002,carry:0,real:1},
+  {id:"r-matisse",c:"col",cat:"art",n:"Henri Matisse signed lithograph",e:"🎨",t:3,base:15000,a:0.0003,carry:0,real:1},
+  {id:"r-hockney",c:"col",cat:"art",n:"David Hockney signed iPad print",e:"🖌️",t:3,base:30000,a:0.0003,carry:0,real:1},
+  {id:"r-flowerthrower",c:"col",cat:"art",n:"Banksy signed 'Flower Thrower' print",e:"💐",t:4,base:90000,a:0.0004,carry:0,real:1},
+  {id:"r-kawsalbum",c:"col",cat:"art",u:1,n:"KAWS 'The Kaws Album' painting",e:"🖼️",t:7,base:14800000,a:0.0004,carry:0,real:1},
+  {id:"r-rabbit",c:"col",cat:"art",u:1,n:"Jeff Koons 'Rabbit'",e:"🐇",t:8,base:91100000,a:0.0003,carry:0,real:1},
+  {id:"r-femme",c:"col",cat:"art",u:1,n:"Pablo Picasso 'Femme à la montre'",e:"🖼️",t:8,base:139400000,a:0.0004,carry:0,real:1},
+  {id:"r-eightelvis",c:"col",cat:"art",u:1,n:"Andy Warhol 'Eight Elvises'",e:"🖼️",t:8,base:100000000,a:0.0004,carry:0,real:1},
+  {id:"r-seiko",c:"col",cat:"watch",n:"Seiko Prospex diver",e:"⌚",t:1,base:500,a:0,carry:0,real:1},
+  {id:"r-bb58",c:"col",cat:"watch",n:"Tudor Black Bay 58",e:"⌚",t:2,base:4000,a:0.0001,carry:0,real:1},
+  {id:"r-santos",c:"col",cat:"watch",n:"Cartier Santos",e:"⌚",t:2,base:8000,a:0.0001,carry:0,real:1},
+  {id:"r-pepsi",c:"col",cat:"watch",n:"Rolex GMT-Master II 'Pepsi'",e:"⌚",t:3,base:22000,a:0.0002,carry:0,real:1},
+  {id:"r-datejust",c:"col",cat:"watch",n:"Rolex Datejust 41",e:"⌚",t:2,base:11000,a:0.0001,carry:0,real:1},
+  {id:"r-seamaster",c:"col",cat:"watch",n:"Omega Seamaster Diver 300M",e:"⌚",t:2,base:5500,a:0,carry:0,real:1},
+  {id:"r-monaco",c:"col",cat:"watch",n:"TAG Heuer Monaco",e:"⌚",t:2,base:6500,a:0,carry:0,real:1},
+  {id:"r-portugieser",c:"col",cat:"watch",n:"IWC Portugieser Chronograph",e:"⌚",t:2,base:8500,a:0.0001,carry:0,real:1},
+  {id:"r-rm011",c:"col",cat:"watch",n:"Richard Mille RM 011",e:"⌚",t:4,base:200000,a:0.0002,carry:0,real:1},
+  {id:"r-calatrava",c:"col",cat:"watch",n:"Patek Philippe Calatrava",e:"⌚",t:3,base:25000,a:0.0002,carry:0,real:1},
+  {id:"r-lange1",c:"col",cat:"watch",n:"A. Lange & Söhne Lange 1",e:"⌚",t:3,base:40000,a:0.0002,carry:0,real:1},
+  {id:"r-newmandial",c:"col",cat:"watch",n:"Rolex 'Paul Newman' dial Daytona (1960s)",e:"⌚",t:4,base:250000,a:0.0004,carry:0,real:1},
+  {id:"r-p1518",c:"col",cat:"watch",u:1,n:"Patek Philippe 1518 in steel",e:"⌚",t:7,base:11000000,a:0.0004,carry:0,real:1},
+  {id:"r-pandora",c:"col",cat:"gem",n:"Pandora charm bracelet",e:"📿",t:0,base:300,a:0,carry:0,real:1},
+  {id:"r-tiffanyt",c:"col",cat:"gem",n:"Tiffany T bracelet",e:"✨",t:1,base:1700,a:0.0001,carry:0,real:1},
+  {id:"r-hw3ct",c:"col",cat:"gem",n:"Harry Winston 3-carat diamond ring",e:"💍",t:4,base:95000,a:0.0002,carry:0,real:1},
+  {id:"r-serpenti",c:"col",cat:"gem",n:"Bulgari Serpenti necklace",e:"🐍",t:3,base:25000,a:0.0002,carry:0,real:1},
+  {id:"r-studs",c:"col",cat:"gem",n:"1-carat diamond stud earrings",e:"💎",t:2,base:6000,a:0.0001,carry:0,real:1},
+  {id:"r-graffpink",c:"col",cat:"gem",u:1,n:"The Graff Pink diamond",e:"💎",t:8,base:46000000,a:0.0003,carry:0,real:1},
+  {id:"r-oppblue",c:"col",cat:"gem",u:1,n:"The Oppenheimer Blue diamond",e:"💎",t:8,base:57500000,a:0.0003,carry:0,real:1},
+  {id:"r-winstonblue",c:"col",cat:"gem",u:1,n:"The Winston Blue diamond",e:"💎",t:8,base:23800000,a:0.0003,carry:0,real:1},
+  {id:"r-attallah",c:"col",cat:"gem",u:1,n:"Princess Diana's Attallah Cross pendant",e:"✝️",t:4,base:197000,a:0.0004,carry:0,real:1},
+  {id:"r-pkmnred",c:"col",cat:"cards",n:"Sealed Pokémon Red (1998), WATA 9.4",e:"🎮",t:2,base:3000,a:0.0003,carry:0,real:1},
+  {id:"r-smbsealed",c:"col",cat:"cards",n:"Sealed 'Super Mario Bros.' (NES), WATA 9.4 A+",e:"🎮",t:6,base:2000000,a:0.0004,carry:0,real:1},
+  {id:"r-n64",c:"col",cat:"toys",n:"Sealed Nintendo 64 console",e:"🎮",t:1,base:1500,a:0.0002,carry:0,real:1},
+  {id:"r-mac128",c:"col",cat:"toys",n:"Working Apple Macintosh 128K (1984)",e:"🖥️",t:2,base:3000,a:0.0002,carry:0,real:1},
+  {id:"r-ipod1",c:"col",cat:"toys",n:"Factory-sealed first iPod (2001)",e:"🎧",t:3,base:25000,a:0.0003,carry:0,real:1},
+  {id:"r-c64",c:"col",cat:"toys",n:"Boxed Commodore 64",e:"⌨️",t:0,base:400,a:0.0001,carry:0,real:1},
+  {id:"r-luke12",c:"col",cat:"toys",n:"1978 Star Wars Luke Skywalker figure, 12-back carded",e:"🧸",t:2,base:3500,a:0.0003,carry:0,real:1},
+  {id:"r-bobaproto",c:"col",cat:"toys",n:"1979 rocket-firing Boba Fett prototype",e:"🚀",t:4,base:236000,a:0.0004,carry:0,real:1},
+  {id:"r-barbie59",c:"col",cat:"toys",n:"Original 1959 Barbie in box",e:"👱‍♀️",t:3,base:20000,a:0.0003,carry:0,real:1},
+  {id:"r-beachbomb",c:"col",cat:"toys",n:"1969 Hot Wheels Pink Beach Bomb prototype",e:"🚐",t:4,base:150000,a:0.0004,carry:0,real:1},
+  {id:"r-legofalcon",c:"col",cat:"toys",n:"Sealed LEGO Millennium Falcon UCS 10179",e:"🧱",t:2,base:5000,a:0.0003,carry:0,real:1},
+  {id:"r-butcher",c:"col",cat:"music",n:"Beatles 'Yesterday and Today' Butcher cover, first state",e:"💿",t:3,base:30000,a:0.0004,carry:0,real:1},
+  {id:"r-sun209",c:"col",cat:"music",n:"Elvis Presley 'That's All Right' Sun 78 (1954)",e:"💿",t:2,base:3000,a:0.0003,carry:0,real:1},
+  {id:"r-freewheelin",c:"col",cat:"music",n:"Bob Dylan 'Freewheelin'' stereo with the pulled tracks",e:"💿",t:3,base:35000,a:0.0004,carry:0,real:1},
+  {id:"r-folklore",c:"col",cat:"music",n:"Taylor Swift signed 'Folklore' vinyl",e:"💿",t:1,base:1500,a:0.0002,carry:0,real:1},
+  {id:"r-mockingbird",c:"col",cat:"books",n:"Signed first-edition 'To Kill a Mockingbird'",e:"📖",t:3,base:25000,a:0.0003,carry:0,real:1},
+  {id:"r-catcher",c:"col",cat:"books",n:"First-edition 'The Catcher in the Rye'",e:"📖",t:3,base:20000,a:0.0003,carry:0,real:1},
+  {id:"r-lotr",c:"col",cat:"books",n:"First-edition 'The Lord of the Rings' (3 volumes)",e:"📚",t:3,base:40000,a:0.0003,carry:0,real:1},
+  {id:"r-mobydick",c:"col",cat:"books",n:"First-edition 'The Whale' ('Moby-Dick')",e:"🐋",t:3,base:60000,a:0.0003,carry:0,real:1},
+  {id:"r-folio",c:"col",cat:"books",n:"Shakespeare First Folio (1623)",e:"📜",t:7,base:9980000,a:0.0003,carry:0,real:1},
+  {id:"r-origin",c:"col",cat:"books",n:"First-edition 'On the Origin of Species'",e:"📖",t:4,base:250000,a:0.0003,carry:0,real:1},
+  {id:"r-catinhat",c:"col",cat:"books",n:"First-printing 'The Cat in the Hat'",e:"🎩",t:2,base:10000,a:0.0002,carry:0,real:1},
+  {id:"r-burst59",c:"col",cat:"music",n:"1959 Gibson Les Paul Standard",e:"🎸",t:5,base:400000,a:0.0004,carry:0,real:1},
+  {id:"r-strat54",c:"col",cat:"music",n:"1954 Fender Stratocaster",e:"🎸",t:4,base:100000,a:0.0003,carry:0,real:1},
+  {id:"r-blackie",c:"col",cat:"music",u:1,n:"Eric Clapton's 'Blackie' Stratocaster",e:"🎸",t:5,base:959500,a:0.0004,carry:0,real:1},
+  {id:"r-tiger",c:"col",cat:"music",u:1,n:"Jerry Garcia's 'Tiger' guitar",e:"🎸",t:7,base:11560000,a:0.0004,carry:0,real:1},
+  {id:"r-travolta",c:"col",cat:"celeb",u:1,n:"Princess Diana's 'Travolta dress'",e:"👗",t:6,base:1100000,a:0.0004,carry:0,real:1},
+  {id:"r-thrillerjacket",c:"col",cat:"celeb",u:1,n:"Michael Jackson's 'Thriller' jacket",e:"🧥",t:6,base:1800000,a:0.0004,carry:0,real:1},
+  {id:"r-mjglove",c:"col",cat:"celeb",u:1,n:"Michael Jackson's crystal glove",e:"🧤",t:5,base:350000,a:0.0004,carry:0,real:1},
+  {id:"r-jobscard",c:"col",cat:"celeb",n:"Steve Jobs signed business card",e:"💼",t:2,base:10000,a:0.0003,carry:0,real:1},
+  {id:"r-moonflag",c:"col",cat:"space",n:"Small U.S. flag flown to the Moon (Apollo 15)",e:"🇺🇸",t:3,base:30000,a:0.0003,carry:0,real:1},
+  {id:"r-fukang",c:"col",cat:"space",n:"Fukang pallasite meteorite slice",e:"☄️",t:2,base:8000,a:0.0002,carry:0,real:1},
+  {id:"r-lunarmet",c:"col",cat:"space",n:"Lunar meteorite slice",e:"🌑",t:2,base:4000,a:0.0002,carry:0,real:1},
+  {id:"r-marsmet",c:"col",cat:"space",n:"Mars meteorite slice",e:"🔴",t:2,base:3000,a:0.0002,carry:0,real:1},
+  {id:"r-sauropod",c:"col",cat:"space",n:"Sauropod vertebra fossil",e:"🦴",t:2,base:6000,a:0.0002,carry:0,real:1},
+  {id:"r-meg",c:"col",cat:"space",n:"6-inch megalodon tooth",e:"🦈",t:1,base:2500,a:0.0002,carry:0,real:1},
+  {id:"r-trihorn",c:"col",cat:"space",n:"Triceratops horn",e:"🦏",t:3,base:40000,a:0.0003,carry:0,real:1},
+  {id:"r-mammoth",c:"col",cat:"space",n:"Woolly mammoth tusk",e:"🐘",t:3,base:25000,a:0.0003,carry:0,real:1},
+  {id:"r-doubleeagle",c:"col",cat:"coins",u:1,n:"1933 Double Eagle gold coin",e:"🪙",t:7,base:18872250,a:0.0004,carry:0,real:1},
+  {id:"r-dollar1804",c:"col",cat:"coins",n:"1804 silver dollar",e:"🪙",t:7,base:7680000,a:0.0004,carry:0,real:1},
+  {id:"r-brasher",c:"col",cat:"coins",u:1,n:"Brasher Doubloon (1787)",e:"🪙",t:7,base:9360000,a:0.0004,carry:0,real:1},
+  {id:"r-nickel1913",c:"col",cat:"coins",n:"1913 Liberty Head nickel",e:"🪙",t:7,base:4560000,a:0.0004,carry:0,real:1},
+  {id:"r-morgan93s",c:"col",cat:"coins",n:"1893-S Morgan silver dollar",e:"🪙",t:2,base:6000,a:0.0003,carry:0,real:1},
+  {id:"r-goldeagle",c:"col",cat:"coins",n:"1-ounce American Gold Eagle coin",e:"🪙",t:2,base:4200,a:0.0002,carry:0,real:1},
+  {id:"r-jenny",c:"col",cat:"coins",n:"Inverted Jenny stamp",e:"📮",t:6,base:1590000,a:0.0004,carry:0,real:1},
+  {id:"r-magenta",c:"col",cat:"coins",u:1,n:"British Guiana 1c Magenta stamp",e:"📮",t:7,base:8307000,a:0.0004,carry:0,real:1},
+  {id:"r-alhambra",c:"col",cat:"gem",n:"Van Cleef & Arpels Vintage Alhambra necklace",e:"📿",t:2,base:5500,a:.0002,carry:0,real:1},
+  {id:"r-lovebrace",c:"col",cat:"gem",n:"Cartier Love bracelet",e:"✨",t:2,base:7200,a:.0002,carry:0,real:1},
+  {id:"r-tiffany2ct",c:"col",cat:"gem",n:"Tiffany & Co. 2-carat diamond engagement ring",e:"💍",t:3,base:42000,a:.0001,carry:0,real:1},
+  {id:"r-peregrina",c:"col",cat:"gem",u:1,n:"Elizabeth Taylor's La Peregrina pearl necklace",e:"📿",t:7,base:11800000,a:.0004,carry:0,real:1},
+  {id:"r-pinkstar",c:"col",cat:"gem",u:1,n:"The Pink Star diamond (59.6 carats)",e:"💎",t:8,base:71200000,a:.0003,carry:0,real:1},
+  {id:"r-judgeball",c:"col",cat:"sig",n:"Aaron Judge signed baseball",e:"⚾",t:0,base:450,a:0.0002,carry:0,real:1},
+  {id:"r-hurtsfb",c:"col",cat:"sig",n:"Jalen Hurts signed football",e:"🏈",t:0,base:400,a:0.0002,carry:0,real:1},
+  {id:"r-gretzkypuck",c:"col",cat:"sig",n:"Wayne Gretzky signed puck",e:"🏒",t:0,base:450,a:0.0002,carry:0,real:1},
+  {id:"r-skenesrc",c:"col",cat:"sig",n:"Paul Skenes 2024 Topps Chrome rookie card",e:"🃏",t:0,base:250,a:-0.0001,carry:0,real:1},
+  {id:"r-wembyrc",c:"col",cat:"sig",n:"Victor Wembanyama 2023 Prizm rookie card",e:"🃏",t:0,base:300,a:-0.0001,carry:0,real:1},
+  {id:"r-nevermind",c:"col",cat:"music",n:"First-press Nirvana 'Nevermind' vinyl (1991)",e:"💿",t:0,base:400,a:0.0003,carry:0,real:1},
+  {id:"r-meteor",c:"col",cat:"space",n:"Sikhote-Alin meteorite fragment",e:"☄️",t:0,base:350,a:0.0001,carry:0,real:1},
+  {id:"r-mahomesfb",c:"col",cat:"sig",n:"Patrick Mahomes signed football",e:"🏈",t:1,base:900,a:0.0002,carry:0,real:1},
+  {id:"r-ohtaniball",c:"col",cat:"sig",n:"Shohei Ohtani signed baseball",e:"⚾",t:1,base:1200,a:0.0003,carry:0,real:1},
+  {id:"r-travisaj1",c:"col",cat:"kicks",n:"Travis Scott x Air Jordan 1 High",e:"👟",t:1,base:1500,a:-0.0001,carry:0,real:1},
+  {id:"r-charunl",c:"col",cat:"cards",n:"Base Set Charizard (unlimited), PSA 9",e:"🔥",t:1,base:1800,a:0.0003,carry:0,real:1},
+  {id:"r-bradyfb",c:"col",cat:"sig",n:"Tom Brady signed football",e:"🏈",t:1,base:2200,a:0.0002,carry:0,real:1},
+  {id:"r-mantleball",c:"col",cat:"sig",n:"Mickey Mantle signed baseball",e:"⚾",t:1,base:2500,a:0.0003,carry:0,real:1},
+  {id:"r-asm300",c:"col",cat:"comic",n:"Amazing Spider-Man #300, CGC 9.8",e:"🕷️",t:1,base:2500,a:0.0003,carry:0,real:1},
+  {id:"r-gameboy",c:"col",cat:"toys",n:"Factory-sealed original Game Boy (1989)",e:"🎮",t:1,base:2500,a:0.0003,carry:0,real:1},
+  {id:"r-kobejersey",c:"col",cat:"sig",n:"Kobe Bryant signed Lakers jersey",e:"👕",t:2,base:2800,a:0.0003,carry:0,real:1},
+  {id:"r-tigerflag",c:"col",cat:"sig",n:"Tiger Woods signed Masters flag",e:"⛳",t:2,base:3000,a:0.0002,carry:0,real:1},
+  {id:"r-lebronball",c:"col",cat:"sig",n:"LeBron James signed basketball",e:"🏀",t:2,base:3500,a:0.0002,carry:0,real:1},
+  {id:"r-elvisphoto",c:"col",cat:"celeb",n:"Elvis Presley signed photo",e:"🎤",t:2,base:4000,a:0.0003,carry:0,real:1},
+  {id:"r-aliglove",c:"col",cat:"sig",n:"Muhammad Ali signed boxing glove",e:"🥊",t:2,base:4000,a:0.0003,carry:0,real:1},
+  {id:"r-offwhite",c:"col",cat:"kicks",n:"Off-White x Air Jordan 1 'Chicago'",e:"👟",t:2,base:4500,a:0,carry:0,real:1},
+  {id:"r-mjball",c:"col",cat:"sig",n:"Michael Jordan signed basketball",e:"🏀",t:2,base:4500,a:0.0003,carry:0,real:1},
+  {id:"r-thriller",c:"col",cat:"music",n:"Michael Jackson signed 'Thriller' LP",e:"💿",t:2,base:6500,a:0.0003,carry:0,real:1},
+  {id:"r-dali",c:"col",cat:"art",n:"Salvador Dalí signed lithograph",e:"🎨",t:2,base:6000,a:0.0002,carry:0,real:1},
+  {id:"r-speedy",c:"col",cat:"watch",n:"Omega Speedmaster Moonwatch",e:"⌚",t:2,base:7000,a:0.0001,carry:0,real:1},
+  {id:"r-armstrong",c:"col",cat:"celeb",n:"Neil Armstrong signed photo",e:"🚀",t:2,base:7500,a:0.0003,carry:0,real:1},
+  {id:"r-apollo11",c:"col",cat:"celeb",n:"Apollo 11 crew-signed photo",e:"🚀",t:3,base:18000,a:0.0003,carry:0,real:1},
+  {id:"r-hulk181",c:"col",cat:"comic",n:"Incredible Hulk #181, CGC 9.0",e:"📗",t:3,base:20000,a:0.0003,carry:0,real:1},
+  {id:"r-marilyn",c:"col",cat:"celeb",n:"Marilyn Monroe signed photo",e:"📸",t:3,base:25000,a:0.0003,carry:0,real:1},
+  {id:"r-aj1chicago",c:"col",cat:"kicks",n:"1985 Air Jordan 1 'Chicago', unworn",e:"👟",t:3,base:30000,a:0.0003,carry:0,real:1},
+  {id:"r-einstein",c:"col",cat:"celeb",n:"Albert Einstein signed letter",e:"✉️",t:3,base:35000,a:0.0003,carry:0,real:1},
+  {id:"r-haring",c:"col",cat:"art",n:"Keith Haring signed print",e:"🎨",t:3,base:35000,a:0.0003,carry:0,real:1},
+  {id:"r-royaloak",c:"col",cat:"watch",n:"Audemars Piguet Royal Oak 15500",e:"⌚",t:3,base:38000,a:0.0002,carry:0,real:1},
+  {id:"r-lincoln",c:"col",cat:"celeb",n:"Abraham Lincoln signed document",e:"📜",t:3,base:40000,a:0.0003,carry:0,real:1},
+  {id:"r-airmag",c:"col",cat:"kicks",n:"Nike Air Mag 'Back to the Future' (2016)",e:"👟",t:3,base:60000,a:0.0003,carry:0,real:1},
+  {id:"r-iphone1",c:"col",cat:"toys",n:"Factory-sealed original iPhone (2007)",e:"📱",t:3,base:63000,a:0.0004,carry:0,real:1},
+  {id:"r-hobbit",c:"col",cat:"books",n:"First-edition 'The Hobbit' (1937)",e:"📖",t:4,base:65000,a:0.0003,carry:0,real:1},
+  {id:"r-picasso",c:"col",cat:"art",n:"Pablo Picasso signed lithograph",e:"🎨",t:4,base:75000,a:0.0003,carry:0,real:1},
+  {id:"r-washington",c:"col",cat:"celeb",n:"George Washington signed letter",e:"📜",t:4,base:120000,a:0.0003,carry:0,real:1},
+  {id:"r-mjrookie",c:"col",cat:"sig",n:"Michael Jordan 1986 Fleer rookie card, PSA 10",e:"🃏",t:4,base:120000,a:0.0004,carry:0,real:1},
+  {id:"r-hpfirst",c:"col",cat:"books",n:"First-edition 'Harry Potter and the Philosopher's Stone' (1997)",e:"📖",t:4,base:150000,a:0.0004,carry:0,real:1},
+  {id:"r-ruthball",c:"col",cat:"sig",n:"Babe Ruth signed baseball",e:"⚾",t:4,base:150000,a:0.0004,carry:0,real:1},
+  {id:"r-banksygirl",c:"col",cat:"art",n:"Banksy 'Girl with Balloon' signed print",e:"🎈",t:4,base:150000,a:0.0004,carry:0,real:1},
+  {id:"r-mantle52",c:"col",cat:"sig",n:"Mickey Mantle 1952 Topps card, PSA 6",e:"🃏",t:4,base:188000,a:0.0004,carry:0,real:1},
+  {id:"r-beatles",c:"col",cat:"music",n:"Beatles-signed 'Sgt. Pepper' album, all four",e:"💿",t:4,base:250000,a:0.0004,carry:0,real:1},
+  {id:"r-gatsby",c:"col",cat:"books",n:"First-edition 'The Great Gatsby' with dust jacket",e:"📖",t:4,base:275000,a:0.0003,carry:0,real:1},
+  {id:"r-charizard1",c:"col",cat:"cards",n:"1st Edition Base Set Charizard, PSA 10",e:"🔥",t:5,base:1000000,a:0.0004,carry:0,real:1},
+  {id:"r-moonshoe",c:"col",cat:"kicks",n:"1972 Nike 'Moon Shoe'",e:"👟",t:5,base:437500,a:0.0004,carry:0,real:1},
+  {id:"r-apple1",c:"col",cat:"toys",n:"Working Apple-1 computer (1976)",e:"💻",t:5,base:500000,a:0.0004,carry:0,real:1},
+  {id:"r-xmen1",c:"col",cat:"comic",n:"X-Men #1 (1963), CGC 9.8",e:"📘",t:5,base:807000,a:0.0004,carry:0,real:1},
+  {id:"r-zelda",c:"col",cat:"cards",n:"Sealed 'The Legend of Zelda' (1987), WATA 9.0",e:"🎮",t:5,base:870000,a:0.0004,carry:0,real:1},
+  {id:"r-dylanstrat",c:"col",cat:"music",u:1,n:"Bob Dylan's 1965 Newport electric Stratocaster",e:"🎸",t:5,base:965000,a:0.0004,carry:0,real:1},
+  {id:"r-mario64",c:"col",cat:"cards",n:"Sealed 'Super Mario 64', WATA 9.8 A++",e:"🎮",t:6,base:1560000,a:0.0004,carry:0,real:1},
+  {id:"r-tec27",c:"col",cat:"comic",n:"Detective Comics #27, CGC 7.0",e:"🦇",t:6,base:1740000,a:0.0004,carry:0,real:1},
+  {id:"r-moonbag",c:"col",cat:"space",u:1,n:"Apollo 11 lunar sample bag",e:"🌙",t:6,base:1800000,a:0.0004,carry:0,real:1},
+  {id:"r-yeezyproto",c:"col",cat:"kicks",u:1,n:"Kanye West's Air Yeezy 1 Grammy prototypes",e:"👟",t:6,base:1800000,a:0.0003,carry:0,real:1},
+  {id:"r-bredgame",c:"col",cat:"kicks",u:1,n:"Michael Jordan's 1998 Finals game-worn 'Bred' Jordan 13s",e:"👟",t:6,base:2200000,a:0.0004,carry:0,real:1},
+  {id:"r-batman1",c:"col",cat:"comic",n:"Batman #1, CGC 9.4",e:"🦇",t:6,base:2200000,a:0.0004,carry:0,real:1},
+  {id:"r-godletter",c:"col",cat:"celeb",u:1,n:"Albert Einstein's 'God letter'",e:"✉️",t:6,base:2900000,a:0.0004,carry:0,real:1},
+  {id:"r-mcgwire70",c:"col",cat:"sig",u:1,n:"Mark McGwire's 70th home run ball",e:"⚾",t:6,base:3000000,a:0.0002,carry:0,real:1},
+  {id:"r-bradyrc",c:"col",cat:"sig",n:"Tom Brady 2000 Contenders rookie autograph",e:"🃏",t:6,base:3100000,a:0.0004,carry:0,real:1},
+  {id:"r-af15",c:"col",cat:"comic",n:"Amazing Fantasy #15, CGC 9.6",e:"🕷️",t:6,base:3600000,a:0.0004,carry:0,real:1},
+  {id:"r-gretzkyrc",c:"col",cat:"sig",n:"Wayne Gretzky 1979 O-Pee-Chee rookie, PSA 10",e:"🃏",t:6,base:3750000,a:0.0004,carry:0,real:1},
+  {id:"r-ohtani50",c:"col",cat:"sig",u:1,n:"Shohei Ohtani's 50/50 home run ball",e:"⚾",t:7,base:4390000,a:0.0004,carry:0,real:1},
+  {id:"r-sevenyear",c:"col",cat:"celeb",u:1,n:"Marilyn Monroe's 'Seven Year Itch' white dress",e:"👗",t:7,base:4600000,a:0.0004,carry:0,real:1},
+  {id:"r-lebronrc",c:"col",cat:"sig",n:"LeBron James 2003 Exquisite rookie patch autograph",e:"🃏",t:7,base:5200000,a:0.0004,carry:0,real:1},
+  {id:"r-pikaillus",c:"col",cat:"cards",u:1,n:"Pikachu Illustrator card, PSA 10 (the only one)",e:"⚡",t:7,base:16492000,a:0.0004,carry:0,real:1},
+  {id:"r-superman1",c:"col",cat:"comic",n:"Superman #1, CGC 8.0",e:"📙",t:7,base:5300000,a:0.0004,carry:0,real:1},
+  {id:"r-kobemvp",c:"col",cat:"sig",u:1,n:"Kobe Bryant's 2008 MVP season jersey",e:"👕",t:7,base:5800000,a:0.0004,carry:0,real:1},
+  {id:"r-action1",c:"col",cat:"comic",n:"Action Comics #1, CGC 8.5",e:"📙",t:7,base:6000000,a:0.0004,carry:0,real:1},
+  {id:"r-cobain",c:"col",cat:"music",u:1,n:"Kurt Cobain's MTV Unplugged guitar",e:"🎸",t:7,base:6000000,a:0.0004,carry:0,real:1},
+  {id:"r-wagner",c:"col",cat:"sig",n:"Honus Wagner T206 card",e:"🃏",t:7,base:7250000,a:0.0004,carry:0,real:1},
+  {id:"r-mjfinals",c:"col",cat:"sig",u:1,n:"Michael Jordan's 1998 Finals Game 1 jersey",e:"👕",t:7,base:10100000,a:0.0004,carry:0,real:1},
+  {id:"r-newman",c:"col",cat:"watch",u:1,n:"Paul Newman's own Rolex Daytona",e:"⌚",t:7,base:17800000,a:0.0004,carry:0,real:1},
+  {id:"r-calledshot",c:"col",cat:"sig",u:1,n:"Babe Ruth's 1932 'called shot' World Series jersey",e:"👕",t:8,base:24120000,a:0.0004,carry:0,real:1},
+  {id:"r-lovebin",c:"col",cat:"art",u:1,n:"Banksy 'Love Is in the Bin'",e:"🖼️",t:8,base:25400000,a:0.0004,carry:0,real:1},
+  {id:"r-grandmaster",c:"col",cat:"watch",u:1,n:"Patek Philippe Grandmaster Chime 6300A",e:"⌚",t:8,base:31000000,a:0.0004,carry:0,real:1},
+  {id:"r-rubyslip",c:"col",cat:"celeb",u:1,n:"Dorothy's ruby slippers from 'The Wizard of Oz'",e:"👠",t:8,base:32500000,a:0.0004,carry:0,real:1},
+  {id:"r-basquiat",c:"col",cat:"art",u:1,n:"Jean-Michel Basquiat 'Untitled' (1982)",e:"🎨",t:8,base:110500000,a:0.0005,carry:0,real:1},
+  {id:"r-marilynwarhol",c:"col",cat:"art",u:1,n:"Andy Warhol 'Shot Sage Blue Marilyn'",e:"🖼️",t:8,base:195000000,a:0.0004,carry:0,real:1},
+  {id:"r-salvator",c:"col",cat:"art",u:1,n:"Leonardo da Vinci 'Salvator Mundi'",e:"🖼️",t:8,base:450300000,a:0.0003,carry:0,real:1}
 ];
 /* ---- generated collectibles: hundreds of one-of-a-kind items ---- */
 (function(){
@@ -843,7 +1080,7 @@ const ITEMS = [
     const r = TB[tier], h = r01(id,"v");
     const base = Math.round(r[0]*Math.pow(r[1]/r[0],h)*m);
     const ap = t.a[0] + r01(id,"a")*(t.a[1]-t.a[0]);
-    ITEMS.push({id,c:"col",n:t.name(a,b),e,t:tier,base,a:ap,carry:0,gen:1});
+    ITEMS.push({id,c:"col",n:t.name(a,b),e,t:tier,base,a:ap,carry:0,gen:1,hidden:true}); /* retired: kept only so owned pieces still work */
   })));
 })();
 // insurance, taxes and upkeep per hour (1 hour = 1 game month) as a share of value: ~0.4% cheap rides, 0.7% cars and boats, 0.5% luxury, 0.3% jets and hypercars
@@ -908,6 +1145,7 @@ function wob(id,t){const h=(t+MO())/H,p1=8+r01(id,"p1")*20,p2=2+r01(id,"p2")*5;r
 let S;
 /* What's new: add one entry per hike, newest first. Players see every entry they haven't seen, once, and must tap Okay. */
 const WHATS_NEW = [
+  {id:"2026-12-07d", items:[["🏍️","Motorcycles","Nine bikes, from naked bikes and baggers to hypersports and a carbon superbike."],["💎","Real collectibles","Over 200 real pieces across 13 categories: watches, art, cards, guitars, fossils and more. One-of-a-kind pieces are yours alone once you buy them."],["💼","Bigger side hustles","29 jobs now, all the way up to Moon Base Commander."],["🎨","Colored alerts","Green when money comes in, gold when it goes out, red for debt, blue for loans."]]},
   {id:"2026-12-07c", items:[["🌈","Shift colors","Work a shift and your net worth runs through the colors."]]},
   {id:"2026-12-07b", items:[["🏰","Luxury pays off now","Every kind of property grows in value at its own pace, and luxury grows fastest. Low rent, big gains."],["📝","Leases","Tenants sign leases now. Homes renew every year at the going rate. Commercial tenants sign for 3 to 10 years with a raise each year."],["🔔","Bigger alerts","Alerts are bigger and sit at the top. Work a shift and watch your net worth light up."]]},
   {id:"2026-12-07a", items:[["📈","Longer stock history","Stock charts now go back 30 days, plus All for everything the game has kept."],["🏦","Loan fixes","The 30-minute payoff no longer takes the hourly payment too, and you can pay its next payment early."]]},
@@ -1873,11 +2111,11 @@ const win = t => Math.floor((t||Date.now())/WIN);
 /* price-range filter so a rich player can still shop for a $100K car or a $400K house */
 const RANGES = [["mine","Matched to my wealth",0,Infinity],["u10","Under $10K",0,1e4],["10_50","$10K to $50K",1e4,5e4],["50_250","$50K to $250K",5e4,25e4],["250_1m","$250K to $1M",25e4,1e6],["1_10m","$1M to $10M",1e6,1e7],["10m","$10M and up",1e7,Infinity]];
 let vRange = "mine", pRange = "mine", cRange = "mine", vcOpen = {"Cars":true};
-const CCATS = ["Watches","Art","Jewelry & gems","Sports memorabilia","Comics","Sneakers","Vintage finds","Handcrafted","Rare finds"];
-const CCAT_OF = {watch:"Watches",art:"Art",gem:"Jewelry & gems",sig:"Sports memorabilia",comic:"Comics",kicks:"Sneakers",vint:"Vintage finds",wood:"Handcrafted"};
+const CCATS = ["Watches","Art","Jewelry & gems","Sports memorabilia","Comics","Sneakers","Cards & games","Music & guitars","Books","Toys & tech","Coins & stamps","Fossils & space","Celebrity & history","Vintage finds","Handcrafted","Rare finds"];
+const CCAT_OF = {cards:"Cards & games",toys:"Toys & tech",music:"Music & guitars",books:"Books",celeb:"Celebrity & history",space:"Fossils & space",coins:"Coins & stamps",rare:"Rare finds",watch:"Watches",art:"Art",gem:"Jewelry & gems",sig:"Sports memorabilia",comic:"Comics",kicks:"Sneakers",vint:"Vintage finds",wood:"Handcrafted"};
 const cCat = id => CCAT_OF[itemCat(ITEMM[id],false)] || "Rare finds";
 const VCATS = ["Cars","Trucks, SUVs & RVs","Bikes & scooters","Motorcycles & ATVs","Boats","Aircraft"];
-const VSET = {"Bikes & scooters":"bike scooter carbon vespa mtb ebike golf","Motorcycles & ATVs":"dirt moto cruiser sportbike atv snowmobile advmoto cafe emoto trike","Boats":"fishboat speedboat cruiserboat yacht superyacht pontoon offshore jetski dinghy kayak bass wake sloop houseboat console runabout catamaran sportfish racesail minisub motoryacht explorer gigayacht","Aircraft":"heli jet ultralt gyro balloon biplane trainer aerob pistheli floatpl twinprop warbird turboprop lightjet tiltrotor vipheli fighter supermid ulrjet airship vipliner","Trucks, SUVs & RVs":"beater pickup suv luxsuv minivan crossover rv campervan offroad dually classicpu overland coachrv hummer monster"};
+const VSET = {"Bikes & scooters":"bike scooter carbon vespa mtb ebike golf","Motorcycles & ATVs":"dirt moto cruiser sportbike atv snowmobile advmoto cafe emoto trike naked midtour bagger luxtour superbike chopper hypersport vintmoto carbonsb","Boats":"fishboat speedboat cruiserboat yacht superyacht pontoon offshore jetski dinghy kayak bass wake sloop houseboat console runabout catamaran sportfish racesail minisub motoryacht explorer gigayacht","Aircraft":"heli jet ultralt gyro balloon biplane trainer aerob pistheli floatpl twinprop warbird turboprop lightjet tiltrotor vipheli fighter supermid ulrjet airship vipliner","Trucks, SUVs & RVs":"beater pickup suv luxsuv minivan crossover rv campervan offroad dually classicpu overland coachrv hummer monster"};
 let poOpen = {};
 let voOpen = {};
 function ownVehList(veh, row){ const t = Date.now(); if (veh.length <= 4) return `<div class="list">${veh.map(row).join("")}</div>`;
@@ -1886,6 +2124,10 @@ function ownVehList(veh, row){ const t = Date.now(); if (veh.length <= 4) return
 function ownPropList(row){ const t = Date.now(); if (S.props.length <= 4) return `<div class="list">${S.props.map(row).join("")}</div>`;
   return `<div style="display:flex;flex-direction:column;gap:6px">${PCATS.map(g => { const ls = S.props.filter(p=>hcat(p)===g); if (!ls.length) return ""; const o = !!poOpen[g], v = ls.reduce((a,p)=>a+propVal(p,t),0), inc = ls.reduce((a,p)=>a+(p.rented&&!(p.renoUntil>t)?propRent(p,t):0)-propCost(p),0);
     return `<button class="msg${o?" open":""}" data-act="pocat" data-arg="${esc(g)}"><b>${g}${grpDot(ls)}</b><span>${ls.length} · ${nwMoney(v)} · <span class="${inc>=0?"up":"down"}">${signed(inc)}/h</span> ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(row).join("")}</div>`:""); }).join("")}</div>`; }
+let coOpen = {}, ccOpen = {};
+function ownColList(col, row){ const t = Date.now(); if (col.length <= 4) return `<div class="list">${col.map(row).join("")}</div>`;
+  return `<div style="display:flex;flex-direction:column;gap:6px">${CCATS.map(g => { const ls = col.filter(i=>cCat(i.id)===g); if (!ls.length) return ""; const o = !!coOpen[g], v = ls.reduce((a,i)=>a+itemVal(i,t),0), pd = ls.reduce((a,i)=>a+i.paid,0);
+    return `<button class="msg${o?" open":""}" data-act="cocat" data-arg="${esc(g)}"><b>${g}</b><span>${ls.length} · ${nwMoney(v)} · <span class="${v>=pd?"up":"down"}">${pct(v/Math.max(.01,pd)-1)}</span> ${o?"▲":"▼"}</span></button>`+(o?`<div class="list" style="margin-bottom:6px">${ls.map(row).join("")}</div>`:""); }).join("")}</div>`; }
 const vCat = id => VCATS.find(c => VSET[c] && VSET[c].split(" ").includes(id)) || "Cars";
 /* aircraft don't take a car slot or help the side hustle: the best one you fly adds its own business bonus, since you reach every location faster */
 /* boats are for fun, not getting around: no car bonus, no side-hustle ride, never the car you drive */
@@ -1914,17 +2156,17 @@ function offrApply(list, w){ const o = S.offr = S.offr || {}; Object.keys(o).for
   return list.filter(l => !o[l.lid] || o[l.lid].r !== "pull").map(l => o[l.lid] && o[l.lid].r === "up" ? {...l, ask:Math.round(l.ask*1.1*100)/100, steal:false} : l); }
 function itemListings(c){
   const w = win(), t = Date.now();
-  if (c==="col"){ let cand; const all = ITEMS.filter(i=>i.c==="col"&&!i.hidden&&i.t<=S.lvl+1);
+  if (c==="col"){ let cand; const mineU = new Set(S.items.map(i=>i.id)), all = ITEMS.filter(i=>i.c==="col"&&!i.hidden&&i.t<=S.lvl+1&&!(i.u&&mineU.has(i.id)));
     if (cRange==="mine"){ const m = Math.max(Math.max(0,S.cash), netWorth()*.03); let lo = Math.max(100, m*.004), hi = Math.max(3000, m*1.3), band = all.filter(d=>d.base>=lo&&d.base<=hi);
       while (band.length < 10 && lo > 50){ lo /= 3; hi *= 1.5; band = all.filter(d=>d.base>=lo&&d.base<=hi); } cand = band; }
     else { const [,,lo,hi] = rangeOf(cRange); cand = all.filter(d=>d.base>=lo&&d.base<hi); }
-    cand = cand.map(d=>({d,o:r01("cr",w,cRange,d.id)})).sort((a,b)=>a.o-b.o).slice(0,10); const out3 = [];
-    cand.forEach(({d},k) => { const cm = COND[Math.floor(r01("cl",w,k,cRange,"c")*4)][0], base = d.base*cm*(.92+r01("cl",w,k,cRange,"b")*.16), val = base*wob(d.id,t), pr = askFor(val, r01("cl",w,k,cRange,"qs",d.id), r01("cl",w,k,cRange,"a")), lid = `col-${w}-${k}-${cRange}`; if (!S.sold.includes(lid)) out3.push({lid,id:d.id,cm,base,val,ask:pr.ask,steal:pr.steal,over:pr.over}); });
+    cand = cand.map(d=>({d,o:r01("cr",w,cRange,d.id)})).sort((a,b)=>a.o-b.o).slice(0,20); const out3 = [];
+    cand.forEach(({d},k) => { const cm = d.real && (d.u || /PSA|CGC|WATA|sealed|unworn/i.test(d.n)) ? 1 : COND[Math.floor(r01("cl",w,k,cRange,"c")*4)][0], base = d.base*cm*(.92+r01("cl",w,k,cRange,"b")*.16), val = base*wob(d.id,t), pr = askFor(val, r01("cl",w,k,cRange,"qs",d.id), r01("cl",w,k,cRange,"a")), lid = `col-${w}-${k}-${cRange}`; if (!S.sold.includes(lid)) out3.push({lid,id:d.id,cm,base,val,ask:pr.ask,steal:pr.steal,over:pr.over}); });
     return offrApply(out3, w); }
   if (c==="veh" && vRange!=="mine"){ const [,,lo,hi] = rangeOf(vRange), cand = ITEMS.filter(i=>i.c==="veh"&&!i.hidden&&i.base>=lo&&i.base<hi).map((d,j)=>({d,o:r01("vr",w,vRange,d.id)})).sort((a,b)=>a.o-b.o).slice(0,8), out2 = [];
     cand.forEach(({d},k) => { const cm = COND[Math.floor(r01("v",w,k,vRange,"c")*4)][0], base = d.base*cm*(.92+r01("v",w,k,vRange,"b")*.16), val = base*wob(d.id,t), pr = askFor(val, r01("v",w,k,vRange,"qs",d.id), r01("v",w,k,vRange,"a")), steal = pr.steal, over = pr.over, ask = pr.ask, lid = `veh-${w}-${k}-${vRange}`; if (!S.sold.includes(lid)) out2.push({lid,id:d.id,cm,base,val,ask,steal,over}); });
     return out2; }
-  const pool = ITEMS.filter(i => i.c===c && !i.hidden && i.t <= S.lvl+1);
+  const pool = ITEMS.filter(i => i.c===c && !i.hidden && i.t <= S.lvl+1 && !(i.u && S.items.some(x=>x.id===i.id)));
   const out = [];
   const used = new Set();
   let vlad = null, vA = 0, vM = 0; const voffs = [-1,0,0,1,2,3,0,1,-2];
@@ -2049,13 +2291,14 @@ const A = {
   stkBuy(s,f,how){ const amt = S.cash*f; if (amt < .01) { toast("Not enough cash"); return; } const p=S.stk[s].p; if (!spend(amt,"buy",`Bought ${s}`)) return; const h=S.hold[s]||(S.hold[s]={sh:0,cost:0}); h.sh += amt/p; h.cost += amt; (h.bt||(h.bt=[])).push({t:Date.now(),p}); if (h.bt.length>12) h.bt.shift(); stkLog({s,b:1,sh:amt/p,p,v:amt,a:how?1:0}); },
   stkSell(s,f,how){ const h=S.hold[s]; if (!h || h.sh<=0) return; const sh=h.sh*f, p=S.stk[s].p, v=sh*p, basis=h.cost*f; stkLog({s,sh,p,v,g:v-basis,a:how?1:0}); S.realized += v-basis; h.sh-=sh; h.cost-=basis; if (h.sh < 1e-9 || f>=1) delete S.hold[s]; gain(v,"sell",`Sold ${s} (${signed(v-basis)})`); }
 };
-const HUSTLE = [3, 10, 30, 80, 200, 550, 1500, 5000, 18000, 75000, 250000, 900000, 3e6, 1e7, 3.5e7];
+const HUSTLE = [3, 5, 10, 17, 30, 50, 80, 125, 200, 330, 550, 900, 1500, 2700, 5000, 9500, 18000, 37000, 75000, 137000, 250000, 475000, 900000, 1.64e6, 3e6, 5.5e6, 1e7, 1.87e7, 3.5e7];
 const hustleBase = l => HUSTLE[Math.min(l, HUSTLE.length-1)];
-const HS_NAMES = ["Lemonade Stand","Dog Walker","Lawn Mowing","Food Delivery","Handyman","Freelance Designer","Wedding DJ","Consultant","Keynote Speaker","Celebrity Appearances","Talk Show Host","Board Chairman","Royal Advisor","Planet Consultant","Galactic Ambassador"];
+const HS_NAMES = ["Lemonade Stand","Car Wash Helper","Dog Walker","Babysitter","Lawn Mowing","Moving Helper","Food Delivery","Bartender","Handyman","Personal Trainer","Freelance Designer","Photographer","Wedding DJ","Real Estate Agent","Consultant","Investment Banker","Keynote Speaker","Bestselling Author","Celebrity Appearances","Brand Ambassador","Talk Show Host","Movie Producer","Board Chairman","Presidential Advisor","Royal Advisor","Space Tourism Host","Planet Consultant","Moon Base Commander","Galactic Ambassador"];
 /* side hustle raises: the rank milestones up to $1B, then its own steps past it */
-const HS_AT = MS.map(m=>m[0]).concat([1e10,1e11,1e12,1e13,1e14]);
-const hsLvl = () => Math.max(S.lvl||0, HS_AT.reduce((a,v,i) => (S.peak||0) >= v ? i : a, 0));
-const hsK = v => "$"+(v>=1e12?v/1e12+"T":v>=1e9?v/1e9+"B":v>=1e6?v/1e6+"M":v/1e3+"K");
+/* 29 jobs: the original 15 kept at the same net worth and pay, with a step added between each */
+const HS_AT = [0,300, 1e3,3e3, 1e4,2.2e4, 5e4,7e4, 1e5,2.2e5, 5e5,7e5, 1e6,3.2e6, 1e7,3.2e7, 1e8,3.2e8, 1e9,3.2e9, 1e10,3.2e10, 1e11,3.2e11, 1e12,3.2e12, 1e13,3.2e13, 1e14];
+const hsLvl = () => { const v = Math.max(S.peak||0, (MS[S.lvl||0]||[0])[0]); return HS_AT.reduce((a,x,i) => v >= x ? i : a, 0); };
+const hsK = v => "$"+(v>=1e12?v/1e12+"T":v>=1e9?v/1e9+"B":v>=1e6?v/1e6+"M":v>=1e3?v/1e3+"K":v);
 const hsName = () => HS_NAMES[Math.min(hsLvl(), HS_NAMES.length-1)];
 const hustleSure = () => Math.round(hustleBase(hsLvl())*rideX()*100)/100;
 const HS_GRACE = 120000, HS_STREAK = 8, HS_OT = 4, HS_OT_RUN = HS_OT*2;
@@ -2104,7 +2347,7 @@ const RIVALS = {
 };
 const RKEYS = Object.keys(RIVALS);
 const FAR = 1e15;
-function itemCat(d, mystery){ if (mystery) return "box"; if (d.c==="veh") return "veh"; if (d.set==="watch") return "watch"; if (d.id==="paint") return "art"; if (d.id==="fossil") return "vint"; const m=/^g-([a-z]+)-/.exec(d.id); return m ? m[1] : "misc"; }
+function itemCat(d, mystery){ if (mystery) return "box"; if (d.c==="veh") return "veh"; if (d.cat) return d.cat==="misc" ? "rare" : d.cat; if (d.set==="watch") return "watch"; if (d.id==="paint") return "art"; if (d.id==="fossil") return "space"; const m=/^g-([a-z]+)-/.exec(d.id); return m ? m[1] : "misc"; }
 function pickRivals(cat, head, sec){
   const R = Math.random, n = sec==="sto" ? 2+Math.floor(R()*3) : head ? 3+Math.floor(R()*3) : sec==="priv" ? 2+Math.floor(R()*3) : [1,2,2,3,3,3,4,4,5][Math.floor(R()*9)];
   let pool = RKEYS.filter(k => !RIVALS[k].sto && (!RIVALS[k].rare || head || (sec==="priv" ? R() < .2 : sec==="main" && R() < .05)));
@@ -2551,9 +2794,16 @@ let tab = "home", mcat = "biz", needRender = true;
 try { tab = localStorage.getItem("mm-tab") || "home"; mcat = localStorage.getItem("mm-mcat") || "biz"; } catch(e){}
 let hsFlashT = 0;
 function hsFlash(){ clearTimeout(hsFlashT); document.body.classList.remove("hsfl"); void document.body.offsetWidth; document.body.classList.add("hsfl"); hsFlashT = setTimeout(() => document.body.classList.remove("hsfl"), 2800); }
+/* alert colors: red = debt, blue = loans, green = money in, gold = money out, purple = everything else */
+function toastKind(m){ m = String(m); const $m = /\$\d/.test(m);
+  if (/negative|shortfall|\bdebt\b|\bowe\b|overdue|missed/i.test(m)) return "c-r";
+  if (/loan|mortgage|\bbank\b|\blend|borrow/i.test(m)) return "c-b";
+  if ($m && /^\S*\s*\+\$|shift done|earned|paid out|came back from|sold\b.*\bfor\b|🎟️|refunded|spend it wisely/i.test(m)) return "c-g";
+  if ($m && /bought|donated|you won|offer sent|buyout|handled \d+ repair|is done: |spent/i.test(m)) return "";
+  return "c-p"; }
 function toast(msg, em){
   if (document.getElementById("splash") || document.querySelector("#sheetroot .welcome")) return; /* never over the splash or Welcome back */
-  const r=$("toastroot"); const el=document.createElement("div"); el.className="toast"+(em?" em":""); el.textContent=msg;
+  const r=$("toastroot"); const el=document.createElement("div"); el.className="toast "+toastKind(msg); el.textContent=msg;
   r.appendChild(el); setTimeout(()=>el.remove(), Math.min(10000, Math.max(6000, String(msg).length*110))); el.style.pointerEvents="auto"; el.addEventListener("click", () => el.remove());
   [...r.children].slice(0,-1).forEach(c=>c.remove());
 }
@@ -2652,7 +2902,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796630966";
+const BUILD = "1796631045";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2880,9 +3130,9 @@ function viewMarket(){
   } else {
     const c=mcat, mine=S.items.filter(i=>ITEMM[i.id].c===c), L=itemListings(c);
     body = `<div class="sechead"><h2>${c==="veh"?"Your garage":"Your collection"}</h2><small>${mine.length} owned</small></div>
-    ${mine.length?(c==="veh"?ownVehList(mine,i=>{const d=ITEMM[i.id],v=itemVal(i),ch=v/i.paid-1;return rowHtml({e:d.e,title:i.name||d.n,gold:c==="col",sub:`${i.ls?`<span class="pill g">For sale ${money(i.ls.p)}</span> `:""}Paid ${money(i.paid)} · <span class="${ch>=0?"up":"down"}">${pct(ch)}</span>`,right:`<b class="num" data-live="iv:${i.uid}"></b><span>${d.carry?signed(-itemCarry(i))+"/h":"value"}</span>`,act:"openItem",arg:i.uid});}):`<div class="list">${mine.map(i=>{const d=ITEMM[i.id],v=itemVal(i),ch=v/i.paid-1;return rowHtml({e:d.e,title:i.name||d.n,gold:c==="col",sub:`${i.ls?`<span class="pill g">For sale ${money(i.ls.p)}</span> `:""}Paid ${money(i.paid)} · <span class="${ch>=0?"up":"down"}">${pct(ch)}</span>`,right:`<b class="num" data-live="iv:${i.uid}"></b><span>${d.carry?signed(-itemCarry(i))+"/h":"value"}</span>`,act:"openItem",arg:i.uid});}).join("")}</div>`):`<div class="empty">${c==="veh"?"No vehicles yet. Owning one doubles your side hustle pay and boosts all business income.":"Nothing collected yet. Watches complete a set that boosts all business income."}</div>`}
+    ${mine.length?(c!=="ext"?(c==="veh"?ownVehList:ownColList)(mine,i=>{const d=ITEMM[i.id],v=itemVal(i),ch=v/i.paid-1;return rowHtml({e:d.e,title:i.name||d.n,gold:c==="col",sub:`${i.ls?`<span class="pill g">For sale ${money(i.ls.p)}</span> `:""}Paid ${money(i.paid)} · <span class="${ch>=0?"up":"down"}">${pct(ch)}</span>`,right:`<b class="num" data-live="iv:${i.uid}"></b><span>${d.carry?signed(-itemCarry(i))+"/h":"value"}</span>`,act:"openItem",arg:i.uid});}):`<div class="list">${mine.map(i=>{const d=ITEMM[i.id],v=itemVal(i),ch=v/i.paid-1;return rowHtml({e:d.e,title:i.name||d.n,gold:c==="col",sub:`${i.ls?`<span class="pill g">For sale ${money(i.ls.p)}</span> `:""}Paid ${money(i.paid)} · <span class="${ch>=0?"up":"down"}">${pct(ch)}</span>`,right:`<b class="num" data-live="iv:${i.uid}"></b><span>${d.carry?signed(-itemCarry(i))+"/h":"value"}</span>`,act:"openItem",arg:i.uid});}).join("")}</div>`):`<div class="empty">${c==="veh"?"No vehicles yet. Owning one doubles your side hustle pay and boosts all business income.":"Nothing collected yet. Watches complete a set that boosts all business income."}</div>`}
     <div class="sechead" style="margin-top:8px"><h2>For sale</h2><small>New listings in <span class="num" data-live="win"></span></small></div>
-    ${c==="veh"?rangeSel("vrsel",vRange,ITEMS.filter(i=>i.c==="veh"&&!i.hidden))+vCatList(L,c):c==="col"?rangeSel("crsel",cRange,ITEMS.filter(i=>i.c==="col"&&!i.hidden))+vCatList(L,c,CCATS,cCat):`<div class="list">${L.map(l=>{const d=ITEMM[l.id],lock=c!=="veh"&&d.t>S.lvl;return rowHtml({e:d.e,title:d.n,gold:c==="col",locked:lock,sub:lock?`Unlocks at ${msName(d.t)}`:`${condName(l.cm)} · worth ${money(l.val)}${d.ab?` · <span class="up">+${d.ab}% income · flies</span>`:d.vb?` · <span class="up">+${d.vb}% income</span>`:d.hx?` · <span class="up">${d.hx}x side hustle</span>`:""}`,right:`<b class="num">${money(l.ask)}</b>${!lock&&l.steal?`<span class="pill g">Quick sale</span>`:!lock&&l.over?`<span class="pill" style="background:rgba(255,107,98,.14);color:var(--red)">Overpriced</span>`:!lock&&l.ask<l.val?`<span class="pill">Deal</span>`:`<span>asking</span>`}`,act:lock?"":"openListing",arg:c+"|"+l.lid});}).join("")||`<div class="empty">No listings right now.</div>`}</div>`}`;
+    ${c==="veh"?rangeSel("vrsel",vRange,ITEMS.filter(i=>i.c==="veh"&&!i.hidden))+vCatList(L,c):c==="col"?rangeSel("crsel",cRange,ITEMS.filter(i=>i.c==="col"&&!i.hidden))+(()=>{ if (!Object.keys(ccOpen).length){ const f = CCATS.find(g => L.some(l=>cCat(l.id)===g)); if (f) ccOpen[f] = true; } const keep = vcOpen; vcOpen = ccOpen; const h = vCatList(L,c,CCATS,cCat); vcOpen = keep; return h; })():`<div class="list">${L.map(l=>{const d=ITEMM[l.id],lock=c!=="veh"&&d.t>S.lvl;return rowHtml({e:d.e,title:d.n,gold:c==="col",locked:lock,sub:lock?`Unlocks at ${msName(d.t)}`:`${condName(l.cm)} · worth ${money(l.val)}${d.ab?` · <span class="up">+${d.ab}% income · flies</span>`:d.vb?` · <span class="up">+${d.vb}% income</span>`:d.hx?` · <span class="up">${d.hx}x side hustle</span>`:""}`,right:`<b class="num">${money(l.ask)}</b>${!lock&&l.steal?`<span class="pill g">Quick sale</span>`:!lock&&l.over?`<span class="pill" style="background:rgba(255,107,98,.14);color:var(--red)">Overpriced</span>`:!lock&&l.ask<l.val?`<span class="pill">Deal</span>`:`<span>asking</span>`}`,act:lock?"":"openListing",arg:c+"|"+l.lid});}).join("")||`<div class="empty">No listings right now.</div>`}</div>`}`;
   }
   return `<section class="sec" style="margin-top:4px"><div class="chips">${cats.map(([k,n])=>`<button class="chip${mcat===k?" on":""}" data-act="mcat" data-arg="${k}">${n}${k==="mine"&&anyOffer()?'<i class="ndot"></i>':""}</button>`).join("")}</div>${body}</section>`;
 }
@@ -3264,7 +3514,7 @@ function sheetHustle(){ return () => {
   <div class="lines"><div><span>Total earned thru side hustle</span><b class="num up">$${(S.hsTot||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}</b></div><div><span>Shifts worked</span><b class="num">${(S.shifts||0).toLocaleString()}</b></div><div><span>Current average pay per shift</span><b class="num">${money(hustleSure())}</b></div>${nx}<div><span>Your ride bonus</span><b>${hasRide()?rideX()+"x":"None"}</b></div></div>
   <div class="lbl" style="margin-top:14px">Job ladder</div>
   <div class="lines">${HS_NAMES.slice(0, hsLvl()+1).map((nm,i) => { const cur = i === hsLvl(), done = i < hsLvl(); return `<div style="${cur?"background:rgba(242,210,127,.08);border-radius:10px;padding-left:8px;padding-right:8px":""}${!cur&&!done?";opacity:.55":""}"><span>${done?"✅":cur?"👉":"🔒"} ${nm}<br><small style="color:#8b909b">${i?"at "+hsK(HS_AT[i])+" net worth":"where everyone starts"}</small></span><b class="num" style="${cur?"color:var(--gold)":""}">${money(hustleBase(i)*rideX())}</b></div>`; }).join("")}</div>
-  <p class="note">Pay rises at $1K, $10K, $50K, $100K, $500K, $1M, $10M, $100M, $1B, $10B, $100B, $1T, $10T and $100T net worth. A bike adds a quarter, a scooter half, a car doubles it, a supercar triples it.</p>
+  <p class="note">29 jobs in all. You get a raise about every time your net worth triples. A bike adds a quarter, a scooter half, a car doubles it, a supercar triples it.</p>
   <p class="note">Shifts to savings puts your pay straight into your savings account. Or turn on Shifts to loan to pay down what you owe with every shift instead.</p>`; }; }
 function sheetLoanCash(){ return () => `<div class="shead"><div class="tile gold">🏦</div><div><h3>Borrowed cash</h3><p>Money from a bank loan, sitting in your cash</p></div></div>
   ${kv([["Borrowed cash",`<b data-live="lcash">${money(S.lb||0)}</b>`],["Your own cash",money(Math.max(0,ownCash()))]])}
@@ -3745,7 +3995,8 @@ document.addEventListener("click", e => {
     case "partFix": { const [u,k] = arg.split("|"), p = S.props.find(x=>x.uid===u); if (!p || !p.parts || !p.parts[k]) break; const c = partCost(p,k), hit = PARTS.find(x=>x[0]===k)[4], was = p.parts[k].x; if (!spend(c,"buy",`${partName(p,k)}: ${p.name}`)) break; p.reno = (p.reno||0) + c; p.parts[k] = {b:Date.now()}; if (was) p.cond = Math.min(100, p.cond + hit); toast(`${partIcon(p,k)} New ${partName(p,k).toLowerCase()} at ${p.name}`); save(); render(); } break;
     case "turnFix": { const [u,k] = arg.split("|"), p = S.props.find(x=>x.uid===u); if (!p || !p.turn) break; const c = turnCost(p,k); if (!spend(c,"buy",`${k==="flip"?"Full flip":"Quick patch"}: ${p.name}`)) break; p.reno = (p.reno||0) + c; p.cond = Math.min(100, p.cond + p.turn.hit); p.turn = null; const r = Math.random(); if (k==="flip"){ p.prem = .10; p.flip = 1; p.renoUntil = Date.now() + (1 + 3*r*r)*H; } else { p.vac = 1; p.renoUntil = Date.now() + (.5 + 1.5*r*r)*H; } toast(`Finding new tenants. Could take ${dur(p.renoUntil-Date.now())}.`); save(); render(); } break;
     case "pmHire": S.pm = !S.pm; if (S.pm){ S.pmAt = Date.now(); S.pmB = {}; } toast(S.pm ? "🕶️ Dex Calloway hired. He handles the repairs now." : "Dex Calloway let go. The toilets are your problem again."); save(); render(); break;
-    case "vcat": vcOpen[arg] = !vcOpen[arg]; render(); break;
+    case "vcat": if (mcat==="col") ccOpen[arg] = !ccOpen[arg]; else vcOpen[arg] = !vcOpen[arg]; render(); break;
+    case "cocat": coOpen[arg] = !coOpen[arg]; render(); break;
     case "mcat": mcat=arg; try{localStorage.setItem("mm-mcat",mcat)}catch(_){} render(); break;
     case "carRent": run(()=>A.carRent(arg)); break;
     case "hustle": run(A.hustle); break;
@@ -3968,7 +4219,7 @@ function felixRefund(){ if (S.felixRef1) return; S.felixRef1 = 1; if (!(S.tipsUn
 let tickPerf = 0;
 function tick(){ tickPerf = performance.now();
   const t = Date.now(), gap = t - S.last;
-  try { felixRefund(); } catch(e){} try { offResolve(); } catch(e){} try { fxChipSync(); } catch(e){}
+  try { felixRefund(); } catch(e){} try { offResolve(); } catch(e){} try { fxChipSync(); } catch(e){} 
   const r = advance(t);
   try { if (crewStep(t)) needRender = true; } catch(e){}
   if (gap > 5*MIN && !sheetOpen()) showWelcome(r.inc, gap);
