@@ -490,7 +490,19 @@ const BIZ = [
   {id:"teamsoc",n:"Pro Soccer Club",e:"⚽",t:9,cost:9670000000,rev:225972632,exp:80413684,max:1},
   {id:"teambb",n:"Pro Basketball Team",e:"🏀",t:9,cost:10500000000,rev:245000000,exp:88000000,max:1},
   {id:"sports",n:"Pro Football Team",e:"🏈",t:9,cost:12100000000,rev:282333333,exp:100833333,max:1},
+  {id:"fashion",n:"Luxury Fashion House",e:"👜",t:9,cost:12900000000,rev:277610631,exp:99939827},
+  {id:"gamepub",n:"Video Game Publisher",e:"🎮",t:9,cost:13800000000,rev:296187228,exp:106627402},
+  {id:"fastfood",n:"Fast Food Empire",e:"🍔",t:9,cost:14700000000,rev:314660574,exp:113277807},
+  {id:"beverage",n:"Beverage Giant",e:"🥤",t:9,cost:15900000000,rev:339131090,exp:122087192},
+  {id:"sportswear",n:"Sportswear Brand",e:"👟",t:9,cost:17200000000,rev:365433678,exp:131556124},
+  {id:"parkempire",n:"Theme Park Empire",e:"🎡",t:9,cost:18600000000,rev:393518623,exp:141666704},
+  {id:"railroad",n:"Freight Railroad",e:"🚂",t:9,cost:19500000000,rev:411441300,exp:148118868},
+  {id:"watches",n:"Luxury Watch Group",e:"⌚",t:9,cost:21300000000,rev:446976902,exp:160911685},
+  {id:"media",n:"Media Conglomerate",e:"📺",t:9,cost:22800000000,rev:476274417,exp:171458790},
   {id:"mining",n:"Mining Empire",e:"⛏️",t:9,cost:24200000000,rev:503360000,exp:183920000},
+  {id:"insure",n:"Insurance Giant",e:"🛡️",t:9,cost:26100000000,rev:540922500,exp:194732100},
+  {id:"airgroup",n:"Global Airline Group",e:"🛫",t:9,cost:27400000000,rev:566458947,exp:203925221},
+  {id:"hospnet",n:"Hospital Network",e:"🏥",t:9,cost:28900000000,rev:595758289,exp:214472984},
   {id:"shipping",n:"Shipping Alliance",e:"🚢",t:9,cost:31800000000,rev:651000000,exp:237000000},
   {id:"pharma",n:"Pharma Giant",e:"💊",t:9,cost:39400000000,rev:795000000,exp:288000000},
   {id:"defense",n:"Defense Contractor",e:"🛡️",t:9,cost:50000000000,rev:993000000,exp:359000000},
@@ -893,6 +905,7 @@ function wob(id,t){const h=(t+MO())/H,p1=8+r01(id,"p1")*20,p2=2+r01(id,"p2")*5;r
 let S;
 /* What's new: add one entry per hike, newest first. Players see every entry they haven't seen, once, and must tap Okay. */
 const WHATS_NEW = [
+  {id:"2026-12-06e", items:[["🏢","12 new billion-dollar businesses","From a $12.9B Luxury Fashion House to a $28.9B Hospital Network."]]},
   {id:"2026-12-06d", items:[
     ["🕴️","Felix's button","A 🕴️ button up top while he's hired. A green dot means a new tip, and a gold banner drops in when one arrives."],
     ["🔄","Swap Ren's upgrades","Don't like an upgrade Ren picked? Swap it for the next best."],
@@ -2611,7 +2624,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796615994";
+const BUILD = "1796616821";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
