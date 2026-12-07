@@ -1511,7 +1511,8 @@ const loansOf = () => S.loans || (S.loans = []);
 const loanMulOf = l => l.p > .005 ? Math.max(1, l.d/l.p) : 1;
 const loanInstOf = l => Math.min(Math.max(0, l.i*(l.sp||1) - (l.pp||0)), l.p);
 const loanPays = (l,f) => Math.max(1, Math.ceil(l.p/Math.max(.01, l.i*f) - 1e-9));
-const loanDueNow = () => loansOf().reduce((a,l) => a + loanInstOf(l)*loanMulOf(l), 0);
+const dripDue = l => { const r = l.dr; if (!r) return 0; const t = Date.now(), n = dripN(r), k = Math.min(n, dripK(r,t)+1); return Math.max(0, Math.min(l.d, r.tot*k/n - r.paid)); };
+const loanDueNow = () => loansOf().reduce((a,l) => a + (l.dr ? dripDue(l) : loanInstOf(l)*loanMulOf(l)), 0);
 const loanFullPay = () => loansOf().reduce((a,l) => a + Math.min(l.i*(l.sp||1)*loanMulOf(l), l.d), 0), loanSpd = () => { const v = [...new Set(loansOf().map(l=>l.sp||1))]; return v.length===1 ? v[0] : 0; };
 const loanRate = (l,t) => loanRateAge(((t||Date.now()) - l.at)/H, l);
 const graceLoans = () => loansOf().filter(l => Date.now() - l.at < LOAN_GRACE && l.d > .005 && !l.dr);
@@ -1970,10 +1971,10 @@ const A = {
   savBreak(i){ S.sav=S.sav||[]; const v=S.sav[+i]; if (!v) return; S.sav.splice(+i,1); const g=v.p*.95; S.cash+=g; tx("spend","Savings broken early (5% fee)",g); },
   loanSpeed(arg){ loanMigrate(); const [at,f]=String(arg).split("|"), l=S.loans.find(x=>String(x.at)===at); if (!l) return; const base = l.i*loanMulOf(l); if (!(+f >= 1) || +f*base > l.d*1.0001 + .01) return; l.sp = +f===1 ? 0 : +f; loanSync(); },
   loanDrip(at){ const t = Date.now(); graceLoans().filter(l => at == null || String(l.at) === String(at)).forEach(l => { if (dripEnd(l) - t > 30000) l.dr = {from:t, to:dripEnd(l), tot:l.d, paid:0}; }); },
-  loanPayOne(arg){ loanMigrate(); const [at,a0]=String(arg).split("|"), l=S.loans.find(x=>String(x.at)===at); if(!l) return; let a=Math.min(+a0,l.d,S.cash); if (l.d-a<.0099 && S.cash>=l.d) a=l.d; if(!(a>=.01)) return; S.cash-=a; const toP=Math.min(l.p,a*l.p/Math.max(.01,l.d)); l.d-=a; l.p-=toP; l.pp=(l.pp||0)+toP;
+  loanPayOne(arg){ loanMigrate(); const [at,a0]=String(arg).split("|"), l=S.loans.find(x=>String(x.at)===at); if(!l) return; let a=Math.min(+a0,l.d,S.cash); if (l.d-a<.0099 && S.cash>=l.d) a=l.d; if(!(a>=.01)) return; S.cash-=a; const toP=Math.min(l.p,a*l.p/Math.max(.01,l.d)); l.d-=a; l.p-=toP; l.pp=(l.pp||0)+toP; if (l.dr) l.dr.paid+=a;
     S.loans=S.loans.filter(x=>x.p>.005&&x.d>=.01); loanSync(); if(!S.loans.length) loanClear(); tx("loan",S.debt?"Paid toward one loan":"Loan paid off",-a); },
   loanPayNext(){ loanMigrate(); let rem = S.cash, paid = 0;
-    S.loans.slice().sort((x,y)=>x.at-y.at).forEach(l => { const due = loanInstOf(l)*loanMulOf(l), a = Math.min(due, l.d, rem); if (!(a >= .005)) return; const toP = Math.min(l.p, a*l.p/Math.max(.01,l.d)); l.d -= a; l.p -= toP; l.pp = (l.pp||0) + toP; rem -= a; paid += a; });
+    S.loans.slice().sort((x,y)=>x.at-y.at).forEach(l => { const due = l.dr ? dripDue(l) : loanInstOf(l)*loanMulOf(l), a = Math.min(due, l.d, rem); if (!(a >= .005)) return; const toP = Math.min(l.p, a*l.p/Math.max(.01,l.d)); l.d -= a; l.p -= toP; l.pp = (l.pp||0) + toP; if (l.dr) l.dr.paid += a; rem -= a; paid += a; });
     if (!(paid >= .005)) return; S.cash -= paid; S.loans = S.loans.filter(l => l.p > .005 && l.d >= .01); loanSync(); if (!S.loans.length) loanClear();
     tx("loan",S.debt?"Paid the next loan payment":"Loan paid off",-paid); },
   loanPay(a){ loanMigrate(); a = Math.min(+a, S.debt||0, S.cash); if ((S.debt||0) - a < .0099 && S.cash >= (S.debt||0)) a = S.debt; if (!(a >= .01)) return; let rem = a; S.cash -= a;
@@ -2625,7 +2626,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796617221";
+const BUILD = "1796617874";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3429,7 +3430,7 @@ function sheetLoan(){ return () => { const l = loansOf().find(x => String(x.at) 
   const n = loanNextStep(l), pay = Math.min(l.d, S.cash);
   return `<div class="shead"><div class="tile gold">🏦</div><div><h3>${money(l.o)} loan</h3><p>Taken ${dur(Date.now()-l.at)} ago</p></div></div>
   ${kv([["You owe",money(l.d)],["Borrowed",money(l.o)],["What's left costs",loanPct(loanRate(l))],["Next rise",n?loanPct(n.rate)+" in "+dur(n.in):"Top rate"],["Each payment",money(loanInstOf(l)*(l.d/Math.max(.01,l.p)))],["Your cash",money(S.cash)]])}
-  ${(()=>{const due=Math.floor(Math.min(loanInstOf(l)*(l.d/Math.max(.01,l.p)),l.d,S.cash)*100)/100; return due>=.01?`<button class="btn bank" data-act="loanPayOne" data-arg="${l.at}|${due}" style="width:100%;margin-bottom:8px">Pay towards next payment · ${money(due)}</button>`:`<p class="note" style="margin:0 0 8px">The next payment on this loan is already covered.</p>`;})()}
+  ${(()=>{const due=Math.floor(Math.min(l.dr?dripDue(l):loanInstOf(l)*(l.d/Math.max(.01,l.p)),l.d,S.cash)*100)/100; return due>=.01?`<button class="btn bank" data-act="loanPayOne" data-arg="${l.at}|${due}" style="width:100%;margin-bottom:8px">Pay towards next payment · ${money(due)}</button>`:`<p class="note" style="margin:0 0 8px">The next payment on this loan is already covered.</p>`;})()}
   ${(()=>{ if (l.dr){ const nx = dripNext(l.dr); return `<div class="lines" style="margin-bottom:8px"><div><span>🏦 Bank takes a payment every 5 min<br><small style="color:var(--muted)">${nx?`Next: ${money(nx.amt)} in ${dur(Math.max(0,nx.at-Date.now()))}`:"Last one now"}</small></span><b class="num">${money(l.d)}</b></div></div>`; }
     if (!graceLoans().includes(l) || dripEnd(l)-Date.now() <= 30000) return "";
     return `<button class="btn bank" data-act="loanDrip" data-arg="${l.at}" style="width:100%;margin-bottom:8px;flex-direction:column;gap:2px;height:auto;padding:10px 14px"><span>⏱ Pay it off in ${dur(dripEnd(l)-Date.now())} · every 5 min</span><small>${Math.max(1,Math.ceil((dripEnd(l)-Date.now())/DRIP_EVERY))} payments of ${money(l.d/Math.max(1,Math.ceil((dripEnd(l)-Date.now())/DRIP_EVERY)))} · keeps the ${loanPct(LOAN_FEE)} fee</small></button>`; })()}
@@ -3546,7 +3547,7 @@ function sheetBank(){ return () => { const d=S.debt||0, room=loanRoom(), pay=Mat
   ${bankTab==="loans"?`
   <div class="lbl">Loans</div>
   ${kv([["Credit limit",money(loanCap())],["Of your net worth",Math.round(loanRatio()*100)+"%"],["Next rank",S.lvl>=MS.length-1?"Top rank":Math.round(loanRatioAt(S.lvl+1)*100)+"% · "+MS[S.lvl+1][1]],["You can borrow",money(room)],["Next payment",d>.005?`${money(loanDueNow())} · in ${dur((S.dueAt||0)-Date.now())}`:"No loan"],["Each payment",(d>.005?money(Math.min(loanFullPay(),d))+" · ":"")+(loanSpd()===0?"mixed speeds":((loanSpd()>1?loanSpd()+"x · ":"")+(Math.min(100,LOAN_PART*loanSpd()*(1+LOAN_FEE)*100)).toFixed(2).replace(/\.?0+$/,"")+"% of the loan"))],["Interest",loanLadder()+(bankTier()?`<br><small class="up">${ACCT_TIERS[bankTier()].n} savings: ${BANK_CUT[bankTier()]*100}% off new loans${BANK_LIM[bankTier()]?`, +${BANK_LIM[bankTier()]*100}% credit limit`:""}</small>`:"")+(overdrawn()?" · extra while negative":"")],["Interest per hour",money(f.intr)+"/h"],["Side hustle",money(hustlePay())+" a shift"],["Paid off",d>.005&&S.orig>.005?`<span class="up">${Math.max(0,Math.min(100,(1-(S.prin||0)/S.orig)*100)).toFixed(1)}%</span> of ${money(S.orig)}`:"No loan"]])}
-      ${loansOf().length?`<div class="lbl">Your loans · tap one to pay it</div>${loansOf().slice().sort((x,y)=>x.at-y.at).map(l=>`<button class="lrow" data-act="openLoan" data-arg="${l.at}"><div class="lines"><div><span>${money(l.o)} · taken ${dur(Date.now()-l.at)} ago<br><small>${l.sp?`Paying ${+(+l.sp).toFixed(3)}x · `:""}What's left costs ${loanPct(loanRate(l))}${(()=>{const n=loanNextStep(l);return n?" — jumps to "+loanPct(n.rate)+" in "+dur(n.in):"";})()}</small></span><b>${money(l.d)} ›</b></div></div></button>`).join("")}`:""}
+      ${loansOf().length?`<div class="lbl">Your loans · tap one to pay it</div>${loansOf().slice().sort((x,y)=>x.at-y.at).map(l=>`<button class="lrow" data-act="openLoan" data-arg="${l.at}" style="border:2px dashed rgba(125,184,255,.8)"><div class="lines"><div><span>${money(l.o)} · taken ${dur(Date.now()-l.at)} ago<br><small>${l.sp?`Paying ${+(+l.sp).toFixed(3)}x · `:""}What's left costs ${loanPct(loanRate(l))}${(()=>{const n=loanNextStep(l);return n?" — jumps to "+loanPct(n.rate)+" in "+dur(n.in):"";})()}</small></span><b>${money(l.d)} ›</b></div></div></button>`).join("")}`:""}
   <div class="lbl">Borrow</div>
   <div class="btns three">${[.25,.5,1].map(f=>`<button class="btn stk bank" data-act="loanTake" data-arg="${Math.floor(room*f*100)/100}" ${room*f<1?"disabled":""}><span>${f===1?"Max":Math.round(f*100)+"%"}</span><small>${money(Math.floor(room*f*100)/100)}</small></button>`).join("")}</div>
   <div class="amtrow"><span class="dollar">$</span><input id="loanamt" type="text" inputmode="decimal" placeholder="Type an amount" value="${esc(loanAmt)}" autocomplete="off"><button class="btn bank" data-act="loanTakeC">Borrow</button></div>
