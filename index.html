@@ -290,7 +290,7 @@ body.shake{animation:celshake .5s linear 6}
 @keyframes celshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,3px)}40%{transform:translate(5px,-3px)}60%{transform:translate(-4px,-4px)}80%{transform:translate(4px,4px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
-body:has(#splash) #toastroot,body:has(#sheetroot .welcome) #toastroot{display:none}
+body:has(#splash) #toastroot,body:has(#sheetroot .welcome) #toastroot,body:has(#splash) #advwrap,body:has(#sheetroot .welcome) #advwrap,body:has(#splash) #cashpop,body:has(#sheetroot .welcome) #cashpop,body:has(#splash) #hswarn,body:has(#sheetroot .welcome) #hswarn,body:has(#splash) #party,body:has(#sheetroot .welcome) #party,body:has(#splash) #popwrap,body:has(#sheetroot .welcome) #popwrap,body:has(#splash) #rknote,body:has(#sheetroot .welcome) #rknote,body:has(#splash) #salewrap,body:has(#sheetroot .welcome) #salewrap,body:has(#splash) #trwrap,body:has(#sheetroot .welcome) #trwrap,body:has(#splash) #richl,body:has(#sheetroot .welcome) #richl,body:has(#splash) .fxnote,body:has(#sheetroot .welcome) .fxnote{display:none!important} /* nothing pops over the splash or Welcome back; it waits until they close */
 #splash{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 42%,#1b1810 0%,#0a0908 55%,#030303 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;overflow:hidden;cursor:pointer;transition:opacity .6s ease,transform .6s ease}
 #splash.out{opacity:0;transform:scale(1.08);pointer-events:none}
 #splash .glow{position:absolute;left:50%;top:42%;width:140vmin;height:140vmin;transform:translate(-50%,-50%);background:repeating-conic-gradient(from 0deg,rgba(228,185,91,.10) 0 6deg,transparent 6deg 18deg);border-radius:50%;animation:sp-rays 14s linear infinite;opacity:0;animation-delay:.2s;animation-fill-mode:both}
@@ -2903,7 +2903,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796648416";
+const BUILD = "1796656154";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
