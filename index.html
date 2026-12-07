@@ -1517,6 +1517,7 @@ const loanRate = (l,t) => loanRateAge(((t||Date.now()) - l.at)/H, l);
 const graceLoans = () => loansOf().filter(l => Date.now() - l.at < LOAN_GRACE && l.d > .005 && !l.dr);
 const dripEnd = l => l.at + LOAN_GRACE - 15000, dripLoans = () => loansOf().filter(l => l.dr);
 /* the bank takes the loan a little at a time and is done just before the fee steps up */
+const loanNextTxt = (l, lbl) => { const t = Date.now(); if (l && l.dr){ const nx = dripNext(l.dr, t); if (nx) return `${lbl} ${money(nx.amt)} in ${dur(Math.max(0, nx.at - t))} · 30-min payoff`; } return `${lbl}${lbl==="Due next"?":":""} ${money(l ? loanInstOf(l)*loanMulOf(l) : loanDueNow())} in ${dur((S.dueAt||0)-t)}`; };
 const DRIP_EVERY = 5*60000, dripN = r => Math.max(1, Math.ceil((r.to - r.from)/DRIP_EVERY)), dripK = (r,t) => t >= r.to ? dripN(r) : Math.min(dripN(r)-1, Math.floor((t - r.from)/DRIP_EVERY));
 const dripNext = (r,t) => { t = t||Date.now(); const k = dripK(r,t), n = dripN(r); return k >= n ? null : {at: k+1 >= n ? r.to : r.from + (k+1)*DRIP_EVERY, amt: r.tot/n}; };
 function loanDrip(t){ let done = 0, fail = 0, paidAll = 0, od = 0;
@@ -2624,7 +2625,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796617079";
+const BUILD = "1796617221";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -2734,8 +2735,8 @@ const LIVE = {
   accthr: () => money(acctHour()),
   acctearn: () => money(acctEarned()),
   offp: lid => { const q=(S.offp||[]).find(x=>x.lid===lid); return q ? dur(Math.max(0,q.due-Date.now())) : ""; },
-  debtloans: () => { const L = loansOf().slice().sort((a,b) => a.at-b.at); if (L.length < 2 || overdrawn()) return ""; const nx = dur((S.dueAt||0)-Date.now()); return L.map((l,i) => `Loan ${i+1}: ${money(l.d)} (${Math.max(0,Math.min(100,Math.floor((1-l.p/Math.max(.01,l.o))*100)))}% paid)\nDue next: ${money(loanInstOf(l)*loanMulOf(l))} in ${nx}`).join("\n"); },
-  debtsub: () => S.debt > .005 ? (overdrawn() ? "OVERDRAWN" : loansOf().length > 1 ? "" : `Loan next ${money(loanDueNow())} in ${dur((S.dueAt||0)-Date.now())}`) : (mortDebt() > .005 ? "No loans" : "Tap for the bank"),
+  debtloans: () => { const L = loansOf().slice().sort((a,b) => a.at-b.at); if (L.length < 2 || overdrawn()) return ""; const nx = dur((S.dueAt||0)-Date.now()); return L.map((l,i) => `Loan ${i+1}: ${money(l.d)} (${Math.max(0,Math.min(100,Math.floor((1-l.p/Math.max(.01,l.o))*100)))}% paid)\n${loanNextTxt(l,"Due next")}`).join("\n"); },
+  debtsub: () => S.debt > .005 ? (overdrawn() ? "OVERDRAWN" : loansOf().length > 1 ? "" : loanNextTxt(loansOf()[0],"Loan next")) : (mortDebt() > .005 ? "No loans" : "Tap for the bank"),
   crewl: k => { const j = crewJob(k); return j ? money(j.left) : ""; }, crewc: k => { const j = crewJob(k); return j ? String(j.n) : ""; }, crews: k => { const j = crewJob(k); return j ? money(j.spent) : ""; }, crewk: k => { const j = crewJob(k); return j ? money(j.cut||0) : ""; },
   crewn: k => { const j = crewJob(k); return j ? dur(Math.max(0,j.next-Date.now())) : ""; },
   crew: k => { const j = crewJob(k); return j ? `${money(j.left)} left · next ${dur(Math.max(0,j.next-Date.now()))}` : ""; },
