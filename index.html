@@ -231,8 +231,10 @@ html.light .btn.bank{background:linear-gradient(180deg,#5fa4f5,#2a6fd0);color:#f
 .lines div b{color:var(--text);font-weight:800}
 .welcome{font:800 13px/1 var(--display);letter-spacing:.2em;color:var(--gold);text-align:center;margin-top:6px}
 .evtext{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0}
-.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;background:linear-gradient(180deg,#2a2210,#1b160a);border:1px solid var(--gold-deep);color:var(--gold);font-weight:800;font-size:14px;padding:11px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);animation:drop .3s cubic-bezier(.2,1.4,.4,1)}
-.toast.em{background:linear-gradient(180deg,#0f2a1e,#0a1b13);border-color:var(--em-deep);color:var(--em)}
+.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:1000;background:linear-gradient(180deg,#2c1a4d,#1c1033);border:1px solid #9b7bff;color:#e6dbff;font-weight:800;font-size:19px;line-height:1.4;padding:22px 24px;min-height:84px;border-width:2px;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.65),0 0 26px rgba(155,123,255,.25);display:flex;align-items:center;gap:12px;width:min(94vw,480px);max-width:calc(100% - 16px);text-align:left;animation:drop .3s cubic-bezier(.2,1.4,.4,1)}
+.toast.em{background:linear-gradient(180deg,#0f2a1e,#0a1b13);border-color:var(--em-deep);color:#5ff0b0}
+.brand,[data-live="nw"]{transition:filter .4s ease}
+body.hsfl .brand,body.hsfl [data-live="nw"]{filter:hue-rotate(225deg) saturate(1.5) brightness(1.1)}
 .ach{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .ach div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:3px}
 .ach div b{font-size:13.5px}
@@ -905,6 +907,7 @@ function wob(id,t){const h=(t+MO())/H,p1=8+r01(id,"p1")*20,p2=2+r01(id,"p2")*5;r
 let S;
 /* What's new: add one entry per hike, newest first. Players see every entry they haven't seen, once, and must tap Okay. */
 const WHATS_NEW = [
+  {id:"2026-12-07b", items:[["🏰","Luxury pays off now","Every kind of property grows in value at its own pace, and luxury grows fastest. Low rent, big gains."],["📝","Leases","Tenants sign leases now. Homes renew every year at the going rate. Commercial tenants sign for 3 to 7 years with a raise each year."],["💜","New look for alerts","Alerts are bigger and purple. Work a shift and watch your net worth light up."]]},
   {id:"2026-12-07a", items:[["📈","Longer stock history","Stock charts now go back 30 days, plus All for everything the game has kept."],["🏦","Loan fixes","The 30-minute payoff no longer takes the hourly payment too, and you can pay its next payment early."]]},
   {id:"2026-12-06e", items:[["🏢","12 new billion-dollar businesses","From a $12.9B Luxury Fashion House to a $28.9B Hospital Network."]]},
   {id:"2026-12-06d", items:[
@@ -1095,7 +1098,7 @@ const MESS = {
   Luxury:["Water damage in the east wing","A guest party left the place wrecked","The pool equipment failed and flooded the patio"]};
 const LAND_SHARE = .80; /* a property's value is mostly land (follows the market), the building is the rest and follows condition */
 /* each kind of property earns and wears differently: rent rate, how long parts last, how often tenants turn over */
-const PPROF = { "Homes":{r:1,l:1,t:1,tag:"Steady rent"}, "Multi-family":{r:1.25,l:.85,t:1.8,tag:"High rent · busy upkeep"}, "Commercial":{r:1.15,l:1,t:.5,tag:"Strong rent · long leases"}, "Vacation":{r:1.1,l:.9,t:2.2,tag:"Good rent · guests come and go"}, "Luxury":{r:.7,l:1.2,t:.6,tag:"Low rent · holds value"}, "Land & farms":{r:.45,l:2.2,t:.3,tag:"Low rent · barely needs upkeep"} };
+const PPROF = { "Homes":{r:1,l:1,t:1,tag:"Steady rent"}, "Multi-family":{r:1.25,l:.85,t:1.8,tag:"High rent · busy upkeep"}, "Commercial":{r:1.15,l:1,t:.5,tag:"Strong rent · long leases"}, "Vacation":{r:1.1,l:.9,t:2.2,tag:"Good rent · guests come and go"}, "Luxury":{r:.7,l:1.2,t:.6,tag:"Low rent · value grows fastest"}, "Land & farms":{r:.45,l:2.2,t:.3,tag:"Low rent · barely needs upkeep"} };
 const PPROF_ID = { condo:{r:.9,l:1.5,t:1.1,tag:"HOA eats rent · HOA fixes things"}, penthouse:{r:.85,l:1.5,t:.9,tag:"HOA eats rent · HOA fixes things"}, loft:{r:.95,l:1.3,t:1.2,tag:"City rent · low upkeep"}, townhouse:{r:1.05,l:1,t:1.1,tag:"Steady rent"}, rowblock:{r:1.3,l:.85,t:1.7,tag:"High rent · busy upkeep"}, studio:{r:1.1,l:1,t:1.6,tag:"Good rent · tenants come and go"} };
 const pprof = x => { const ty = x && (x.type||x.id); return PPROF_ID[ty] || PPROF[(PROPM[ty]||{}).c] || PPROF.Homes; };
 const TURN_H = 120; /* a rented property sees a tenant move out about every 10 game years */
@@ -1342,8 +1345,11 @@ const lateX = () => { const pk = (S && S.peak) || 0; return pk > 1e9 ? Math.sqrt
 function unitCost(id){ const o=S.biz[id]; return BIZM[id].cost*locMult(o ? o.n : 0)*lateX(); }
 function upCost(id,l){ return BIZM[id].cost*.25*(l+1)*lateX(); }
 function propBaseVal(p){ return p.base*(LAND_SHARE+(1-LAND_SHARE)*p.cond/100); }
-const PROP_TREND = .0025; /* properties appreciate about 6% per real day of play (about 3% per game year) */
-function propVal(p,t){ t=t||Date.now(); return propBaseVal(p)*hm(p,t)*Math.exp(PROP_TREND*(t-(p.uid ? (p.at || (p.at=t)) : t))/H); }
+const PROP_TREND = .0025;
+const PROP_GR = { "Homes":.03, "Multi-family":.025, "Commercial":.02, "Vacation":.035, "Luxury":.08, "Land & farms":.06 }; /* yearly value growth by category */
+function propGr(p){ const c = (PROPM[p.type||p.id]||{}).c, k = String(p.uid||p.type||p.id); let h = 7; for (let i=0;i<k.length;i++) h = Math.imul(h ^ k.charCodeAt(i), 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822507) >>> 0; h = (h ^ (h >>> 13)) >>> 0; return (PROP_GR[c]||.03)*(.9 + (h%1000)/1000*.2); } /* each property within 10% of its category */
+const propTr = p => propGr(p)/12; /* properties appreciate about 6% per real day of play (about 3% per game year) */
+function propVal(p,t){ t=t||Date.now(); return propBaseVal(p)*hm(p,t)*Math.exp(propTr(p)*(t-(p.uid ? (p.at || (p.at=t)) : t))/H); }
 const MORT_N = 360, MORT_I = .0054, MORT_PAYF = MORT_I/(1-Math.pow(1+MORT_I,-MORT_N)), MORT_DOWNS = [.10,.25,.50];
 // realistic pricing: the bigger the share the bank covers, the higher the rate (a 30-year loan sped up to 360 hours)
 const MORT_LTV = [[.50,6.0],[.60,6.5],[.80,7.0],[1.0,7.5]], MORT_LOW = .40;
@@ -1364,7 +1370,18 @@ const mortCap = () => 4*Math.max(0,netWorth());
 const OCC_BLK = 8*H;
 function occAt(p,t){ return Math.max(.05, Math.min(1, (p.cond==null?100:p.cond)/100)); }
 function occHours(p,a,b){ let h=0, t=a; while (t<b){ const e=Math.min(b,(Math.floor(t/OCC_BLK)+1)*OCC_BLK); h += occAt(p,t)*(e-t)/H; t=e; } return h; }
-function propRentFull(p,t){ return propVal(p,t)*.0125*pprof(p).r*tm("land",1.2)*(1+(p.prem||0))*(S&&S.pm ? 1-PM_FEE : 1)*(isHome(p.uid) && UNITS[p.type] ? 1-1/UNITS[p.type] : 1); }
+/* Leases: rent locks when a tenant signs. Housing and land renew yearly at market; commercial runs 3-7 years with 3% raises each year; vacation follows the market nightly. */
+const LEASE_Y = 12*H;
+const leaseYrs = p => (PROPM[p.type]||{}).c === "Commercial" ? 3 + Math.floor(Math.random()*5) : 1;
+function leaseV(p,t){ t = t||Date.now(); if (!p.uid || !p.rented || (PROPM[p.type]||{}).c === "Vacation") return propVal(p,t);
+  const now = t <= Date.now() + 1000; let L = p.lease;
+  if (!L){ L = {at:t, v:propVal(p,t), y:leaseYrs(p)}; if (now) p.lease = L; }
+  if (!now) L = {...L};
+  while (t >= L.at + L.y*LEASE_Y){ const e = L.at + L.y*LEASE_Y; L.at = e; L.v = propVal(p,e); L.y = leaseYrs(p); }
+  return (PROPM[p.type]||{}).c === "Commercial" ? L.v*Math.pow(1.03, Math.floor((t-L.at)/LEASE_Y)) : L.v; }
+function leaseTxt(p){ const L = p.lease; if (!L || !p.rented) return ""; const t = Date.now(), end = L.at + L.y*LEASE_Y, c = (PROPM[p.type]||{}).c === "Commercial";
+  return c ? `${L.y}-year lease · next raise in ${dur(Math.min(end, L.at + (Math.floor((t-L.at)/LEASE_Y)+1)*LEASE_Y) - t)} · ends in ${dur(end-t)}` : `Lease renews in ${dur(end-t)}`; }
+function propRentFull(p,t){ return leaseV(p,t)*.0125*pprof(p).r*tm("land",1.2)*(1+(p.prem||0))*(S&&S.pm ? 1-PM_FEE : 1)*(isHome(p.uid) && UNITS[p.type] ? 1-1/UNITS[p.type] : 1); }
 function propRentAvg(p,t){ return propRentFull(p,t)*occAt(p,t); }
 function propRent(p,t){ t=t||Date.now(); return propRentFull(p,t)*occAt(p,t); }
 function propCost(p,t){ return p.base*.0012 + p.base*.0006; }
@@ -1755,7 +1772,7 @@ function advance(t){
   { let msgs = []; S.props.forEach(p => { const d = PROPM[p.type]; if (p.name === d.n) p.name = propName(d); if (p.renoUntil > from) return; const hrs = Math.max(0, t - Math.max(from, p.renoUntil||0))/H; if (hrs <= 0 || p.cond == null) return;
     ensureParts(p, from);
     PARTS.forEach(([k,,,life,hit]) => { const pt = p.parts[k]; if (!pt.x && t - pt.b >= life*H*pprof(p).l){ pt.x = 1; p.cond = Math.max(12, p.cond - hit); const m = `${partName(p,k)} gave out`; msgs.push(`${p.name}: ${m.toLowerCase()}`); tx("spend",`${p.name}: ${m}`,0); } });
-    if (p.rented && !p.turn && Math.random() < 1 - Math.exp(-hrs*pprof(p).t/TURN_H)){ const hit = 6 + Math.floor(Math.random()*9), m = pick(MESS[d.c]||MESS.Homes); p.cond = Math.max(12, p.cond - hit); p.turn = {hit, m}; p.prem = 0; msgs.push(`${p.name}: ${m.charAt(0).toLowerCase()+m.slice(1)}`); tx("spend",`${p.name}: ${m}`,0); } });
+    if (p.rented && !p.turn && Math.random() < 1 - Math.exp(-hrs*pprof(p).t/TURN_H)){ const hit = 6 + Math.floor(Math.random()*9), m = pick(MESS[d.c]||MESS.Homes); p.cond = Math.max(12, p.cond - hit); p.turn = {hit, m}; p.prem = 0; delete p.lease; msgs.push(`${p.name}: ${m.charAt(0).toLowerCase()+m.slice(1)}`); tx("spend",`${p.name}: ${m}`,0); } });
     if (S.pm){ let n = 0, spent = 0; S.props.forEach(p => { if (p.renoUntil > t) return; brokenParts(p).forEach(([k,,,,hit]) => { const c = partCost(p,k); if (S.cash >= c){ S.cash -= c; spent += c; p.reno = (p.reno||0) + c; p.parts[k] = {b:t}; p.cond = Math.min(100, p.cond + hit); n++; } });
       if (p.turn){ const c = turnCost(p,"patch"); if (S.cash >= c){ S.cash -= c; spent += c; p.reno = (p.reno||0) + c; p.cond = Math.min(100, p.cond + p.turn.hit); p.turn = null; p.vac = 1; p.renoUntil = t + (.5 + 1.5*Math.random()**2)*H; n++; } } });
       if (n){ tx("spend",`Dex Calloway handled ${n} repair${n>1?"s":""}`,-spent); msgs = []; toast(`🕶️ Dex handled ${n} repair${n>1?"s":""} for ${money(spent)}`, true); } }
@@ -1985,7 +2002,7 @@ const A = {
     S.loans.slice().sort((x,y)=>x.at-y.at).forEach(l => { if (rem <= 0) return; const x = Math.min(rem, l.d), toP = Math.min(l.p, x*l.p/Math.max(.01,l.d)); l.d -= x; l.p -= toP; l.pp = (l.pp||0) + toP; rem -= x; });
     S.loans = S.loans.filter(l => l.p > .005 && l.d >= .01); loanSync(); if (!S.loans.length) loanClear();
     tx("loan",S.debt?"Loan payment":"Loan paid off",-a); },
-  hustle(){ const t=Date.now(); if (t - S.shiftAt < 60000) return; if (!hsAlive()){ S.hsStreak = 0; S.hsOT = 0; } const pay = hustlePay(); const wasOT = (S.hsOT||0) > 0; if (wasOT){ S.hsOT--; if (S.hsOT === HS_OT) toast("🔥 Double time! The next "+HS_OT+" shifts pay 2x", true); } else { S.hsStreak = (S.hsStreak||0)+1; if (S.hsStreak >= HS_STREAK){ S.hsStreak = 0; S.hsOT = HS_OT_RUN; toast("🎉 Overtime! The next "+HS_OT+" shifts pay time and a half, then "+HS_OT+" at double time", true); } } S.hsNext = 0; S.shiftAt=t; S.shifts++; S.earned += pay; S.hsTot=(S.hsTot||0)+pay; { const tr = topRides(), rx = rideX(); if (tr.length && rx > 1){ const g = pay*(1-1/rx), tot = tr.reduce((a,i)=>a+hustleX(ITEMM[i.id])-1,0); tr.forEach(i => i.bon = (i.bon||0) + g*(hustleX(ITEMM[i.id])-1)/tot); } } if (S.hsOn && savCap() >= pay){ acctSettle(); const c=acctOf(); if (c.b < .005){ c.b = 0; c.st = t; } c.b += pay; tx("income","Side hustle shift (to savings)",pay); } else { S.cash += pay; tx("income","Side hustle shift",pay); if (S.hsPay) hsPayDebt(pay); } },
+  hustle(){ const t=Date.now(); if (t - S.shiftAt < 60000) return; hsFlash(); if (!hsAlive()){ S.hsStreak = 0; S.hsOT = 0; } const pay = hustlePay(); const wasOT = (S.hsOT||0) > 0; if (wasOT){ S.hsOT--; if (S.hsOT === HS_OT) toast("🔥 Double time! The next "+HS_OT+" shifts pay 2x", true); } else { S.hsStreak = (S.hsStreak||0)+1; if (S.hsStreak >= HS_STREAK){ S.hsStreak = 0; S.hsOT = HS_OT_RUN; toast("🎉 Overtime! The next "+HS_OT+" shifts pay time and a half, then "+HS_OT+" at double time", true); } } S.hsNext = 0; S.shiftAt=t; S.shifts++; S.earned += pay; S.hsTot=(S.hsTot||0)+pay; { const tr = topRides(), rx = rideX(); if (tr.length && rx > 1){ const g = pay*(1-1/rx), tot = tr.reduce((a,i)=>a+hustleX(ITEMM[i.id])-1,0); tr.forEach(i => i.bon = (i.bon||0) + g*(hustleX(ITEMM[i.id])-1)/tot); } } if (S.hsOn && savCap() >= pay){ acctSettle(); const c=acctOf(); if (c.b < .005){ c.b = 0; c.st = t; } c.b += pay; tx("income","Side hustle shift (to savings)",pay); } else { S.cash += pay; tx("income","Side hustle shift",pay); if (S.hsPay) hsPayDebt(pay); } },
   hsSave(){ S.hsOn = !S.hsOn; if (S.hsOn) S.hsPay = false; },
   hsPay(){ if (S.hsPay){ S.hsPay = false; return; } if (!hsDebtTarget()){ toast("You have no loan or mortgage to pay"); return; } S.hsPay = true; S.hsOn = false; toast(`Shifts now go to your ${hsDebtTarget()}`); },
   bizBuy(id){ const c=unitCost(id); const o=S.biz[id]; if ((o?o.n:0) >= bizCap(id)) return; if (!spend(c,"buy",`Opened ${BIZM[id].n}${o?" location #"+(o.n+1):""}`)) return; const b=S.biz[id]||(S.biz[id]={n:0,l:0,spent:0,ls:[]}); migrateLocs(b); b.n++; b.ls.push(0); b.spent+=c; },
@@ -2007,7 +2024,7 @@ const A = {
   advHire(){ const f=advFee(); if (!spend(f,"buy",`Business advisor (${ADV_L[advSel-1]}, 1 hour)`)) return; S.advUntil=Date.now()+ADV_MIN*MIN; S.advN=advSel; S.advSkip=[]; S.advSkipU=[]; S.advScope="all"; S.advBase={fee:f,n:advSel,inc:advInc(),spent:advSpent()}; toast("👨🏽‍🦳 Ren is on the clock for 15 minutes"); },
   propRenoLoan(u){ const p=S.props.find(x=>x.uid===u); if (!p || p.cond>=100 || p.renoUntil>Date.now()) return; const c=renoCost(p); if (c>loanRoom()+1e-6){ toast("The bank won't lend that much right now"); return; } A.loanTake(c); S.lb=Math.max(0,(S.lb||0)-c); if (!spend(c,"buy",`Renovation (loan): ${p.name}`)) return; p.reno+=c; p.renoUntil=Date.now()+3*MIN; },
   propReno(u){ const p=S.props.find(x=>x.uid===u); if (!p || p.cond>RENO_AT || p.renoUntil>Date.now()) return; const c=renoCost(p); if (!spend(c,"buy",`Renovation: ${p.name}`)) return; p.reno+=c; p.renoUntil=Date.now()+3*MIN; },
-  propRent(u){ const p=S.props.find(x=>x.uid===u); if (p){ if (isHome(u)){ toast(UNITS[p.type] ? "You live here, so the other units have to stay rented" : "You live here. Move out first to rent it."); return; } if (p.rented){ p.rented=false; } else if (p.seek){ delete p.seek; toast("Stopped looking for renters"); } else { p.seek=Date.now()+SEEK_MS(); toast(`🔑 Listed ${p.name}. Renters are usually found in a couple days to a month (5 min to 1 hr).`); } } },
+  propRent(u){ const p=S.props.find(x=>x.uid===u); if (p){ if (isHome(u)){ toast(UNITS[p.type] ? "You live here, so the other units have to stay rented" : "You live here. Move out first to rent it."); return; } if (p.rented){ p.rented=false; delete p.lease; } else if (p.seek){ delete p.seek; toast("Stopped looking for renters"); } else { p.seek=Date.now()+SEEK_MS(); toast(`🔑 Listed ${p.name}. Renters are usually found in a couple days to a month (5 min to 1 hr).`); } } },
   propMort(arg){ if (trusteeBlock()) return; const [lid,am]=String(arg).split("|"), L=propListings().find(x=>x.lid===lid); if (!L||!(+am>=1)) return; const d=PROPM[L.type], loan=Math.round(Math.min(+am,L.ask)*100)/100, down=Math.round((L.ask-loan)*100)/100;
     if (loan > L.ask*.8+.5){ toast("The bank wants at least 20% down"); return; } if (houseShort(down)) return; if (mortDebt()+loan > mortCap()){ toast("The bank won't lend that much against your net worth. Put more down."); return; }
     S.cash -= down; const u=uid(); S.sold.push(lid); S.props.push({uid:u,type:L.type,name:propName(d),base:L.base,cond:L.cond,rented:false,renoUntil:0,paid:L.ask,reno:0,down,at:Date.now()});
@@ -2488,7 +2505,7 @@ function topBiz(){ return ownedBiz().sort((a,c)=>bizNetAt(c,Date.now())-bizNetAt
 let evOpen=false;
 const VAC_MS = H, SEEK_MS = () => (5 + Math.floor(Math.random()*56))*MIN; /* 1 hour = 1 game month vacant; finding renters takes 5 min to 1 hour (a few days to a month), random per property */
 const rentLbl = p => p.rented ? "Rented out" : p.seek ? `Finding renters · ${dur(Math.max(0,p.seek-Date.now()))}` : "Vacant";
-function seekCheck(t){ (S.props||[]).forEach(p => { if (p.seek && t >= p.seek){ delete p.seek; if (!p.rented && !isHome(p.uid)){ p.rented = true; delete p.idle; delete p.idleNote; toast(`🔑 ${p.name} is rented. Rent is coming in.`, true); } } }); }
+function seekCheck(t){ (S.props||[]).forEach(p => { if (p.seek && t >= p.seek){ delete p.seek; if (!p.rented && !isHome(p.uid)){ p.rented = true; delete p.lease; delete p.idle; delete p.idleNote; toast(`🔑 ${p.name} is rented. Rent is coming in.`, true); } } }); }
 function maybeVacant(t){
   seekCheck(t);
   if (!S.pm || sheetOpen()) return;
@@ -2530,6 +2547,8 @@ function maybeEvent(t){
 /* ================= UI plumbing ================= */
 let tab = "home", mcat = "biz", needRender = true;
 try { tab = localStorage.getItem("mm-tab") || "home"; mcat = localStorage.getItem("mm-mcat") || "biz"; } catch(e){}
+let hsFlashT = 0;
+function hsFlash(){ clearTimeout(hsFlashT); document.body.classList.add("hsfl"); hsFlashT = setTimeout(() => document.body.classList.remove("hsfl"), 1500); }
 function toast(msg, em){
   const r=$("toastroot"); const el=document.createElement("div"); el.className="toast"+(em?" em":""); el.textContent=msg;
   r.appendChild(el); setTimeout(()=>el.remove(), Math.min(10000, Math.max(6000, String(msg).length*110))); el.style.pointerEvents="auto"; el.addEventListener("click", () => el.remove());
@@ -2630,7 +2649,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796624988";
+const BUILD = "1796627837";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3117,8 +3136,8 @@ function bizQtyPanel(id){
 let whyOpen = {}, bizLoanAll = false;
 const whyRow = (k, x, note) => `<div><span>${k}${note?`<br><small style="color:var(--muted)">${note}</small>`:""}</span><b class="num ${x>=0?"up":"down"}">${x>=0?"+":"-"}${Math.abs(x*100).toFixed(1)}%</b></div>`;
 const whyBtn = u => `<button class="btn ghost" data-act="whyv" data-arg="${u}" style="width:100%;margin:10px 0 6px">${whyOpen[u]?"Hide":"Why is the value moving?"} ${whyOpen[u]?"▲":"▼"}</button>`;
-function whyProp(p){ const t = Date.now(), mk = hm(p,t)-1, cn = propBaseVal(p)/p.base-1, tm = Math.exp(PROP_TREND*(t-(p.at||t))/H)-1;
-  return `<div class="lines" style="margin-bottom:8px">${whyRow("Market swing",mk,"Property markets move in waves. It comes back around.")}${whyRow("Building condition",cn,p.cond>=99?"Perfect shape.":"Broken parts and tenant wear. Fix them to win it back.")}${whyRow("Time since you bought",tm,"Land gains about 3% a year.")}</div><p class="note">Most of a property's value is the land, which follows the market. The building is the rest. Condition mostly hits your rent, since worn places sit partly empty.</p>`; }
+function whyProp(p){ const t = Date.now(), mk = hm(p,t)-1, cn = propBaseVal(p)/p.base-1, tm = Math.exp(propTr(p)*(t-(p.at||t))/H)-1;
+  return `<div class="lines" style="margin-bottom:8px">${whyRow("Market swing",mk,"Property markets move in waves. It comes back around.")}${whyRow("Building condition",cn,p.cond>=99?"Perfect shape.":"Broken parts and tenant wear. Fix them to win it back.")}${whyRow("Time since you bought",tm,"This one gains about "+(propGr(p)*100).toFixed(1)+"% a year.")}</div><p class="note">Most of a property's value is the land, which follows the market. The building is the rest. Condition mostly hits your rent, since worn places sit partly empty.</p>`; }
 function whyItem(i){ const t = Date.now(), d = ITEMM[i.id], w = wob(i.id,t)-1, bm = Math.exp(boomLog(i,t))-1, ag = Math.exp(d.a*(t-i.at)/H)-1, rw = (i.rh||i.rent) ? Math.exp(-RENT_WEAR*rentedH(i,t))-1 : 0;
   return `<div class="lines" style="margin-bottom:8px">${whyRow("Market swing",w,"Prices wobble up and down.")}${d.c==="col"&&Math.abs(bm)>.0005?whyRow("Collector boom",bm,"Rare jumps that build over time."):""}${whyRow(d.a>=0?"Gains with age":"Loses with age",ag,d.a>=0?"This kind of thing appreciates.":"Everyday cars and bikes depreciate.")}${Math.abs(rw)>.0005?whyRow("Wear from renting",rw,"Rented out means more miles."):""}</div><p class="note">These multiply together to give today's value.</p>`; }
 function propUpkeep(p){ const t = Date.now(); if (p.renoUntil > t) return ""; ensureParts(p, t); const u = p.uid;
@@ -3128,7 +3147,7 @@ function propUpkeep(p){ const t = Date.now(); if (p.renoUntil > t) return ""; en
   return `${tn}<div class="lbl" style="margin-top:10px">Upkeep${S.pm?" · 🕶️ Dex handles it":""}</div><div class="lines">${rows}</div>`; }
 function sheetProp(u){ return () => {
   const p=S.props.find(x=>x.uid===u); if (!p) return null; const d=PROPM[p.type], reno=p.renoUntil>Date.now(), v=propVal(p), into=p.paid+p.reno;
-  return `<div class="shead"><div class="tile">${d.e}</div><div><h3>${p.name}</h3><p>${d.n} · ${propCond(p.cond)} · ${rentLbl(p)}</p><p style="color:var(--gold);margin-top:2px">${pprof(p).tag}</p></div></div>
+  return `<div class="shead"><div class="tile">${d.e}</div><div><h3>${p.name}</h3><p>${d.n} · ${propCond(p.cond)} · ${rentLbl(p)}</p><p style="color:var(--gold);margin-top:2px">${pprof(p).tag}</p>${leaseTxt(p)?`<p style="margin-top:2px">${leaseTxt(p)}</p>`:""}</div></div>
   ${kv([["Market value",`<span data-live="pv:${u}"></span><br><small>${mktTag(hm(p,Date.now())-1)}</small>`],["You put in",pm(into)],["Rent ("+Math.round(occAt(p,Date.now())*100)+"% occupied)",pm(propRent(p))+"/h<br><small>"+payH(into,propRent(p)-propCost(p),(p.rentTot||0)-(p.upTot||0))+"</small>"],["Upkeep & taxes",pm(propCost(p))+"/h"],["Condition",Math.round(p.cond)+" / 100"],["Gain",`<span class="${v-into>=0?"up":"down"}">${psigned(v-into)}</span>`]])}
   ${propUpkeep(p)}
   ${whyBtn(u)}${whyOpen[u]?whyProp(p):""}
