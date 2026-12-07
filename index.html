@@ -2550,6 +2550,7 @@ try { tab = localStorage.getItem("mm-tab") || "home"; mcat = localStorage.getIte
 let hsFlashT = 0;
 function hsFlash(){ clearTimeout(hsFlashT); document.body.classList.add("hsfl"); hsFlashT = setTimeout(() => document.body.classList.remove("hsfl"), 1500); }
 function toast(msg, em){
+  if (document.getElementById("splash") || document.querySelector("#sheetroot .welcome")) return; /* never over the splash or Welcome back */
   const r=$("toastroot"); const el=document.createElement("div"); el.className="toast"+(em?" em":""); el.textContent=msg;
   r.appendChild(el); setTimeout(()=>el.remove(), Math.min(10000, Math.max(6000, String(msg).length*110))); el.style.pointerEvents="auto"; el.addEventListener("click", () => el.remove());
   [...r.children].slice(0,-1).forEach(c=>c.remove());
@@ -2649,7 +2650,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796628013";
+const BUILD = "1796629430";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
