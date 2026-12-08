@@ -1200,6 +1200,7 @@ function wob(id,t){const h=(t+MO())/H,p1=8+r01(id,"p1")*20,p2=2+r01(id,"p2")*5;r
 let S;
 /* What's new: add one entry per hike, newest first. Players see every entry they haven't seen, once, and must tap Okay. */
 const WHATS_NEW = [
+  {id:"2026-12-08note", items:[["💛","Thank you for playing!","Thanks for playing Millionaire Mode so far. It means a lot."],["🔄","A fresh start is coming","Big changes are on the way, and we're all starting over. Not yet, but sometime today. Want to keep a copy of this game? Tap Copy my save code on your Profile page."]]},
   {id:"2026-12-07e", items:[["🏎️","Over 1,000 real rides just dropped!","JDM legends, Lambos, Paganis, superyachts, private jets and a $52M Ferrari 250 GTO. Grab a classic and watch it climb!"],["🏪","Your empire has a name!","Build your own chain and buy up local legends. Meet Paige, your new assistant, with all the juicy gossip from your businesses!"],["💼","125 side hustles!","Start on a paper route and work your way up to Master of the Universe. Yes, $1 quadrillion is on the table!"],["💎","Smart money wins","Prices are on the move! Collectibles have winners and duds, and the market keeps climbing. Buy early, cash in big!"],["🏦","Loans, leveled up","See exactly which cash is borrowed and what every loan has cost you. No surprises, just strategy!"],["⌨️","Type like a tycoon","A brand-new keypad with k, M, B, T and Q. Drop $2.5B in four taps!"]]},
   {id:"2026-12-07d", items:[["🏍️","Motorcycles","Nine bikes, from naked bikes and baggers to hypersports and a carbon superbike."],["💎","Real collectibles","Over 200 real pieces across 13 categories: watches, art, cards, guitars, fossils and more. One-of-a-kind pieces are yours alone once you buy them."],["💼","Bigger side hustles","29 jobs now, all the way up to Moon Base Commander."],["🎨","Colored alerts","Green when money comes in, gold when it goes out, red for debt, blue for loans."]]},
   {id:"2026-12-07c", items:[["🌈","Shift colors","Work a shift and your net worth runs through the colors."]]},
@@ -1319,6 +1320,7 @@ function fresh(){
   STK.forEach(x => { stk[x.s] = {n: Math.floor(t/MIN) - 120, p: x.p, hist: []}; });
   return {v:1,seenNew:WHATS_NEW[0].id,mo:newMO(),cash:100,created:t,last:t,peak:100,lvl:0,earned:0,biz:{},props:[],items:[],hold:{},stk,lots:[],room:null,nextHead:0,lotInit:0,nextLot:0,aucLog:[],mods:[],sold:[],ach:{},tx:[],hist:[[t,100]],nextEv:t+5*MIN,shifts:0,shiftAt:0,news:[],realized:0,flips:0,aucWins:0,evs:0,pending:0,pendingAt:t};
 }
+const RESTORE_OK = false; /* the developer turns this on to allow loading a save code */
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 function load(){ try { const j = JSON.parse(localStorage.getItem(KEY)); if (j && j.v === 1) return j; } catch(e){} return null; }
 function celebrate(k){
@@ -2992,7 +2994,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796695815";
+const BUILD = "1796746703";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if (document.getElementById("splash")) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3535,7 +3537,7 @@ function viewProfile(){
   <section class="sec"><div class="sechead"><h2>Redeem a code</h2></div><div class="amtrow"><input id="rcode" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Enter a code" style="padding-left:14px;text-transform:uppercase"><button class="btn gold" data-act="redeem">Redeem</button></div></section>
   ${richShelf()}
   <section class="sec"><button class="msg${voOpen.tx?" open":""}" data-act="vocat" data-arg="tx"><b>Transaction history</b><span>${S.tx.length} recent ${voOpen.tx?"▲":"▼"}</span></button>${voOpen.tx?(S.tx.length?`<div class="list" style="margin-top:6px">${S.tx.slice(0,30).map(txRow).join("")}</div>`:`<div class="empty" style="margin-top:6px">Nothing yet.</div>`):""}</section>
-  <!-- backup & restore is switched off for now (code kept below in A.bkCopy / A.bkRestore) -->
+  <section class="sec"><div class="sechead"><h2>Save code</h2></div><div class="card"><p class="note" style="margin:0 0 10px">Copy a code of your whole game and keep it in Notes, just in case.${RESTORE_OK ? "" : " Loading a code back in is locked for now."}</p><textarea id="bkt" readonly rows="3" style="width:100%;box-sizing:border-box;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--muted);font:12px/1.4 ui-monospace,monospace;padding:10px;resize:none;margin-bottom:10px" placeholder="Your code shows up here after you tap Copy"></textarea><button class="btn gold" data-act="bkcopy">📋 Copy my save code</button>${RESTORE_OK ? `<div style="display:flex;gap:8px;margin-top:8px"><button class="btn ghost" data-act="bkpaste">Paste</button><button class="btn ghost" data-act="bkrest">Load this code</button></div>` : ""}</div></section>
   <section class="sec"><div class="sechead"><h2>Settings</h2></div><button class="btn ghost" data-act="theme" style="margin-bottom:10px">${document.documentElement.classList.contains("light")?"Switch to dark background":"Switch to light background"}</button><button class="btn danger" data-act="reset" id="resetbtn">Reset game</button><p class="note">Resetting erases all progress on this device and starts you over at $100.</p></section>
   <section class="sec"><button class="btn gold" data-act="devopen" style="width:100%">About the developer</button></section>`;
 }
@@ -4412,8 +4414,8 @@ document.addEventListener("click", e => {
       const done = c => toast(`Backup copied (${c.length.toLocaleString()} characters). Paste it in Notes.`, true), manual = () => { p.then(c => { ta.value = c; ta.select(); toast("Press and hold the code, then tap Copy"); }); };
       try { if (window.ClipboardItem && navigator.clipboard.write){ navigator.clipboard.write([new ClipboardItem({"text/plain": p.then(c => new Blob([c], {type:"text/plain"}))})]).then(() => p.then(done), manual); }
         else p.then(c => navigator.clipboard.writeText(c).then(() => done(c), manual)); } catch(_) { manual(); } break; }
-    case "bkpaste": { try { navigator.clipboard.readText().then(t => { $("bkt").value = t||""; toast(t && /MM[12]:/i.test(t) ? `Pasted ${t.length.toLocaleString()} characters. Now tap Restore.` : "Your clipboard doesn't have a backup code"); }, () => toast("Press and hold in the box, then tap Paste")); } catch(_) { toast("Press and hold in the box, then tap Paste"); } break; }
-    case "bkrest": {
+    case "bkpaste": if (!RESTORE_OK) break; { try { navigator.clipboard.readText().then(t => { $("bkt").value = t||""; toast(t && /MM[12]:/i.test(t) ? `Pasted ${t.length.toLocaleString()} characters. Now tap Restore.` : "Your clipboard doesn't have a backup code"); }, () => toast("Press and hold in the box, then tap Paste")); } catch(_) { toast("Press and hold in the box, then tap Paste"); } break; }
+    case "bkrest": if (!RESTORE_OK){ toast("Loading a save code is locked for now"); break; } {
       const raw = $("bkt").value||"", m = /MM([12]):/i.exec(raw), at = m ? m.index : -1, b64 = at < 0 ? "" : raw.slice(at+4).replace(/[^A-Za-z0-9+/=]/g,"");
       const dec = async () => { try { const bin = atob(b64), u = new Uint8Array(bin.length); for (let k=0;k<bin.length;k++) u[k]=bin.charCodeAt(k);
         if (m[1] === "2"){ const buf = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); return JSON.parse(new TextDecoder().decode(buf)); }
