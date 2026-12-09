@@ -3023,7 +3023,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796778414";
+const BUILD = "1796779329";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -4179,11 +4179,15 @@ function kpShow(){ const el = kpEl(), d = document.getElementById("kpad"); if (!
   else { vEl.className = "kp-val"; vEl.innerHTML = (kpType === "money" ? "$" : "") + esc(n || "0") + (s ? `<i>${s}</i>` : ""); const a = kpType === "money" ? parseAmt(n + s) : parseFloat(n);
     eq.textContent = kpType === "money" && s && a > 0 ? "= " + money(a, {full:true, whole: a >= 1e5}) : ""; }
   d.querySelectorAll(".kp-suf [data-kp]").forEach(b => b.classList.toggle("on", b.dataset.kp === s)); }
-function kpOpen(el){ kpBuild(); kpId = el.id; kpType = kpKind(el); document.body.classList.add("kp-open"); document.body.classList.toggle("kp-num", kpType !== "money");
+function kpOpen(el){ kpBuild(); try { if (document.activeElement === el) el.blur(); } catch(_){} kpId = el.id; kpType = kpKind(el); document.body.classList.add("kp-open"); document.body.classList.toggle("kp-num", kpType !== "money");
   document.getElementById("kpad").classList.add("on"); kpShow();
   setTimeout(() => { const e2 = kpEl(); if (!e2) return; const r = e2.getBoundingClientRect(), top = innerHeight - document.querySelector("#kpad .kp").offsetHeight - 16; const sc = e2.closest(".sheet"); if (r.bottom > top){ if (sc) sc.scrollTop += r.bottom - top + 24; else scrollBy(0, r.bottom - top + 24); } else if (r.top < 70 && sc) sc.scrollTop -= 90 - r.top; }, 60); }
 function kpClose(){ const el = kpEl(); if (el){ el.classList.remove("kp-on"); el.blur(); } kpId = null; document.body.classList.remove("kp-open","kp-num"); const d = document.getElementById("kpad"); if (d) d.classList.remove("on"); }
 document.addEventListener("focusin", e => { if (kpKind(e.target)) kpOpen(e.target); }, true);
+/* open our keypad without ever focusing the box: on iPhone a focused box makes the page shift under the keypad, so taps land one row up */
+const kpTap = e => { const el = e.target; if (!kpKind(el)) return; e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); if (kpId !== el.id) kpOpen(el); };
+document.addEventListener("touchstart", kpTap, {capture:true, passive:false});
+document.addEventListener("mousedown", kpTap, true);
 document.addEventListener("pointerdown", e => { if (!kpId) return; if (e.target.closest("#kpad")) return; if (kpKind(e.target)) return; kpClose(); }, true);
 /* keep the highlight on the box after the page redraws */
 new MutationObserver(() => { if (!kpId) return; const el = kpEl(); if (!el){ if (!document.querySelector(".sheet")) kpClose(); return; } if (!el.classList.contains("kp-on")) el.classList.add("kp-on"); }).observe(document.body, {childList:true, subtree:true});
