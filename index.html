@@ -1722,7 +1722,7 @@ function itemCarry(it,t){ return itemVal(it,t)*ITEMM[it.id].carry; }
 function stockVal(){ return Object.entries(S.hold).reduce((a,[s,h]) => a + h.sh*S.stk[s].p, 0); }
 function assetsVal(t){ t=t||Date.now(); return S.props.reduce((a,p)=>a+propVal(p,t),0) + S.items.reduce((a,i)=>a+itemVal(i,t),0) + stockVal(); }
 function bizVal(){ return Object.keys(S.biz).reduce((a,id)=>a+bizEquity(id),0); }
-const LOAN_TIERS = [[0,.05],[.5,.15],[24,.30],[36,.45]], LOAN_TIERS_OLD = [[0,.025],[.5,.055],[24,.09],[36,.11]] /* loans taken before the rate change keep their old ladder */, LOAN_FEE = LOAN_TIERS[0][1], LOAN_GRACE = LOAN_TIERS[1][0]*3600000, LATE_RATE = .11/12, LATE_FEE = .15, LOAN_PART = .015, LOAN_EVERY_H = 1, LOAN_EVERY = LOAN_EVERY_H*3600000;
+const LOAN_TIERS = [[0,.05],[.5,.15],[24,.30],[36,.45]], LOAN_TIERS_OLD = [[0,.025],[.5,.055],[24,.09],[36,.11]] /* loans taken before the rate change keep their old ladder */, LOAN_FEE = LOAN_TIERS[0][1], LOAN_GRACE = LOAN_TIERS[1][0]*3600000, LATE_RATE = .11/12, LATE_FEE = .15, LOAN_PART = 1/48, LOAN_EVERY_H = 1, LOAN_EVERY = LOAN_EVERY_H*3600000;
 const LOAN_PAYS = Math.ceil(1/LOAN_PART - 1e-9), LOAN_PCT = +(LOAN_PART*100).toFixed(1), LOAN_FEE_PCT = +(LOAN_FEE*100).toFixed(2), LOAN_GRACE_H = LOAN_GRACE < 3600000 ? Math.round(LOAN_GRACE/60000)+" min" : Math.round(LOAN_GRACE/3600000)+"h";
 const loanPct = x => +(x*100).toFixed(2) + "%";
 const loanLadder = () => LOAN_TIERS.map((tr,k) => loanPct(tr[1]) + (k===0 ? " first "+(LOAN_TIERS[1][0]<1?Math.round(LOAN_TIERS[1][0]*60)+" min":LOAN_TIERS[1][0]+"h") : k<LOAN_TIERS.length-1 ? " next "+(LOAN_TIERS[k+1][0]-tr[0])+"h" : " after that")).join(" · ");
@@ -3022,7 +3022,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796777496";
+const BUILD = "1796778000";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -4536,7 +4536,7 @@ function boot(){
   let saved = load(); const t = Date.now(), RESET_ID = "2026-12-08new"; let reborn = false;
   if (saved && saved.rid !== RESET_ID){ try { localStorage.setItem("mm-pre-reset", JSON.stringify(saved)); } catch(e){} saved = null; reborn = true; }
   S = saved || fresh(); S.rid = RESET_ID;
-  if (reborn){ S.seenNew = WHATS_NEW[1].id; try { const o = JSON.parse(localStorage.getItem("mm-pre-reset")); if (o && o.felixGift) S.felixGift = o.felixGift; } catch(e){} }
+  if (reborn){ S.seenNew = WHATS_NEW[1].id; try { const o = JSON.parse(localStorage.getItem("mm-pre-reset")); if (o && o.felixGift) S.felixGift = o.felixGift; const ow = o && o.who; if (ow && ow.first){ const w = ensureWho(); w.first = ow.first; w.last = ow.last || ""; w.sex = ow.sex || ""; } } catch(e){} }
   else if (!saved){ const sp = $("splash"); if (sp) sp.remove(); showNewEra(true); }
   settleRoom();
   const gap = t - S.last;
