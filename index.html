@@ -66,7 +66,7 @@ body.kp-num #kpad .kp-suf{display:none}
 <link rel="manifest" href="manifest.webmanifest">
 <title>Millionaire Mode</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Cinzel+Decorative:wght@700;900&family=Manrope:wght@500;600;700;800&family=Megrim&family=Righteous&family=Caveat:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Cinzel+Decorative:wght@700;900&family=Manrope:wght@500;600;700;800&family=Megrim&family=Righteous&family=Caveat:wght@700&family=Cormorant+Garamond:wght@600;700&family=Share+Tech+Mono&display=swap">
 <style>
 /* Layout: one phone-width column, sticky cash bar on top, five-tab dock fixed to the bottom, bottom sheets for details */
 .stodoor{position:relative;height:190px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 75%,#6b5530 0,#1a1610 55%,#0b0a08 100%);margin:6px 0 12px}
@@ -240,14 +240,14 @@ html.light .btn.bank{background:linear-gradient(180deg,#5fa4f5,#2a6fd0);color:#f
 #richl .rls b{font-size:14px;color:#f3e6c4}
 #richl .rlx{margin-top:12px;width:100%;border:0;border-radius:4px;padding:12px;background:#f0c05a;color:#1a1305;font:900 14px/1 var(--body,system-ui);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
 #party{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 36%,var(--pc1),rgba(0,0,0,.97) 72%),#000;animation:fade .3s ease-out}
-#party.mini{inset:auto;left:12px;right:12px;width:auto;max-width:none;top:calc(10px + env(safe-area-inset-top,0px));height:auto;min-height:250px;border-radius:28px;border:2px solid #ff8a1f;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 40px rgba(255,138,31,.55),0 20px 50px rgba(0,0,0,.7);background:radial-gradient(circle at 50% 30%,var(--pc1),#050806 78%);animation:pmini .6s cubic-bezier(.2,1.5,.4,1) both;cursor:pointer}
+#party.mini{inset:0 12px;width:auto;max-width:none;margin:auto 0;height:max-content;min-height:250px;border-radius:28px;border:2px solid #ff8a1f;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 40px rgba(255,138,31,.55),0 20px 50px rgba(0,0,0,.7);background:radial-gradient(circle at 50% 30%,var(--pc1),#050806 78%);animation:pmini .6s cubic-bezier(.2,1.5,.4,1) both;cursor:pointer}
 #party.mini.out{animation:pminiout .45s ease-in forwards}
-@keyframes pmini{from{transform:translateY(-130%) scale(.9)}}@keyframes pminiout{to{transform:translateY(-130%) scale(.9);opacity:0}}
+@keyframes pmini{from{transform:scale(.6);opacity:0}}@keyframes pminiout{to{transform:scale(.85);opacity:0}}
 #party.mini .pcard{padding:16px 18px 18px;animation:none}
 #party.mini .pico{font-size:46px}#party.mini .plv{margin-top:2px;font-size:11px}#party.mini .pnum{font-size:64px}#party.mini .prank{font-size:21px;margin:2px 0 4px}#party.mini .pline{margin-bottom:8px;font-size:14px}#party.mini .pnext{margin-bottom:0;font-size:12px}
 #party.mini .pcount,#party.mini #partyx{display:none}
 #party.mini .pbill{top:-40px;animation-name:pfallm}@keyframes pfallm{to{transform:translate(var(--sx),320px) rotate(var(--r1))}}
-#party.mini .ptime{position:absolute;left:0;bottom:0;height:3px;background:#ff8a1f;animation:ptime 3.8s linear forwards;box-shadow:0 0 8px #ff8a1f}@keyframes ptime{from{width:100%}to{width:0}}
+#party.mini .ptime{position:absolute;left:0;bottom:0;height:3px;background:#ff8a1f;animation:ptime 4.8s linear forwards;box-shadow:0 0 8px #ff8a1f}@keyframes ptime{from{width:100%}to{width:0}}
 .pnumsvg{display:block;margin:2px auto 0;height:1.08em;font-size:104px;overflow:visible;filter:drop-shadow(0 0 22px var(--pc2))}
 #party.mini .pnumsvg{font-size:64px}
 .pnt{font:900 100px var(--body,system-ui);text-anchor:middle}
@@ -298,14 +298,21 @@ html.light .btn.bank{background:linear-gradient(180deg,#5fa4f5,#2a6fd0);color:#f
 .lines div b{color:var(--text);font-weight:800}
 .welcome{font:800 13px/1 var(--display);letter-spacing:.2em;color:var(--gold);text-align:center;margin-top:6px}
 .evtext{color:var(--muted);font-size:14.5px;line-height:1.5;margin:0}
-.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%) rotate(var(--r,-1.5deg));z-index:1000;background:#f5c542;color:#1a1404;border:3px solid #fff;border-radius:16px;box-shadow:5px 6px 0 #000;font:800 15px/1.4 var(--display);letter-spacing:.01em;padding:16px 18px;min-height:64px;display:flex;align-items:center;gap:12px;width:min(92vw,470px);max-width:calc(100% - 24px);text-align:left;animation:slap .38s cubic-bezier(.2,1.6,.4,1) both}
-@keyframes slap{from{transform:translate(-50%,-40px) rotate(calc(var(--r,-1.5deg) * -4)) scale(1.25);opacity:0}}
-.toast.c-g{background:#3ddc84;color:#04140b}
-.toast.c-r{background:#ff5a67;color:#1d0306}
-.toast.c-b{background:#4da3ff;color:#04192e}
-.toast.c-p{background:#b57bff;color:#160733}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:1000;width:min(94vw,480px);max-width:calc(100% - 20px);min-height:84px;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;overflow:hidden;text-align:left;color:#eee;--c:#e9c46a;
+ background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px),linear-gradient(135deg,#2b2b2e,#0d0d0f 45%,#232326 70%,#111);
+ box-shadow:0 18px 36px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.6),0 0 0 1px #3a3a3e;animation:tcard .5s cubic-bezier(.2,1.1,.3,1) both}
+.toast:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.13) 50%,transparent 60%);background-size:300% 100%;animation:tshine 4s ease-in-out .3s infinite}
+@keyframes tcard{from{opacity:0;transform:translate(-50%,-24px) scale(.96)}}@keyframes tshine{from{background-position:180% 0}to{background-position:-80% 0}}
+.toast .tchip{width:42px;height:32px;border-radius:7px;flex:none;position:relative;background:linear-gradient(135deg,#8a6a2a,#f6e3a6 35%,#b8913c 55%,#e8cf8a 80%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.toast .tchip:before{content:"";position:absolute;inset:8px 6px;border:1px solid rgba(80,55,10,.45);border-radius:3px}
+.toast .ttx{flex:1;min-width:0}.toast .tk{font:700 9.5px var(--body);letter-spacing:.32em;color:#9a9aa2}.toast .tm{font:700 18px/1.25 'Cormorant Garamond',Georgia,serif;color:#f1f1f3;margin-top:3px}
+.toast .tamt{flex:none;text-align:right;font:400 19px 'Share Tech Mono',ui-monospace,monospace;letter-spacing:.04em;color:#ececf0;text-shadow:0 1px 0 #000,0 -1px 0 rgba(255,255,255,.25);white-space:nowrap}
+.toast .tamt i{display:block;font-style:normal;font:700 9px var(--body);letter-spacing:.25em;color:var(--c);margin-top:4px;text-shadow:0 0 8px var(--c)}
+.toast.c-g{--c:#3ddc84}.toast.c-r{--c:#ff6b78}.toast.c-b{--c:#7db8ff}.toast.c-p{--c:#c79bff}
 .brand,.help,[data-live="nw"]{transition:filter .4s ease}
-body.hsfl .brand,body.hsfl .help,body.hsfl [data-live="nw"]{animation:hscyc 2.8s ease-in-out}
+body.hsfl .brand,body.hsfl .help{animation:hscyc 2.8s ease-in-out}
+body.hsfl [data-live="nw"]{animation:hscol 2.8s ease-in-out}
+@keyframes hscol{0%,100%{color:inherit;text-shadow:none}10%{color:#3ddc84;text-shadow:0 0 18px rgba(61,220,132,.55)}32%{color:#4da3ff;text-shadow:0 0 18px rgba(77,163,255,.55)}56%{color:#b57bff;text-shadow:0 0 18px rgba(181,123,255,.55)}80%{color:#ff5a67;text-shadow:0 0 18px rgba(255,90,103,.55)}}
 @keyframes hscyc{0%{filter:hue-rotate(0deg) saturate(1) brightness(1)}8%{filter:hue-rotate(80deg) saturate(1.5) brightness(1.1)}24%{filter:hue-rotate(105deg) saturate(1.5) brightness(1.1)}46%{filter:hue-rotate(170deg) saturate(1.5) brightness(1.1)}68%{filter:hue-rotate(225deg) saturate(1.5) brightness(1.1)}90%{filter:hue-rotate(310deg) saturate(1.8) brightness(1.05)}100%{filter:hue-rotate(360deg) saturate(1) brightness(1)}}
 .ach{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 .ach div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px;display:flex;flex-direction:column;gap:3px}
@@ -2148,7 +2155,7 @@ function showParty(lv, jump){ const old = document.getElementById("party"); if (
   for (let k = 0; k < lv; k++) bills += `<span class="pbill" style="--x:${R(0,96).toFixed(1)}%;--z:${R(24,40).toFixed(0)}px;--d:${R(3,5.5).toFixed(2)}s;--w:${R(0,4.5).toFixed(2)}s;--sx:${R(-40,40).toFixed(0)}px;--r0:${R(-40,40).toFixed(0)}deg;--r1:${R(60,200).toFixed(0)}deg">💵</span>`;
   for (let k = 0; k < 14; k++) bills += `<span class="pbill" style="--x:${R(0,96).toFixed(1)}%;--z:${R(20,34).toFixed(0)}px;--d:${R(3.5,6).toFixed(2)}s;--w:${R(0,5).toFixed(2)}s;--sx:${R(-30,30).toFixed(0)}px;--r0:0deg;--r1:${R(40,160).toFixed(0)}deg">${band[2]}</span>`;
   const nx = RANKS[rk+1]; el.innerHTML = bills+`<div class="pcard"><div class="pico">${fun[0]}</div><div class="plv">LEVEL</div>${pNumSvg(lv)}<div class="prank">${RANKS[rk][1]}</div><div class="pline">${fun[1]}</div>${jump>1?`<div class="pcount">+${jump} levels at once</div>`:""}<div class="pcount">${billLine(lv)}</div><div class="pnext">${nx?`Next: Level ${lv+1}, ${nx[1]}, at ${nwMoney(nx[0])}`:"That's the top. Your heirs have questions."}</div><button class="btn gold" id="partyx" style="width:100%">Keep going</button></div>`;
-  if (lv < 11){ el.classList.add("mini"); el.insertAdjacentHTML("beforeend", `<i class="ptime"></i>`); const bye = () => { if (!el.isConnected || el.classList.contains("out")) return; el.classList.add("out"); setTimeout(() => el.remove(), 450); }; el.onclick = bye; setTimeout(bye, 3800); try { if (navigator.vibrate) navigator.vibrate([20,40,20]); } catch(_){} }
+  if (lv < 11){ el.classList.add("mini"); el.insertAdjacentHTML("beforeend", `<i class="ptime"></i>`); const bye = () => { if (!el.isConnected || el.classList.contains("out")) return; el.classList.add("out"); setTimeout(() => el.remove(), 450); }; el.onclick = bye; setTimeout(bye, 4800); try { if (navigator.vibrate) navigator.vibrate([20,40,20]); } catch(_){} }
   document.body.appendChild(el); document.getElementById("partyx").onclick = () => el.remove(); }
 /* The Rich List: real-world rank milestones (Forbes 2026 list and its monthly updates, rounded) */
 const RICHL = [ /* Forbes real-time figures, Nov 17 2026 (rounded). #400 is an estimate from the Forbes 2026 list curve. */
@@ -2950,7 +2957,8 @@ function toastKind(m){ m = String(m); const $m = /\$\d/.test(m);
   return "c-p"; }
 function toast(msg, em){
   if ((document.getElementById("splash")||document.getElementById("newera")) || document.querySelector("#sheetroot .welcome")) return; /* never over the splash or Welcome back */
-  const r=$("toastroot"); const el=document.createElement("div"); el.className="toast "+toastKind(msg); el.textContent=msg; el.style.setProperty("--r", ((Math.random() < .5 ? -1 : 1) * (1 + Math.random()*1.6)).toFixed(2) + "deg");
+  const r=$("toastroot"); const el=document.createElement("div"); const kd = toastKind(msg), lab = {"c-g":"MONEY IN","":"MONEY OUT","c-r":"WARNING","c-b":"BANK","c-p":"NOTICE"}[kd], m$ = String(msg).match(/[+\-−]?\$\d[\d,]*(?:\.\d+)?(?:\s?[kMBTQ]\b)?/), amt = m$ ? ((kd==="c-g" && !/^[+]/.test(m$[0])) ? "+" : (kd===""||kd==="c-r") && !/^[-−]/.test(m$[0]) ? "−" : "") + m$[0].replace(/^-/,"−") : "";
+  el.className="toast "+kd; el.innerHTML=`<span class="tchip"></span><div class="ttx"><div class="tk">${lab}</div><div class="tm">${esc(msg)}</div></div><div class="tamt">${esc(amt)}<i>● ${lab.split(" ").pop()}</i></div>`;
   r.appendChild(el); setTimeout(()=>el.remove(), Math.min(10000, Math.max(6000, String(msg).length*110))); el.style.pointerEvents="auto"; el.addEventListener("click", () => el.remove());
   [...r.children].slice(0,-1).forEach(c=>c.remove());
 }
@@ -3049,7 +3057,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796849222";
+const BUILD = "1796849855";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -4253,6 +4261,12 @@ function cfmInfo(act, arg){
   if (act==="projPut"){ const [id,a0]=String(arg).split("|"), L=projListings().find(x=>x.id===id); if(!L) return null; const d=PROJ[L.kind], a=Math.min(+a0,S.cash); return {e:d.e,t:`Back ${L.name}?`,l:[["You put in",money(a)],["Locked for",d.lock+" hours"],["Payout",d.range]],n:after(-a),yes:`Put in ${money(a)}`}; }
   if (act==="loanSpeed"){ const [at,f0]=String(arg).split("|"), l=S.loans.find(x=>String(x.at)===at), f=+f0; if (!l) return null; const cur=l.sp||1, mul=l.d/Math.max(.01,l.p); return {e:"⏩",t:f===1?"Back to normal payments?":PRESET_SP.includes(f)?`Pay ${f}x faster?`:`Pay ${money(Math.min(l.d,l.i*f*mul))} each time?`,l:[["Payment now",money(Math.min(l.d,l.i*cur*mul))],["Payment after",money(Math.min(l.d,l.i*f*mul))],["Paid off in",dur(loanPays(l,f)*LOAN_EVERY)+" instead of "+dur(loanPays(l,cur)*LOAN_EVERY)]],n:"The bigger payment comes out of your cash every hour. Keep enough cash or the bank charges an overdraft fee.",yes:"Switch"}; }
   if (act==="loanPayOne"){ const [at,a0]=String(arg).split("|"), l=S.loans.find(x=>String(x.at)===at), a=l?Math.min(+a0,l.d,S.cash):0; return {e:"🏦",t:`Pay back ${money(a)}?`,l:[["Loan",l?money(l.o)+" · taken "+dur(Date.now()-l.at)+" ago":""],["You pay",money(a)],["Left on this loan",money(Math.max(0,(l?l.d:0)-a))]],n:after(-a),yes:`Pay ${money(a)}`}; }
+  if (act==="partFix"){ const [u,k]=arg.split("|"), p=S.props.find(x=>x.uid===u); if (!p||!p.parts||!p.parts[k]) return null; const c=partCost(p,k); return {e:"🔧",t:`Fix the ${partName(p,k)}?`,l:[["Property",esc(p.name)],["You pay",pm(c)]],n:after(-c),yes:`Pay ${pm(c)}`}; }
+  if (act==="turnFix"){ const [u,k]=arg.split("|"), p=S.props.find(x=>x.uid===u); if (!p||!p.turn) return null; const c=turnCost(p,k); return {e:"🧰",t:k==="flip"?"Do the full flip?":"Do the quick patch?",l:[["Property",esc(p.name)],["You pay",pm(c)]],n:after(-c),yes:`Pay ${pm(c)}`}; }
+  if (act==="lifeAdv"){ if (lifeLeftAny(arg)) return null; const f=lifeFee(arg); return {e:"🧭",t:"Get this advisor report?",l:[["Fee",money(f)]],n:after(-f),yes:`Pay ${money(f)}`}; }
+  if (act==="lotAppr"){ const L=S.lots.find(x=>x.id===arg); if (!L) return null; return {e:"🔎",t:"Pay for an appraisal?",l:[["Fee",money(L.fee)]],n:after(-L.fee),yes:`Pay ${money(L.fee)}`}; }
+  if (act==="stoBuy"){ const L=S.lots.find(x=>x.id===arg); if (!L) return null; return {e:"📦",t:"Buy this unit now?",l:[["You pay",money(L.buy)]],n:after(-L.buy),yes:`Buy for ${money(L.buy)}`}; }
+  if (act==="acctDep"){ const a=Math.min(+arg,ownCash(),savCap()); if (!(a>=.01)) return null; const b=acctBal(); return {e:"🐷",t:`Put ${money(a)} in savings?`,l:[["You put in",money(a)],["Savings after",money(b+a)],["Tier",ACCT_TIERS[acctTierAt(Date.now())].n+" (stays)"]],n:after(-a)+" You can take it out any time.",yes:`Deposit ${money(a)}`}; }
   if (act==="acctWd"){ acctSettle(); const c=acctOf(), a=Math.min(+arg,c.b), i=acctTierAt(Date.now()), j=acctTierAfterWd(a); if (!(a>=.01)) return null; return {e:"🐷",t:`Withdraw ${money(a)}?`,l:[["You get",money(a)],["Left in savings",money(c.b-a)],["Tier",j<i?`${ACCT_TIERS[i].n} down to ${ACCT_TIERS[j].n}`:ACCT_TIERS[i].n]],n:after(a)+` That's ${Math.round(acctWdPct(a)[1]*100)}% taken out today.`+(j<i?(j===0?" Over 70% in a day resets you to Basic.":" Over 40% in a day drops one tier."):""),yes:`Withdraw ${money(a)}`}; }
   if (act==="loanDrip"){ const g=graceLoans().filter(l=>dripEnd(l)-Date.now()>30000 && (!arg || String(l.at)===String(arg))), tot=g.reduce((a,l)=>a+l.d,0); if (!g.length) return null; const win=Math.min(...g.map(l=>dripEnd(l)-Date.now())), np=Math.max(1,Math.ceil(win/DRIP_EVERY)), per=tot/np, mine=netHour()*DRIP_EVERY/H, short=tot-(S.cash+Math.max(0,mine)*np);
     return {e:"🏦",t:"Let the bank take it every 5 minutes?",l:[["Total",money(tot)+" · "+loanPct(LOAN_FEE)+" fee"],["Payments",np+", every 5 min"],["Bank takes",money(per)+" every 5 min"],["You make",signed(mine)+" every 5 min"],["Your cash now",money(S.cash)],["Done in",dur(win)]],n:short>.005?`<b class="down">Heads up: you'll come up about ${money(short)} short.</b> The bank takes every payment anyway. If your cash can't cover one, your account goes negative and the bank adds a ${Math.round(LATE_FEE*100)}% fee on what you didn't have. Keep an eye on it.`:`Your cash and income cover every payment. The bank takes one every 5 minutes, whether or not you have it, so don't spend it all.`,yes:`Start, ${money(tot)}`}; }
@@ -4290,7 +4304,7 @@ function cfmHtml(){ const i=cfm.info; return `<div class="shead"><div class="til
   <div class="lines">${i.l.map(([k,v])=>`<div><span>${k}</span><b class="num">${v}</b></div>`).join("")}</div><p class="note" style="color:var(--muted)">${i.n}</p>
   <div class="btns">${cfm&&cfm.act==="close"?"":`<button class="btn ghost" data-act="cfmno">Cancel</button>`}<button class="btn ${i.sell?"sell":""}" data-act="cfmyes">${i.yes}</button></div>${i.alt?`<button class="btn ${i.alt.cls||"gold"}" data-act="cfmalt" style="margin-top:10px">${i.alt.label}</button>`:""}`; }
 const PRESET_SP = [1,1.5,2,3,5,10];
-const NEEDS_CFM = ["tipHire","itemBuyLoan","itemBuyMix","crewHire","crewStop","loanDrip","propMortSlow","bizUpN","advHire","bizBuyLoan","propRenoLoan","propMortExtra","propMortPlan","acctWd","loanPayNext","loanSpeed","propMort","propMortPay","savPut","savBreak","loanTake","loanPay","loanPayOne","projPut","bizUpMax","bizUpLoc","bizBuyN","bizSellN","bizBuy","bizUp","bizSell","propBuy","propReno","itemBuy","stkBuy","stkSell","offYes","stkBuyAmt","stkSellAmt"];
+const NEEDS_CFM = ["tipHire","itemBuyLoan","itemBuyMix","crewHire","crewStop","loanDrip","propMortSlow","bizUpN","advHire","bizBuyLoan","propRenoLoan","propMortExtra","propMortPlan","acctWd","loanPayNext","loanSpeed","propMort","propMortPay","savPut","savBreak","loanTake","loanPay","loanPayOne","projPut","bizUpMax","bizUpLoc","bizBuyN","bizSellN","bizBuy","bizUp","bizSell","propBuy","propReno","itemBuy","stkBuy","stkSell","offYes","stkBuyAmt","stkSellAmt","acctDep","partFix","turnFix","lifeAdv","lotAppr","stoBuy"];
 document.addEventListener("click", e => {
   const tb = e.target.closest("[data-tab]");
   if (tb){ tab = tb.dataset.tab; try{localStorage.setItem("mm-tab",tab)}catch(_){} render(); window.scrollTo(0,0); return; }
@@ -4327,7 +4341,7 @@ document.addEventListener("click", e => {
     arg = String(a); act = take ? "loanTake" : "loanPay"; const info=cfmInfo(act,arg); cfm={act,arg,info}; drawSheet(); return; }
   else if (act==="bizUpNC"){ const n=Math.floor(parseAmt(upNV)); if (!(n>=1)){ toast("Type how many upgrades"); return; } const pn=planN(arg,n); if (!pn.n){ toast(S.biz[arg]&&migrateLocs(S.biz[arg]).every(x=>x>=5)?"Everything is maxed":"Not enough cash for one"); return; } act="bizUpN"; arg=arg+"|"+n; const info=cfmInfo(act,arg); cfm={act,arg,info}; drawSheet(); return; }
   else if (act==="propMortXC"){ const m=mortOf(arg), x=Math.round(parseAmt(mortXV)); if (!m) return; if (x<1){ toast("Type at least $1"); return; } if (x>=mortBal(m)-.01){ toast(`That clears it. Use Pay off mortgage for ${pm(mortBal(m))}`); return; } if (houseShort(x)) return; act="propMortExtra"; arg=arg+"|"+x; const info=cfmInfo(act,arg); if (!info){ toast("That amount doesn't work"); return; } mortXV=""; cfm={act,arg,info}; drawSheet(); return; }
-  else if (act==="acctDepC"){ const a=parseAmt(acctAmtV); if (a<.01){ toast("Type an amount first"); return; } if (a > S.cash+.005){ toast(`You only have ${money(S.cash)}`); return; } if (a > savCap()+.005){ toast(`You can put in ${money(savCap())} right now`); return; } acctAmtV=""; act="acctDep"; arg=String(a); }
+  else if (act==="acctDepC"){ const a=parseAmt(acctAmtV); if (a<.01){ toast("Type an amount first"); return; } if (a > S.cash+.005){ toast(`You only have ${money(S.cash)}`); return; } if (a > savCap()+.005){ toast(`You can put in ${money(savCap())} right now`); return; } acctAmtV=""; act="acctDep"; arg=String(a); const info=cfmInfo(act,arg); if (!info) return; cfm={act,arg,info}; drawSheet(); return; }
   else if (act==="acctWdC"){ const a=parseAmt(acctAmtV); if (acctBal()<.01){ toast("Nothing in savings to withdraw yet"); return; } if (a<.01){ toast("Type an amount first"); return; } if (a > acctBal()+.005){ toast(`You only have ${money(acctBal())} in savings`); return; } arg=String(Math.min(a,acctBal())); act="acctWd"; const info=cfmInfo(act,arg); cfm={act,arg,info}; drawSheet(); return; }
   else if (act==="savPutC"){ const a=parseAmt(savAmt), d=parseInt(savDays);
     if (a < .01){ toast("Type an amount first"); return; }
