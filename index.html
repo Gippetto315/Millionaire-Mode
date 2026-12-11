@@ -6,16 +6,16 @@
 <style>html,body{background:#090c0b}html.light,html.light body{background:#f3f6f4}/* ===== number keypad: our own, with k M B T Q ===== */
 #kpad{position:fixed;left:0;right:0;bottom:0;z-index:900;display:flex;justify-content:center;pointer-events:none;transform:translateY(105%);transition:transform .22s cubic-bezier(.2,.9,.3,1)}
 #kpad.on{transform:none;pointer-events:auto}
-#kpad{--kpf:"Cinzel Decorative",Georgia,serif}
+#kpad{--kpf:"Rye",Georgia,serif}
 #kpad .kp{width:100%;max-width:520px;background:linear-gradient(180deg,#1a1d1c,#121413);border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 -14px 40px rgba(0,0,0,.55);user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #kpad .kp-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 6px 10px}
-#kpad .kp-val{font:900 28px/1.15 var(--kpf);letter-spacing:.01em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#ffe28c 0%,#d69620 100%);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#kpad .kp-val{font:400 28px/1.15 var(--kpf);letter-spacing:.01em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#ffe28c 0%,#d69620 100%);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #kpad .kp-val i{font-style:normal;color:var(--gold)}
 #kpad .kp-val.empty{background:none;-webkit-text-fill-color:currentColor;color:var(--muted);font-weight:700;font-size:18px}
 #kpad .kp-eq{font:600 13px/1.2 var(--body,inherit);color:var(--muted);white-space:nowrap}
 #kpad .kp-suf{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:8px}
 #kpad .kp-grid{display:grid;grid-template-columns:repeat(3,1fr) 1.15fr;grid-template-rows:repeat(4,54px);gap:8px}
-#kpad button{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.07);border-radius:14px;background:#232726;color:var(--text);font:700 25px/1 var(--kpf);letter-spacing:0;font-variant-numeric:lining-nums tabular-nums;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .06s ease,background .12s ease;-webkit-tap-highlight-color:transparent}
+#kpad button{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,255,255,.07);border-radius:14px;background:#232726;color:var(--text);font:400 25px/1 var(--kpf);letter-spacing:0;font-variant-numeric:lining-nums tabular-nums;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .06s ease,background .12s ease;-webkit-tap-highlight-color:transparent}
 #kpad button:active,#kpad button.hit{transform:scale(.94);background:#2f3433}
 #kpad .kp-suf button{height:44px;font-size:20px;color:var(--gold);background:linear-gradient(180deg,#2a2412,#1d190c);border-color:var(--gold-deep)}
 #kpad .kp-suf button small{font:600 9px/1 var(--display);color:rgba(240,200,110,.6);margin-left:3px;letter-spacing:.04em}
@@ -66,7 +66,7 @@ body.kp-num #kpad .kp-suf{display:none}
 <link rel="manifest" href="manifest.webmanifest">
 <title>Millionaire Mode</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Cinzel+Decorative:wght@700;900&family=Manrope:wght@500;600;700;800&family=Megrim&family=Righteous&family=Caveat:wght@700&family=Cormorant+Garamond:wght@600;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Cinzel+Decorative:wght@700;900&family=Rye&family=Manrope:wght@500;600;700;800&family=Megrim&family=Righteous&family=Caveat:wght@700&family=Cormorant+Garamond:wght@600;700&family=Share+Tech+Mono&display=swap">
 <style>
 /* Layout: one phone-width column, sticky cash bar on top, five-tab dock fixed to the bottom, bottom sheets for details */
 .stodoor{position:relative;height:190px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 75%,#6b5530 0,#1a1610 55%,#0b0a08 100%);margin:6px 0 12px}
@@ -3058,7 +3058,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1796932072";
+const BUILD = "1796967451";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
