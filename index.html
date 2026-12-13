@@ -3063,10 +3063,10 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797176000";
+const BUILD = "1797179000";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
-  fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
+  fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) checkUpdate(); });
 setTimeout(checkUpdate, 400);
 
@@ -4605,7 +4605,7 @@ function boot(){
   if (!S.stdRefund){ S.stdRefund = 1; const hrs = Math.max(0, (t - (S.created||t))/H), amt = Math.min(S.taxPaid||0, hrs*bracketTax(STD_DED,0)); if (amt > .005){ S.cash += amt; S.taxPaid -= amt; tx("income","Tax refund (standard deduction)",amt); } } /* quiet one-time refund of tax that should never have been taken */
   if (!S.odRefund){ S.odRefund = 1; const amt = (S.tx||[]).filter(x => x && x.amt < 0 && /^Overdraft fee/.test(x.desc||"")).reduce((a,x) => a - x.amt, 0); if (amt > .005){ S.cash += amt; tx("income","Overdraft fees refunded",amt); } } /* quiet one-time refund of overdraft fees in recent history */
   if (reborn){ S.seenNew = WHATS_NEW[1].id; try { const o = JSON.parse(localStorage.getItem("mm-pre-reset")); if (o && o.felixGift) S.felixGift = o.felixGift; const ow = o && o.who; if (ow && ow.first){ const w = ensureWho(); w.first = ow.first; w.last = ow.last || ""; w.sex = ow.sex || ""; } } catch(e){} }
-  else if (!saved){ const sp = $("splash"); if (sp) sp.remove(); showNewEra(true); }
+  else if (!saved){ window.__afterLb = () => showNewEra(true); } /* brand-new players: splash, then the leaderboard ride, then the new-life intro */
   settleRoom();
   const gap = t - S.last;
   const r = advance(t);
@@ -4646,7 +4646,10 @@ addEventListener("pagehide", () => { advance(Date.now()); save(); });
 
 /* ================= intro splash ================= */
 (function(){
-  const sp = $("splash"); if (!sp) return; if (/[?&]v=\d/.test(location.search)){ sp.remove(); return; }
+  const sp = $("splash"); if (!sp) return;
+  /* after an update reload the splash is skipped, unless the leaderboard ride is still to come: that first experience always opens on the splash */
+  let lbDue = true; try { const s0 = JSON.parse(localStorage.getItem(KEY)); lbDue = !(s0 && s0.lbIntro); } catch(e){}
+  if (/[?&]v=\d/.test(location.search) && !lbDue){ sp.remove(); return; }
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fitT = () => { const b = sp.querySelector(".ss-t b"); if (!b) return; b.style.fontSize = "40px"; const w = b.scrollWidth, t = Math.min(innerWidth * .8, 330); b.style.fontSize = Math.max(20, Math.min(64, 40 * t / w)) + "px"; };
   fitT(); try { document.fonts.ready.then(fitT); document.fonts.load("40px Megrim").then(fitT); } catch(e){}
@@ -4957,7 +4960,7 @@ function ride(onDone){
 /* it gets built behind the splash the moment the game loads, so the two play as one long intro with nothing in between */
 function due(){ return typeof S !== "undefined" && S && !S.lbIntro && !document.getElementById("newera") && !document.getElementById("party"); }
 const iv = setInterval(() => { try { if (!due()) return; clearInterval(iv);
-  ride(() => { S.lbIntro = 1; save(); tab = "profile"; try { localStorage.setItem("mm-tab", tab); } catch(e){} render();
+  ride(() => { S.lbIntro = 1; save(); if (window.__afterLb){ const f = window.__afterLb; window.__afterLb = null; f(); return; } tab = "profile"; try { localStorage.setItem("mm-tab", tab); } catch(e){} render();
     setTimeout(() => { const h = [...document.querySelectorAll(".sechead h2")].find(x => x.textContent === "Leaderboard"); if (h) h.scrollIntoView({behavior:"smooth", block:"start"}); }, 80); });
 } catch(e){} }, 30);
 })();
