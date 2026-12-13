@@ -127,6 +127,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .cashchip{display:flex;gap:6px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--muted)}
 .cashchip b{color:var(--em);font-weight:800}
 .cashchip.neg{background:#3a1212;border-color:#c0392b;color:#ffb3a8;box-shadow:0 0 12px rgba(231,76,60,.35)}.cashchip.neg b{color:#ff5a4a}
+#cashstat.neg{background:#3a1212;border-color:#c0392b;box-shadow:0 0 14px rgba(231,76,60,.35)}#cashstat.neg [data-live="cashw"]{color:#ff5a4a}
 .cashchip{font:inherit;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}[data-fx].pop{animation:fxpop .4s cubic-bezier(.3,1.8,.5,1)}@keyframes fxpop{35%{transform:scale(1.06)}}.cashchip.pop{animation:ccpop .45s cubic-bezier(.3,1.8,.5,1)}@keyframes ccpop{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
 .cbit{position:fixed;z-index:99;pointer-events:none;font-size:20px;will-change:transform,opacity}
 .fxstamp{position:fixed;z-index:99;pointer-events:none;font:900 34px var(--dis,inherit);color:#e5484d;border:4px solid #e5484d;border-radius:10px;padding:2px 14px;letter-spacing:3px}
@@ -3062,7 +3063,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797129243";
+const BUILD = "1797129498";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3210,7 +3211,7 @@ function liveTick(){
   if (cpEarn0 === null && S) cpEarn0 = S.earned||0;
   document.querySelectorAll("[data-live]").forEach(el => {
     const [k, a] = el.dataset.live.split(":"); if (k === "nw" && Date.now() < nwRollUntil) return; const f = LIVE[k]; if (!f) return; const v = f(a); if (el.textContent !== v) el.textContent = v;
-    if (k === "cash"){ const cc = document.getElementById("cashchip"); if (cc) cc.classList.toggle("neg", S.cash < -.005); }
+    if (k === "cash"){ const cc = document.getElementById("cashchip"); if (cc) cc.classList.toggle("neg", S.cash < -.005); const cs = document.getElementById("cashstat"); if (cs) cs.classList.toggle("neg", S.cash < -.005); }
     if (k === "lcash"){ const lc = document.getElementById("lchip"); if (lc) lc.style.display = (S.lb||0) > .005 ? "" : "none"; }
     if (k === "hstreak") el.style.color = hsUrgent() ? "var(--red)" : hsOT() ? "var(--em)" : "var(--gold)";
     if (k === "nw"){ fitNw(el); if (Date.now() >= nwRollUntil) el.style.backgroundImage = nwGrad(nwGoldF(netWorth())); } if (k === "offsh" || k === "offsh2") el.style.display = el.textContent ? "" : "none"; if (k === "debt") el.style.color = (S.debt||0) > .005 ? "var(--red)" : "#5fa4f5"; if (k === "nph") el.style.color = netHour() < 0 ? "var(--red)" : ""; if (k === "nps") el.style.color = netHour() < 0 ? "var(--red)" : "";
@@ -3407,7 +3408,7 @@ function viewHome(){
       <div class="prog"><div class="bar"><i style="width:${(prog*100).toFixed(1)}%"></i></div><small data-live="nextms"></small></div></div>
   </section>
   <div class="stats">
-    <button class="stat" data-act="cashinfo" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Cash</span><b class="em num" data-live="cashw"></b><span class="unit"><b class="num" data-live="gph" style="color:var(--em)"></b> total per hour</span><span class="unit"><b class="num" data-live="nph"></b> net per hour</span><span class="unit"><b class="num" data-live="nps"></b> net per second</span><span class="unit" data-live="offsh" style="color:#5fd3c8"></span><span class="unit" data-live="offsh2" style="color:#5fd3c8"></span><span class="pill" data-live="evgu" style="margin-top:6px;text-transform:none;letter-spacing:0"></span><span class="pill r" data-live="evgd" style="margin-top:6px;text-transform:none;letter-spacing:0"></span></button>
+    <button class="stat${S.cash<-.005?" neg":""}" id="cashstat" data-act="cashinfo" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Cash</span><b class="em num" data-live="cashw"></b><span class="unit"><b class="num" data-live="gph" style="color:var(--em)"></b> total per hour</span><span class="unit"><b class="num" data-live="nph"></b> net per hour</span><span class="unit"><b class="num" data-live="nps"></b> net per second</span><span class="unit" data-live="offsh" style="color:#5fd3c8"></span><span class="unit" data-live="offsh2" style="color:#5fd3c8"></span><span class="pill" data-live="evgu" style="margin-top:6px;text-transform:none;letter-spacing:0"></span><span class="pill r" data-live="evgd" style="margin-top:6px;text-transform:none;letter-spacing:0"></span></button>
     <div class="stat" data-fx="pi" style="cursor:pointer"><span class="lbl">Passive income</span><b class="gold num" data-live="ph"></b><span class="unit">per day</span><span class="unit"><b class="num" data-live="pm"></b> per minute</span></div>
     <button class="stat" data-act="assetinfo" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Assets</span><b class="num" data-live="assets"></b></button>
     <button class="stat" data-act="bank" style="text-align:left;color:inherit;font:inherit"><span class="lbl">Debt</span><b class="num" data-live="debt" style="color:${(S.debt||0)>.005?"var(--red)":"#5fa4f5"}"></b><span class="unit" data-live="debtsub"></span><span class="unit" data-live="debtloans" style="white-space:pre-line;line-height:1.35"></span><span class="unit" data-live="debtmort" style="color:var(--red)"></span></button>
