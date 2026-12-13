@@ -126,6 +126,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .dots i.on{background:var(--gold);width:20px;border-radius:9px}
 .cashchip{display:flex;gap:6px;align-items:baseline;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;color:var(--muted)}
 .cashchip b{color:var(--em);font-weight:800}
+.cashchip.neg{background:#3a1212;border-color:#c0392b;color:#ffb3a8;box-shadow:0 0 12px rgba(231,76,60,.35)}.cashchip.neg b{color:#ff5a4a}
 .cashchip{font:inherit;font-size:13px;cursor:pointer;-webkit-tap-highlight-color:transparent}[data-fx].pop{animation:fxpop .4s cubic-bezier(.3,1.8,.5,1)}@keyframes fxpop{35%{transform:scale(1.06)}}.cashchip.pop{animation:ccpop .45s cubic-bezier(.3,1.8,.5,1)}@keyframes ccpop{0%{transform:scale(1)}35%{transform:scale(1.18)}100%{transform:scale(1)}}
 .cbit{position:fixed;z-index:99;pointer-events:none;font-size:20px;will-change:transform,opacity}
 .fxstamp{position:fixed;z-index:99;pointer-events:none;font:900 34px var(--dis,inherit);color:#e5484d;border:4px solid #e5484d;border-radius:10px;padding:2px 14px;letter-spacing:3px}
@@ -1529,7 +1530,7 @@ function trustGoals(){ const v = S.fv; if (!v || v.bal <= .005 || S.life.dead ||
 /* first time only: a big plain-English explanation. After that, Stephen's short no */
 const hsDebtTarget = () => (S.debt||0) > .005 ? "loan" : (S.mort||[]).some(m => mortBal(m) > 1) ? "mortgage" : null;
 function hsPayDebt(pay){ let rem = pay;
-  if ((S.debt||0) > .005){ const a = Math.min(rem, S.debt); A.loanPay(a); rem -= a; }
+  if ((S.debt||0) > .005){ const a = Math.min(rem, S.debt), was = new Map(loansOf().filter(l => l.dr).map(l => [l, l.d])); was.forEach((d,l) => dripPer(l.dr, d)); A.loanPay(a); was.forEach((d,l) => { if (l.dr) l.dr.pre = (l.dr.pre||0) + Math.max(0, d - l.d); }); rem -= a; }
   if (rem >= 1){ const m = (S.mort||[]).filter(x => mortBal(x) > 1).sort((a,b) => mI(b)-mI(a))[0], x = Math.floor(rem); if (m && x <= ownCash()+1e-6) A.propMortExtra(m.uid+"|"+x); }
   if (!hsDebtTarget()){ S.hsPay = false; toast("🎉 Your side hustle paid off your last loan and mortgage. Shifts go back to cash", true); } }
 function hsWarnOnce(){ if (S.hsWarned) return false; S.hsWarned = true; save(); if (document.getElementById("hswarn")) return true;
@@ -1882,7 +1883,8 @@ const loanMulOf = l => l.p > .005 ? Math.max(1, l.d/l.p) : 1;
 const loanInstOf = l => Math.min(Math.max(0, l.i*(l.sp||1) - (l.pp||0)), l.p);
 const loanPays = (l,f) => Math.max(1, Math.ceil(l.p/Math.max(.01, l.i*f) - 1e-9));
 const dripDone = r => { if (r.k == null) r.k = Math.min(dripN(r)-1, Math.round(r.paid/Math.max(.01, r.tot/dripN(r)))); return r.k; }; /* payments already taken; each next one = what you still owe split over what is left, so extra payments shrink them */
-const dripDue = l => { const r = l.dr; if (!r) return 0; const t = Date.now(), n = dripN(r), d0 = dripDone(r), k = Math.min(n, dripK(r,t)+1); return k >= n ? l.d : Math.max(0, Math.min(l.d, l.d*(k-d0)/Math.max(1, n-d0))); };
+const dripPer = (r,d) => { if (r.per == null) r.per = d/Math.max(1, dripN(r)-dripDone(r)); return r.per; }; /* size of each 5-min payment; shift money (r.pre) counts toward the next one */
+const dripDue = l => { const r = l.dr; if (!r) return 0; const t = Date.now(), n = dripN(r), k = Math.min(n, dripK(r,t)+1); return k >= n ? l.d : Math.max(0, Math.min(l.d, dripPer(r,l.d) - (r.pre||0))); };
 const loanDueNow = () => loansOf().reduce((a,l) => a + (l.dr ? dripDue(l) : loanInstOf(l)*loanMulOf(l)), 0);
 const loanFullPay = () => loansOf().reduce((a,l) => a + Math.min(l.i*(l.sp||1)*loanMulOf(l), l.d), 0), loanSpd = () => { const v = [...new Set(loansOf().map(l=>l.sp||1))]; return v.length===1 ? v[0] : 0; };
 const loanRate = (l,t) => loanRateAge(((t||Date.now()) - l.at)/H, l);
@@ -1891,12 +1893,13 @@ const dripEnd = l => l.at + LOAN_GRACE - 15000, dripLoans = () => loansOf().filt
 /* the bank takes the loan a little at a time and is done just before the fee steps up */
 const loanNextTxt = (l, lbl) => { const t = Date.now(); if (l && l.dr){ const nx = dripNext(l.dr, t, l.d); if (nx) return `${lbl} ${money(nx.amt)} in ${dur(Math.max(0, nx.at - t))} · 30-min payoff`; } return `${lbl}${lbl==="Due next"?":":""} ${money(l ? loanInstOf(l)*loanMulOf(l) : loanDueNow())} in ${dur((S.dueAt||0)-t)}`; };
 const DRIP_EVERY = 5*60000, dripN = r => Math.max(1, Math.ceil((r.to - r.from)/DRIP_EVERY)), dripK = (r,t) => t >= r.to ? dripN(r) : Math.min(dripN(r)-1, Math.floor((t - r.from)/DRIP_EVERY));
-const dripNext = (r,t,d) => { t = t||Date.now(); const k = dripK(r,t), n = dripN(r), d0 = dripDone(r); return k >= n ? null : {at: k+1 >= n ? r.to : r.from + (k+1)*DRIP_EVERY, amt: d == null ? r.tot/n : d/Math.max(1, n-d0)}; };
+const dripNext = (r,t,d) => { t = t||Date.now(); const k = dripK(r,t), n = dripN(r), d0 = dripDone(r); return k >= n ? null : {at: k+1 >= n ? r.to : r.from + (k+1)*DRIP_EVERY, amt: d == null ? r.tot/n : (k+1 >= n ? d : Math.max(0, Math.min(d, dripPer(r,d+(r.pre||0)) - (r.pre||0))))}; };
 function loanDrip(t){ let done = 0, fail = 0, paidAll = 0, od = 0;
   loansOf().slice().forEach(l => { const r = l.dr; if (!r) return;
-    const k = dripK(r,t), n = dripN(r), d0 = dripDone(r), want = k >= n ? l.d : (k > d0 ? Math.min(l.d, l.d*(k-d0)/Math.max(1, n-d0)) : 0); if (k > d0) r.k = k;
+    const k = dripK(r,t), n = dripN(r), d0 = dripDone(r), want = k >= n ? l.d : (k > d0 ? Math.max(0, Math.min(l.d, dripPer(r,l.d+(r.pre||0))*(k-d0) - (r.pre||0))) : 0); const step = k > d0; if (step) r.k = k;
     if (want > .0001){ S.cash -= want; r.paid += want; const toP = Math.min(l.p, want*l.p/Math.max(.01, l.d)); l.d -= want; l.p -= toP; l.pp = (l.pp||0) + toP; paidAll += want;
       if (S.cash < -.005){ const fee = Math.min(want, -S.cash)*LATE_FEE; S.cash -= fee; od += fee; } }
+    if (step){ r.pre = 0; r.per = l.d/Math.max(1, n-k); }
     if (l.d < .01 || l.p <= .005 || k >= n){ l.d = 0; l.p = 0; done++; } });
   if (od > .005){ tx("loan", `Overdraft fee (${Math.round(LATE_FEE*100)}% of what you didn't have)`, -od); toast("🏦 The bank took its payment and your account went negative. 15% fee on the shortfall", false); }
   if (paidAll > 0 || done || fail){ S.loans = S.loans.filter(x => x.p > .005 && x.d >= .01); loanSync(); if (!S.loans.length) loanClear(); }
@@ -3059,7 +3062,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797046675";
+const BUILD = "1797129005";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3207,6 +3210,7 @@ function liveTick(){
   if (cpEarn0 === null && S) cpEarn0 = S.earned||0;
   document.querySelectorAll("[data-live]").forEach(el => {
     const [k, a] = el.dataset.live.split(":"); if (k === "nw" && Date.now() < nwRollUntil) return; const f = LIVE[k]; if (!f) return; const v = f(a); if (el.textContent !== v) el.textContent = v;
+    if (k === "cash"){ const cc = document.getElementById("cashchip"); if (cc) cc.classList.toggle("neg", S.cash < -.005); }
     if (k === "lcash"){ const lc = document.getElementById("lchip"); if (lc) lc.style.display = (S.lb||0) > .005 ? "" : "none"; }
     if (k === "hstreak") el.style.color = hsUrgent() ? "var(--red)" : hsOT() ? "var(--em)" : "var(--gold)";
     if (k === "nw"){ fitNw(el); if (Date.now() >= nwRollUntil) el.style.backgroundImage = nwGrad(nwGoldF(netWorth())); } if (k === "offsh" || k === "offsh2") el.style.display = el.textContent ? "" : "none"; if (k === "debt") el.style.color = (S.debt||0) > .005 ? "var(--red)" : "#5fa4f5"; if (k === "nph") el.style.color = netHour() < 0 ? "var(--red)" : ""; if (k === "nps") el.style.color = netHour() < 0 ? "var(--red)" : "";
