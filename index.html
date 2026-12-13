@@ -3062,7 +3062,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797129005";
+const BUILD = "1797129243";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -4602,6 +4602,7 @@ function boot(){
   if (saved && saved.rid !== RESET_ID){ try { localStorage.setItem("mm-pre-reset", JSON.stringify(saved)); } catch(e){} saved = null; reborn = true; }
   S = saved || fresh(); S.rid = RESET_ID;
   if (!S.stdRefund){ S.stdRefund = 1; const hrs = Math.max(0, (t - (S.created||t))/H), amt = Math.min(S.taxPaid||0, hrs*bracketTax(STD_DED,0)); if (amt > .005){ S.cash += amt; S.taxPaid -= amt; tx("income","Tax refund (standard deduction)",amt); } } /* quiet one-time refund of tax that should never have been taken */
+  if (!S.odRefund){ S.odRefund = 1; const amt = (S.tx||[]).filter(x => x && x.amt < 0 && /^Overdraft fee/.test(x.desc||"")).reduce((a,x) => a - x.amt, 0); if (amt > .005){ S.cash += amt; tx("income","Overdraft fees refunded",amt); } } /* quiet one-time refund of overdraft fees in recent history */
   if (reborn){ S.seenNew = WHATS_NEW[1].id; try { const o = JSON.parse(localStorage.getItem("mm-pre-reset")); if (o && o.felixGift) S.felixGift = o.felixGift; const ow = o && o.who; if (ow && ow.first){ const w = ensureWho(); w.first = ow.first; w.last = ow.last || ""; w.sex = ow.sex || ""; } } catch(e){} }
   else if (!saved){ const sp = $("splash"); if (sp) sp.remove(); showNewEra(true); }
   settleRoom();
