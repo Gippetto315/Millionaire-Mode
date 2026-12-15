@@ -3867,7 +3867,7 @@ function sheetLoanCash(){ return () => `<div class="shead"><div class="tile gold
 /* ================= net per second history: a chart of your net per second, and the reasons behind its biggest jumps and dips ================= */
 let npsR = 12, npsData = null, npsCur = null, npsSlide = false;
 /* the slider: touch or drag across the chart to read your net per second at that moment */
-function npsValAt(t){ const {ts, vals} = npsData; if (t < ts[0]) return null; let j = 1; while (j < ts.length-1 && ts[j] < t) j++; return vals[j-1]; }
+function npsValAt(t){ const {ts, vals} = npsData; if (t < ts[0]) return null; let j = 1; while (j < ts.length && ts[j] <= t) j++; return vals[j-1]; } /* the reading in effect at that moment */
 function npsCurPos(){ if (npsCur == null || !npsData) return null; const {t0, span, pad, vmn, vmx} = npsData, t = t0 + npsCur*span, v = npsValAt(t), x = ((pad + npsCur*(1-2*pad))*100).toFixed(2), rg = (vmx-vmn) || Math.max(.01, Math.abs(vmx)*.02);
   const when = new Date(t).toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"});
   return {x, y: v == null ? null : (120 - 6 - (v-vmn)/rg*108).toFixed(1), txt: v == null ? `${when} · <span style="color:var(--muted)">no data yet</span>` : `${when} · <b class="num ${v>=0?"up":"down"}">${npsTxt(v)}</b>`}; }
@@ -3903,7 +3903,7 @@ function sheetNps(){ return () => { const now = Date.now(), cur = netHour()/3600
   const mv = []; for (let i = 1; i < pts.length; i++){ const a = pts[i-1][1], b = pts[i][1], dd = b - a; if (Math.abs(dd) > Math.max(.005, Math.abs(a)*.01)) mv.push({t: pts[i][0], dd, p: a ? dd/Math.abs(a)*100 : 0, why: pts[i][2]}); }
   mv.sort((x,y) => Math.abs(y.dd) - Math.abs(x.dd)); const top = mv.slice(0,6).sort((x,y) => y.t - x.t);
   const when = x => new Date(x).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) + (now - x > 20*H ? " · " + new Date(x).toLocaleDateString("en-US",{weekday:"short"}) : "");
-  const moves = top.map(m => `<div style="padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b class="${m.dd>=0?"up":"down"}">${m.dd>=0?"▲ Jumped":"▼ Dipped"} ${npsTxt(m.dd).replace("/s","")}/s${Math.abs(m.p)>=.5?` (${m.dd>=0?"+":"−"}${Math.abs(m.p).toFixed(Math.abs(m.p)<10?1:0)}%)`:""}</b><small style="color:var(--muted);white-space:nowrap">${when(m.t)}</small></div>
+  const moves = top.map(m => `<div data-act="npsJump" data-arg="${m.t}" style="cursor:pointer;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b class="${m.dd>=0?"up":"down"}">${m.dd>=0?"▲ Jumped":"▼ Dipped"} ${npsTxt(m.dd).replace("/s","")}/s${Math.abs(m.p)>=.5?` (${m.dd>=0?"+":"−"}${Math.abs(m.p).toFixed(Math.abs(m.p)<10?1:0)}%)`:""}</b><small style="color:var(--muted);white-space:nowrap">${when(m.t)}</small></div>
     <div style="font-size:13px;margin-top:4px;line-height:1.4">${m.why && m.why.length ? m.why.map(w => "• " + esc(w)).join("<br>") : `<span style="color:var(--muted)">Nothing you did right then. Moves like this come from a loan payment coming due, rent and prices drifting, or an income event wearing off.</span>`}</div></div>`).join("");
   return head + `<div style="display:flex;justify-content:space-between;align-items:flex-end;margin:4px 2px 10px"><div><div class="lbl" style="margin:0">Right now</div><div class="num" style="font:900 28px var(--display);color:${cur>=0?"var(--em)":"var(--red)"}">${npsTxt(cur)}</div></div>
     <div style="text-align:right"><small style="color:var(--muted)">vs ${npsR}h ago</small><div class="num ${ch>=0?"up":"down"}" style="font-weight:800">${ch>=0?"▲":"▼"} ${npsTxt(ch)}${first?` · ${ch>=0?"+":"−"}${Math.abs(pct).toFixed(Math.abs(pct)<10?1:0)}%`:""}</div></div></div>
@@ -4552,6 +4552,7 @@ document.addEventListener("click", e => {
     case "lcashinfo": openSheet(sheetLoanCash()); break;
     case "npsHist": npsCur = null; openSheet(sheetNps()); break;
     case "npsR": npsR = +arg || 12; npsCur = null; drawSheet(); break;
+    case "npsJump": if (npsData){ npsCur = Math.max(0, Math.min(1, (+arg - npsData.t0) / npsData.span)); npsApply(); const c = document.getElementById("ncs"); if (c) c.scrollIntoView({behavior:"smooth", block:"center"}); } break;
     case "cashinfo": openSheet(sheetCash()); liveTick(); try{ fxRain(); if (navigator.vibrate) navigator.vibrate(15); }catch(_){} break;
     case "hustleinfo": openSheet(sheetHustle()); break;
     case "redeem": redeemCode(); break;
