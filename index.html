@@ -3063,7 +3063,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797351176";
+const BUILD = "1797355203";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -4732,7 +4732,7 @@ async function push(force){
 }
 async function fetchBoard(){
   if (DEMO || !sb || !user || boardBusy) return; boardBusy = true;
-  try { const {data, error} = await sb.from("leaderboard").select("user_id,name,net_worth,level,generation").order("net_worth", {ascending:false}).limit(25); if (!error){ board = data || []; track(); } } catch(e){}
+  try { const {data, error} = await sb.from("leaderboard").select("user_id,name,net_worth,level,generation,updated_at").order("net_worth", {ascending:false}).limit(25); if (!error){ board = data || []; track(); } } catch(e){}
   boardAt = Date.now(); boardBusy = false; rerender();
 }
 
@@ -4743,14 +4743,32 @@ function track(){ if (!board || !user || !REL_ONLY.includes(user.id)) return; co
 function base(uid){ const a = (S.lbHist||{})[uid]; if (!a || !a.length) return null; const now = Date.now(), want = now - 86400000;
   let b = null; for (const x of a) if (now - x[0] >= 3600000 && (!b || Math.abs(x[0]-want) < Math.abs(b[0]-want))) b = x; return b; }
 const pct = x => x >= 10 ? Math.round(x).toLocaleString() + "%" : x >= 1 ? x.toFixed(1).replace(/\.0$/,"") + "%" : x.toFixed(2) + "%";
+const span = ms => { const h = ms/3600000; return h < 1 ? Math.max(1, Math.round(h*60)) + " min" : h < 48 ? Math.round(h) + " hours" : h < 24*60 ? Math.round(h/24) + " days" : "a very long time"; };
 const since = ms => { const h = Math.round(ms/3600000); return h >= 20 && h <= 30 ? "yesterday" : h < 24 ? h + "h ago" : Math.round(h/24) + " days ago"; };
 function rel(r){ const me = netWorth(), them = +r.net_worth||0; if (!(me > 0) || !(them > 0)) return {big:"–", line:"", col:"var(--muted)"};
-  const m = me/them, ahead = m >= 1, nm = esc(r.name), b = base(r.user_id);
-  const big = ahead ? pct(100/m) : pct(100*m), line0 = ahead ? `${nm} is at ${big} of you` : `You're at ${big} of ${nm}`;
-  if (!b) return {big, line: line0 + " · tracking starts now", col: ahead ? "var(--em)" : "var(--gold)"};
-  const was = ahead ? pct(100/b[1]) : pct(100*b[1]), good = m > b[1]*1.0005, bad = m < b[1]*0.9995;
-  const tr = good ? `<span style="color:var(--em)">▲ ${ahead?"pulling away":"catching up"}</span>` : bad ? `<span style="color:var(--red)">▼ ${ahead?"they're gaining":"falling behind"}</span>` : `<span style="color:var(--muted)">• holding steady</span>`;
-  return {big, line: `${line0}<br>${tr} <span style="color:var(--muted)">(was ${was} ${since(Date.now()-b[0])})</span>`, col: good ? "var(--em)" : bad ? "var(--red)" : "var(--gold)"}; }
+  const m = me/them, ahead = m >= 1, nm = esc(r.name), b = base(r.user_id), now = Date.now();
+  const big = ahead ? pct(100/m) : pct(100*m), x = ahead ? m : 1/m;
+  const L = [];
+  L.push(ahead ? `<b>${nm} is at ${big} of you.</b> You have ${x.toFixed(x < 10 ? 2 : 1)}× what ${nm} has.` : `<b>You're at ${big} of ${nm}.</b> ${nm} has ${x.toFixed(x < 10 ? 2 : 1)}× what you have.`);
+  const need = ahead ? "" : `You'd need to grow ${pct((1/m - 1)*100)} more to tie.`;
+  let col = ahead ? "var(--em)" : "var(--gold)";
+  if (b){ const was = ahead ? 100/b[1] : 100*b[1], is = ahead ? 100/m : 100*m, dPts = is - was, dt = now - b[0], good = m > b[1]*1.0005, bad = m < b[1]*0.9995;
+    col = good ? "var(--em)" : bad ? "var(--red)" : "var(--gold)";
+    const pts = `${dPts >= 0 ? "+" : "−"}${Math.abs(dPts) >= 10 ? Math.abs(dPts).toFixed(0) : Math.abs(dPts).toFixed(1)} pts`;
+    L.push(good ? `<span style="color:var(--em)">▲ ${ahead ? "Pulling away" : "Catching up"}: ${pts} since ${since(dt)} (was ${pct(was)})</span>`
+      : bad ? `<span style="color:var(--red)">▼ ${ahead ? `${nm} is gaining` : "Falling behind"}: ${pts} since ${since(dt)} (was ${pct(was)})</span>`
+      : `<span style="color:var(--muted)">• Holding steady since ${since(dt)} (was ${pct(was)})</span>`);
+    /* the gap ratio has been changing at a steady rate; at that rate, when does it cross 1? */
+    const rate = Math.log(m/b[1]) / dt, toTie = -Math.log(m) / (rate || 1e-30);
+    if (!ahead && rate > 0) L.push(`⏱ At this pace you catch ${nm} in about <b>${span(toTie)}</b>.`);
+    else if (ahead && rate < 0) L.push(`⏱ At this pace ${nm} catches you in about <b>${span(toTie)}</b>.`);
+    else if (!ahead) L.push(`At this pace you won't catch ${nm}. You need to grow faster than ${nm} does.`);
+  } else L.push(`<span style="color:var(--muted)">Trend starts in an hour. The game logs the gap every hour you check the board.</span>`);
+  if (need) L.push(need);
+  const lv = (+r.level||1) - (rankIdx()+1); L.push(lv > 0 ? `${nm} is ${lv} level${lv>1?"s":""} above you.` : lv < 0 ? `You're ${-lv} level${lv<-1?"s":""} above ${nm}.` : `You're both level ${+r.level||1}.`);
+  if (r.updated_at){ const ago = now - Date.parse(r.updated_at); L.push(`<span style="color:var(--muted)">${nm}'s numbers are from ${ago < 90000 ? "just now" : ago < 3600000 ? Math.round(ago/60000) + " min ago" : since(ago)}${ago > 3*3600000 ? `, so ${nm} hasn't played in a while` : ""}.</span>`); }
+  return {big, line: L.join("<br>"), col}; }
+
 const REL_ONLY = ["718fb0ca-3d5d-4011-89be-f246b780647d"]; /* accounts that see rivals as a % of themselves instead of dollars (Gipetto315) */
 function row(r, i){
   const me = user && r.user_id === user.id, relView = !DEMO ? REL_ONLY.includes(user && user.id) : true, R = me || !relView ? null : rel(r);
