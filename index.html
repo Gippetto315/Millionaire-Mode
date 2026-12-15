@@ -4775,7 +4775,7 @@ function row(r, i){
   return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:${me?"rgba(228,185,91,.12)":"var(--surface2)"};border:1px solid ${me?"var(--gold)":"var(--line)"}">
     <b class="num" style="width:22px;text-align:center;color:${i<3?"var(--gold)":"var(--muted)"}">${i<3?["🥇","🥈","🥉"][i]:i+1}</b>
     <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}${me?' <small style="color:var(--muted)">(you)</small>':""}</div><small style="color:var(--muted)">Level ${+r.level||1} · Gen ${+r.generation||1}</small>${R && R.line ? `<div style="font-size:12px;line-height:1.35;margin-top:3px">${R.line}</div>` : ""}</div>
-    ${me || !R ? `<b class="gold num" style="white-space:nowrap">${money(+r.net_worth||0)}</b>` : `<b class="num" style="white-space:nowrap;font-size:18px;color:${R.col}">${R.big}</b>`}</div>`;
+    ${me || !R ? `<b class="gold num" style="white-space:nowrap">${money(+r.net_worth||0)}</b>` : `<div style="text-align:right;white-space:nowrap"><b class="gold num">${money(+r.net_worth||0)}</b><div class="num" style="font-size:18px;font-weight:800;color:${R.col}">${R.big}</div></div>`}</div>`;
 }
 function section(){
   if (!ready) return `<section class="sec"><div class="sechead"><h2>Leaderboard</h2></div><p class="note">Connecting…</p></section>`;
