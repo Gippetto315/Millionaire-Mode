@@ -3063,7 +3063,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797220000";
+const BUILD = "1797351176";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -4732,16 +4732,32 @@ async function push(force){
 }
 async function fetchBoard(){
   if (DEMO || !sb || !user || boardBusy) return; boardBusy = true;
-  try { const {data, error} = await sb.from("leaderboard").select("user_id,name,net_worth,level,generation").order("net_worth", {ascending:false}).limit(25); if (!error) board = data || []; } catch(e){}
+  try { const {data, error} = await sb.from("leaderboard").select("user_id,name,net_worth,level,generation").order("net_worth", {ascending:false}).limit(25); if (!error){ board = data || []; track(); } } catch(e){}
   boardAt = Date.now(); boardBusy = false; rerender();
 }
 
+/* rivals show up relative to you, not in dollars: what share of them you are (or they are of you), and whether that gap is closing */
+function track(){ if (!board || !user || !REL_ONLY.includes(user.id)) return; const me = netWorth(), now = Date.now(); if (!(me > 0)) return; const H = S.lbHist || (S.lbHist = {});
+  board.forEach(r => { if (r.user_id === user.id || !(+r.net_worth > 0)) return; const a = H[r.user_id] || (H[r.user_id] = []), m = me / +r.net_worth;
+    if (!a.length || now - a[a.length-1][0] > 3600000) a.push([now, m]); if (a.length > 96) a.splice(0, a.length-96); }); try { save(); } catch(e){} }
+function base(uid){ const a = (S.lbHist||{})[uid]; if (!a || !a.length) return null; const now = Date.now(), want = now - 86400000;
+  let b = null; for (const x of a) if (now - x[0] >= 3600000 && (!b || Math.abs(x[0]-want) < Math.abs(b[0]-want))) b = x; return b; }
+const pct = x => x >= 10 ? Math.round(x).toLocaleString() + "%" : x >= 1 ? x.toFixed(1).replace(/\.0$/,"") + "%" : x.toFixed(2) + "%";
+const since = ms => { const h = Math.round(ms/3600000); return h >= 20 && h <= 30 ? "yesterday" : h < 24 ? h + "h ago" : Math.round(h/24) + " days ago"; };
+function rel(r){ const me = netWorth(), them = +r.net_worth||0; if (!(me > 0) || !(them > 0)) return {big:"–", line:"", col:"var(--muted)"};
+  const m = me/them, ahead = m >= 1, nm = esc(r.name), b = base(r.user_id);
+  const big = ahead ? pct(100/m) : pct(100*m), line0 = ahead ? `${nm} is at ${big} of you` : `You're at ${big} of ${nm}`;
+  if (!b) return {big, line: line0 + " · tracking starts now", col: ahead ? "var(--em)" : "var(--gold)"};
+  const was = ahead ? pct(100/b[1]) : pct(100*b[1]), good = m > b[1]*1.0005, bad = m < b[1]*0.9995;
+  const tr = good ? `<span style="color:var(--em)">▲ ${ahead?"pulling away":"catching up"}</span>` : bad ? `<span style="color:var(--red)">▼ ${ahead?"they're gaining":"falling behind"}</span>` : `<span style="color:var(--muted)">• holding steady</span>`;
+  return {big, line: `${line0}<br>${tr} <span style="color:var(--muted)">(was ${was} ${since(Date.now()-b[0])})</span>`, col: good ? "var(--em)" : bad ? "var(--red)" : "var(--gold)"}; }
+const REL_ONLY = ["718fb0ca-3d5d-4011-89be-f246b780647d"]; /* accounts that see rivals as a % of themselves instead of dollars (Gipetto315) */
 function row(r, i){
-  const me = user && r.user_id === user.id;
+  const me = user && r.user_id === user.id, relView = !DEMO ? REL_ONLY.includes(user && user.id) : true, R = me || !relView ? null : rel(r);
   return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:${me?"rgba(228,185,91,.12)":"var(--surface2)"};border:1px solid ${me?"var(--gold)":"var(--line)"}">
     <b class="num" style="width:22px;text-align:center;color:${i<3?"var(--gold)":"var(--muted)"}">${i<3?["🥇","🥈","🥉"][i]:i+1}</b>
-    <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}${me?' <small style="color:var(--muted)">(you)</small>':""}</div><small style="color:var(--muted)">Level ${+r.level||1} · Gen ${+r.generation||1}</small></div>
-    <b class="gold num" style="white-space:nowrap">${money(+r.net_worth||0)}</b></div>`;
+    <div style="flex:1;min-width:0"><div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.name)}${me?' <small style="color:var(--muted)">(you)</small>':""}</div><small style="color:var(--muted)">Level ${+r.level||1} · Gen ${+r.generation||1}</small>${R && R.line ? `<div style="font-size:12px;line-height:1.35;margin-top:3px">${R.line}</div>` : ""}</div>
+    ${me || !R ? `<b class="gold num" style="white-space:nowrap">${money(+r.net_worth||0)}</b>` : `<b class="num" style="white-space:nowrap;font-size:18px;color:${R.col}">${R.big}</b>`}</div>`;
 }
 function section(){
   if (!ready) return `<section class="sec"><div class="sechead"><h2>Leaderboard</h2></div><p class="note">Connecting…</p></section>`;
