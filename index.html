@@ -4580,12 +4580,43 @@ document.addEventListener("click", e => {
     case "gskip": case "gdone": markGuide(); closeSheet(); render(); if (pendingWelcome){ const w=pendingWelcome; pendingWelcome=null; showWelcome(w[0],w[1]); } break;
     case "voice": { const on = voiceOn(); try{ localStorage.setItem("mm-voice2", on?"off":"on"); }catch(e){} render(); break; }
     case "theme": { const on = document.documentElement.classList.toggle("light"); try{ localStorage.setItem("mm-theme", on?"light":"dark"); }catch(e){} const m=document.querySelector('meta[name=theme-color]'); if (m) m.content = on?"#f3f6f4":"#090c0b"; render(); break; }
-    case "reset":
-      if (Date.now()-resetArm < 4000){ const keepCs = S.cs||0; S = fresh(); S.cs = keepCs; lotsTick(Date.now()); save(); closeSheet(); tab="home"; render(); toast("New game. You have $100. Go."); resetArm=0; }
-      else { resetArm = Date.now(); el.textContent = "Tap again to erase everything"; setTimeout(()=>{ const b=$("resetbtn"); if (b) b.textContent="Reset game"; }, 4000); }
-      break;
+    case "reset": rzOpen(); break;
   }
 });
+
+/* ================= reset game: seven different "are you sure?" checks before anything is erased ================= */
+let rzStep = 0, rzMath = null, rzTimer = 0;
+function rzDo(){ const keepCs = S.cs||0; S = fresh(); S.cs = keepCs; lotsTick(Date.now()); save(); closeSheet(); tab="home"; render(); toast("New game. You have $100. Go."); }
+function rzClose(){ clearInterval(rzTimer); const d = document.getElementById("rzm"); if (d) d.remove(); rzStep = 0; }
+function rzOpen(){ rzStep = 1; rzShow(); }
+function rzShow(msg){ clearInterval(rzTimer); let d = document.getElementById("rzm"); if (!d){ d = document.createElement("div"); d.id = "rzm"; d.style.cssText = "position:fixed;inset:0;z-index:85;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:18px"; document.body.appendChild(d);
+    d.addEventListener("click", rzClick); d.addEventListener("pointerdown", rzHold); d.addEventListener("pointerup", rzRelease); d.addEventListener("pointercancel", rzRelease); }
+  const red = 'style="background:var(--red);color:#fff;border-color:var(--red)"', nw = money(netWorth());
+  const box = (inner) => `<div style="width:100%;max-width:420px;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px 18px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><small style="color:var(--muted);font-weight:700;letter-spacing:.08em">CHECK ${rzStep} OF 7</small><button data-rz="no" style="font-size:22px;padding:2px 8px;color:var(--muted)" aria-label="Cancel">✕</button></div>${inner}${msg?`<p class="note" style="margin:0;color:var(--red)">${msg}</p>`:""}</div>`;
+  const h = (e, title, sub) => `<div style="font-size:40px;line-height:1">${e}</div><h3 style="margin:0;font:800 21px var(--display)">${title}</h3>${sub?`<p class="note" style="margin:0">${sub}</p>`:""}`;
+  let inner = "";
+  if (rzStep === 1) inner = h("🤔","Reset your game?","This starts you over from $100.") + `<button class="btn gold" data-rz="no">Keep playing</button><button class="btn ghost" data-rz="next">Yes, reset</button>`;
+  else if (rzStep === 2) inner = h("⚠️","Everything goes",`Your ${nw} net worth, every business, home, car, stock, savings vault and your whole family tree. Still sure?`) + `<div style="display:flex;gap:10px"><button class="btn ghost" data-rz="next" style="flex:1">Wipe it</button><button class="btn gold" data-rz="no" style="flex:1">No, keep it</button></div>`;
+  else if (rzStep === 3) inner = h("⌨️","Type RESET to keep going","All capital letters.") + `<input id="rzin" autocomplete="off" autocapitalize="characters" spellcheck="false" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:700 18px var(--body);letter-spacing:.15em;text-align:center"><button class="btn ghost" data-rz="type">Continue</button><button class="btn gold" data-rz="no">Never mind</button>`;
+  else if (rzStep === 4) inner = h("✋","Press and hold to confirm","Hold the red button for 3 full seconds. Let go early and nothing happens.") + `<button class="btn" data-rzh="1" ${red} style="position:relative;overflow:hidden;background:var(--red);color:#fff;border-color:var(--red);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none"><span id="rzfill" style="position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.35)"></span><span style="position:relative">Hold to reset</span></button><button class="btn gold" data-rz="no">Keep playing</button>`;
+  else if (rzStep === 5){ const a = 3 + Math.floor(Math.random()*7), b = 4 + Math.floor(Math.random()*8), ans = a+b, opts = [ans, ans+1, ans-2, ans+3].sort(()=>Math.random()-.5); rzMath = ans;
+    inner = h("🧮","Quick check",`So we know it's really you and not a pocket tap: what's ${a} + ${b}?`) + `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${opts.map(o=>`<button class="btn ghost" data-rz="math" data-v="${o}">${o}</button>`).join("")}</div><button class="btn gold" data-rz="no">Cancel</button>`; }
+  else if (rzStep === 6) inner = h("📋","Check all three",'') + [["c1",`My ${nw} net worth goes back to $100`],["c2","I lose every property, business and car"],["c3","This can't be undone"]].map(([id,txt])=>`<label style="display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface2)"><input type="checkbox" id="rz${id}" style="width:22px;height:22px;accent-color:var(--red)"><span>${txt}</span></label>`).join("") + `<button class="btn ghost" data-rz="checks">Continue</button><button class="btn gold" data-rz="no">Keep playing</button>`;
+  else if (rzStep === 7){ inner = h("🚨","Last chance","After this, it's gone for good.") + `<button class="btn gold" data-rz="no">Keep playing</button><button class="btn" id="rzfinal" data-rz="final" disabled ${red}>Reset now (5)</button>`;
+    let n = 5; rzTimer = setInterval(() => { const b = document.getElementById("rzfinal"); if (!b){ clearInterval(rzTimer); return; } n--; if (n <= 0){ clearInterval(rzTimer); b.disabled = false; b.textContent = "Reset now"; } else b.textContent = `Reset now (${n})`; }, 1000); }
+  d.innerHTML = box(inner); const f = document.getElementById("rzin"); if (f) setTimeout(()=>f.focus(), 50); }
+function rzClick(e){ const b = e.target.closest("[data-rz]"); if (!b){ if (e.target.id === "rzm") rzClose(); return; } const a = b.dataset.rz;
+  if (a === "no"){ rzClose(); toast("Phew. Your game is safe"); return; }
+  if (a === "next"){ rzStep++; rzShow(); }
+  else if (a === "type"){ const v = ((document.getElementById("rzin")||{}).value||"").trim(); if (v === "RESET"){ rzStep++; rzShow(); } else rzShow(v ? "That's not RESET. Type it exactly, all caps." : "Type RESET first."); }
+  else if (a === "math"){ if (+b.dataset.v === rzMath){ rzStep++; rzShow(); } else { rzClose(); toast("Wrong answer, so nothing was reset"); } }
+  else if (a === "checks"){ if (["c1","c2","c3"].every(id => (document.getElementById("rz"+id)||{}).checked)){ rzStep++; rzShow(); } else rzShow("Check all three boxes to keep going."); }
+  else if (a === "final"){ if (b.disabled) return; rzClose(); rzDo(); } }
+let rzHoldT = 0, rzHoldRaf = 0;
+function rzHold(e){ const b = e.target.closest("[data-rzh]"); if (!b) return; e.preventDefault(); const st = performance.now(), fill = document.getElementById("rzfill");
+  const go = now => { const f = Math.min(1, (now-st)/3000); if (fill) fill.style.width = (f*100)+"%"; if (f >= 1){ rzHoldT = 0; rzStep++; rzShow(); return; } rzHoldRaf = requestAnimationFrame(go); }; rzHoldT = 1; rzHoldRaf = requestAnimationFrame(go); }
+function rzRelease(){ if (!rzHoldT) return; rzHoldT = 0; cancelAnimationFrame(rzHoldRaf); const fill = document.getElementById("rzfill"); if (fill) fill.style.width = "0"; if (rzStep === 4) rzShow("You let go too early. Hold it the full 3 seconds."); }
 
 /* ================= loop ================= */
 function showNewEra(isNew){ const it = isNew ? [["💵","Start with $100","Work side hustles, buy your first business and watch the money roll in, even while the app is closed."],["🏙️","Build an empire","Businesses, real estate, stocks, auctions, exotic cars, yachts and private jets. Buy it, grow it, flip it."],["🏆","Climb the Rich List","Every level unlocks bigger things. Crack the world's 400 richest and see your rank."],["👑","Start a dynasty","You age a year every 12 hours. Pass your fortune to an heir and keep the family name growing."]] : WHATS_NEW[0].items, d = document.createElement("div"); d.id = "newera";
