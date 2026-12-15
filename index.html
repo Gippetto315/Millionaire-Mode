@@ -3865,7 +3865,19 @@ function sheetLoanCash(){ return () => `<div class="shead"><div class="tile gold
   <p class="note" style="margin-top:12px">When you spend on something allowed, borrowed cash goes first and your own cash is saved for the things it can't cover. Homes are what mortgages are for.</p>
   <button class="btn ghost" data-act="bank">Open the Bank</button>`; }
 /* ================= net per second history: a chart of your net per second, and the reasons behind its biggest jumps and dips ================= */
-let npsR = 12;
+let npsR = 12, npsData = null, npsCur = null, npsSlide = false;
+/* the slider: touch or drag across the chart to read your net per second at that moment */
+function npsValAt(t){ const {ts, vals} = npsData; if (t < ts[0]) return null; let j = 1; while (j < ts.length-1 && ts[j] < t) j++; return vals[j-1]; }
+function npsCurPos(){ if (npsCur == null || !npsData) return null; const {t0, span, pad, vmn, vmx} = npsData, t = t0 + npsCur*span, v = npsValAt(t), x = ((pad + npsCur*(1-2*pad))*100).toFixed(2), rg = (vmx-vmn) || Math.max(.01, Math.abs(vmx)*.02);
+  const when = new Date(t).toLocaleString("en-US",{weekday:"short",hour:"numeric",minute:"2-digit"});
+  return {x, y: v == null ? null : (120 - 6 - (v-vmn)/rg*108).toFixed(1), txt: v == null ? `${when} · <span style="color:var(--muted)">no data yet</span>` : `${when} · <b class="num ${v>=0?"up":"down"}">${npsTxt(v)}</b>`}; }
+function npsApply(){ const c = document.getElementById("ncur"), d = document.getElementById("ncurd"), r = document.getElementById("nread"), p = npsCurPos(); if (!c || !p) return;
+  c.style.display = "block"; c.style.left = p.x + "%"; if (p.y == null) d.style.display = "none"; else { d.style.display = "block"; d.style.left = p.x + "%"; d.style.top = p.y + "px"; } if (r) r.innerHTML = p.txt; }
+(function(){ const at = e => { const w = document.querySelector("#ncs .cwide"); if (!w || !npsData) return; const r = w.getBoundingClientRect(), pad = npsData.pad; npsCur = Math.max(0, Math.min(1, ((e.clientX - r.left)/r.width - pad)/(1-2*pad))); npsApply(); };
+  document.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("#ncs")){ npsSlide = true; try { e.target.setPointerCapture(e.pointerId); } catch(_){} at(e); } }, true);
+  document.addEventListener("pointermove", e => { if (npsSlide) at(e); }, true);
+  ["pointerup","pointercancel"].forEach(ev => document.addEventListener(ev, () => { npsSlide = false; }, true));
+  document.addEventListener("touchmove", e => { if (npsSlide && e.cancelable) e.preventDefault(); }, {passive:false, capture:true}); })();
 const npsFmt = v => { const a = Math.abs(v), s = v < 0 ? "-" : ""; return a >= 1e3 ? s + mShort(a).slice(0) : a >= 10 ? s+"$"+Math.round(a) : s+"$"+a.toFixed(2); };
 const npsTxt = v => (v < 0 ? "−" : "+") + "$" + (Math.abs(v) >= 1000 ? Math.round(Math.abs(v)).toLocaleString() : Math.abs(v).toFixed(2)) + "/s";
 function npsSample(t){ const L = S.npsH || (S.npsH = []), v = netHour()/3600, last = L[L.length-1];
@@ -3884,7 +3896,9 @@ function sheetNps(){ return () => { const now = Date.now(), cur = netHour()/3600
   let labs = ""; const d = new Date(t0); d.setMinutes(0,0,0);
   for (let x = d.getTime() + H, g = 0; x < t0 + span && g < 200; x += H, g++){ const dt = new Date(x), hh = dt.getHours(); if (hh % step) continue; const px = (pad + (x-t0)/span*(1-2*pad))*100; if (px < 5 || px > 95) continue;
     labs += `<span class="hl${hh===0?" day":" six"}" style="left:${px.toFixed(2)}%">${hh === 0 ? dt.toLocaleDateString("en-US",{weekday:"short"}) : (hh%12||12) + (hh<12?"a":"p")}</span>`; }
-  const chart = yWrap(vals, `<div class="cwide" style="width:100%">${sparkSvg(vals, cur >= first ? "#1fc983" : "#ff6b62", ts, t0, npsR > 24)}<div class="hrlabs">${labs}</div></div>`, npsFmt);
+  npsData = {ts, vals, t0, span, pad, vmn: Math.min(...vals), vmx: Math.max(...vals)};
+  const col = cur >= first ? "#1fc983" : "#ff6b62", cp = npsCurPos();
+  const chart = yWrap(vals, `<div class="cscroll" id="ncs"><div class="cwide" style="width:100%">${sparkSvg(vals, col, ts, t0, npsR > 24)}<i class="cur" id="ncur"${cp?` style="display:block;left:${cp.x}%"`:""}></i><i class="curd" id="ncurd" style="box-shadow:0 0 0 2px ${col}${cp&&cp.y!=null?`;display:block;left:${cp.x}%;top:${cp.y}px`:""}"></i><div class="hrlabs">${labs}</div></div></div>`, npsFmt) + `<div class="wread" id="nread" style="margin-top:8px">${cp ? cp.txt : "Touch the line to see your net per second at any moment"}</div>`;
   /* the biggest single moves in this window, with what was happening when they hit */
   const mv = []; for (let i = 1; i < pts.length; i++){ const a = pts[i-1][1], b = pts[i][1], dd = b - a; if (Math.abs(dd) > Math.max(.005, Math.abs(a)*.01)) mv.push({t: pts[i][0], dd, p: a ? dd/Math.abs(a)*100 : 0, why: pts[i][2]}); }
   mv.sort((x,y) => Math.abs(y.dd) - Math.abs(x.dd)); const top = mv.slice(0,6).sort((x,y) => y.t - x.t);
@@ -4536,8 +4550,8 @@ document.addEventListener("click", e => {
     case "evBank": evResume = evReopen; loanAmt=""; loanPayV=""; openSheet(sheetBank()); break;
     case "help": openHelp(); break;
     case "lcashinfo": openSheet(sheetLoanCash()); break;
-    case "npsHist": openSheet(sheetNps()); break;
-    case "npsR": npsR = +arg || 12; drawSheet(); break;
+    case "npsHist": npsCur = null; openSheet(sheetNps()); break;
+    case "npsR": npsR = +arg || 12; npsCur = null; drawSheet(); break;
     case "cashinfo": openSheet(sheetCash()); liveTick(); try{ fxRain(); if (navigator.vibrate) navigator.vibrate(15); }catch(_){} break;
     case "hustleinfo": openSheet(sheetHustle()); break;
     case "redeem": redeemCode(); break;
