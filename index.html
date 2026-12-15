@@ -1377,7 +1377,7 @@ function celebrate(k){
   setTimeout(()=>{ root.style.transition="opacity .8s"; root.style.opacity="0"; setTimeout(()=>root.remove(),900); },dur*1000);
 }
 function celCheck(){ const c=S.cel||(S.cel={m:0,b:0,t:0}), pk=S.peak||0; let k=0;
-  [[1e6,"m",1],[1e9,"b",2],[1e12,"t",3]].forEach(([v,key,lv])=>{ if (pk>=v && !c[key]){ c[key]=1; k=lv; } });
+  [[1e6,"m",1],[1e9,"b",2],[1e12,"t",3],[1e15,"q",4]].forEach(([v,key,lv])=>{ if (pk>=v && !c[key]){ c[key]=1; k=lv; } });
   if (k && S.cel._init) celebrate(k); S.cel._init=1; }
 /* hourly voice: plays on the hour while the app is open */
 const VOICE = { a:null, last:(()=>{ try{ return +localStorage.getItem("mm-vlast")||-1; }catch(e){ return -1; } })(), ok:false };
@@ -3070,7 +3070,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797371670";
+const BUILD = "1797374085";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -5125,7 +5125,7 @@ const iv = setInterval(() => { try { if (!due()) return; clearInterval(iv);
 </script>
 
 <script>
-/* ================= the MILLIONAIRE party: a full-screen blowout the first time you hit $1,000,000 ================= */
+/* ================= the money parties: full-screen blowouts at $1M, bigger at $1B, the biggest ever at $1T, and four times that at $1Q ================= */
 (function(){
 "use strict";
 const css = `#mmp{position:fixed;inset:0;z-index:99;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#2b1f05 0%,#0d0a02 55%,#000 100%);color:#fff;font-family:var(--body);display:grid;place-items:center;animation:mmpIn .25s ease-out both}
@@ -5142,53 +5142,71 @@ const css = `#mmp{position:fixed;inset:0;z-index:99;overflow:hidden;background:r
 #mmp .cf{position:absolute;z-index:1;top:-70px;pointer-events:none;animation:mmpFall linear forwards}
 @keyframes mmpFall{to{transform:translate(var(--sw),112vh) rotate(var(--r)) rotateY(900deg)}}
 #mmp .mid{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px;text-align:center}
-#mmp .sign{position:relative;padding:22px 18px 18px;border-radius:24px;background:linear-gradient(180deg,#4a2a06,#1d1002);border:4px solid #ffcf3a;box-shadow:0 0 50px #ffcf3a99,0 0 140px #ff9d1a55;animation:mmpSlam .8s cubic-bezier(.2,1.7,.4,1) both .35s,mmpWob 1.8s ease-in-out infinite 1.2s}
+#mmp .sign{position:relative;max-width:94vw;box-sizing:border-box;padding:22px 18px 18px;border-radius:24px;background:linear-gradient(180deg,#4a2a06,#1d1002);border:4px solid #ffcf3a;box-shadow:0 0 50px #ffcf3a99,0 0 140px #ff9d1a55;animation:mmpSlam .8s cubic-bezier(.2,1.7,.4,1) both .35s,mmpWob 1.8s ease-in-out infinite 1.2s}
 @keyframes mmpSlam{0%{transform:scale(3.2) rotate(-14deg);opacity:0}60%{transform:scale(.92) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
 @keyframes mmpWob{0%,100%{transform:rotate(-1.5deg) scale(1)}50%{transform:rotate(1.5deg) scale(1.035)}}
 #mmp .bulbs{position:absolute;inset:-14px;border-radius:32px;background:radial-gradient(circle,#fff7c2 0 3px,transparent 4px) 0 0/22px 22px;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:6px;animation:mmpBulb .3s steps(2) infinite}
 @keyframes mmpBulb{50%{background-position:11px 11px}}
-#mmp .t1{font:900 clamp(26px,8.6vw,52px)/1 var(--display);white-space:nowrap;letter-spacing:-.02em;background:linear-gradient(180deg,#fffbe0,#ffd84a 45%,#ff8a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6b3500)}
-#mmp .cnt{font:900 clamp(26px,8.5vw,40px)/1 var(--display);color:#7dff9b;text-shadow:0 0 18px #1fc983,0 0 40px #1fc983;font-variant-numeric:tabular-nums;margin-top:10px}
-#mmp .sub{font-weight:700;font-size:16px;color:#ffe9b8;max-width:320px;opacity:0;animation:mmpUp .5s ease-out both 2.6s}
+#mmp .t1{font:900 var(--fs,clamp(26px,8.6vw,52px))/1 var(--display);white-space:nowrap;letter-spacing:-.02em;background:linear-gradient(180deg,#fffbe0,#ffd84a 45%,#ff8a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6b3500)}
+#mmp .cnt{font:900 var(--cfs,clamp(26px,8.5vw,40px))/1 var(--display);white-space:nowrap;color:#7dff9b;text-shadow:0 0 18px #1fc983,0 0 40px #1fc983;font-variant-numeric:tabular-nums;margin-top:10px}
+#mmp .sub{font-weight:700;font-size:16px;color:#ffe9b8;max-width:320px;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:12px;opacity:0;animation:mmpUp .5s ease-out both 2.6s}
 #mmp .go{min-height:56px;padding:0 30px;border-radius:16px;background:linear-gradient(180deg,#ffe28a,#e4b95b);color:#1d1504;font-weight:900;font-size:18px;box-shadow:0 8px 30px #e4b95b77;opacity:0;pointer-events:none;animation:mmpUp .5s ease-out both 3.4s}
 #mmp.ready .go{pointer-events:auto}
 @keyframes mmpUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#mmp.shake .mid{animation:mmpShake .12s linear infinite}
+@keyframes mmpShake{0%{transform:translate(0,0)}25%{transform:translate(var(--sh),calc(var(--sh)*-1))}50%{transform:translate(calc(var(--sh)*-1),var(--sh))}75%{transform:translate(var(--sh),var(--sh))}100%{transform:translate(0,0)}}
+#mmp.rainbow .rays{background:repeating-conic-gradient(from 0deg,rgba(255,80,80,.16) 0 6deg,transparent 6deg 12deg,rgba(255,207,58,.16) 12deg 18deg,transparent 18deg 24deg,rgba(80,255,160,.16) 24deg 30deg,transparent 30deg 36deg,rgba(80,180,255,.16) 36deg 42deg,transparent 42deg 48deg,rgba(200,100,255,.16) 48deg 54deg,transparent 54deg 60deg);animation-duration:5s}
+#mmp .strobe{position:absolute;inset:0;pointer-events:none;animation:mmpStrobe .5s steps(2) infinite;mix-blend-mode:screen}
+@keyframes mmpStrobe{0%{background:rgba(255,255,255,.0)}50%{background:rgba(255,230,150,.16)}}
+#mmp .crown{width:84px;height:60px;margin-bottom:-6px;filter:drop-shadow(0 0 18px #ffcf3a);animation:mmpUp .6s ease-out both 1s,mmpWob 1.4s ease-in-out infinite 1.6s}
 @media (prefers-reduced-motion:reduce){#mmp *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}`;
 const ICON = {
   bill:'<svg viewBox="-30 -16 60 32" width="46" height="25"><rect x="-29" y="-15" width="58" height="30" rx="3" fill="#2fbf6a" stroke="#c9ffd9" stroke-width="2"/><rect x="-24" y="-10" width="48" height="20" rx="2" fill="none" stroke="#1b7a43" stroke-width="2"/><circle r="8" fill="#c9ffd9"/><text y="5.5" font-size="14" font-weight="900" text-anchor="middle" fill="#1b7a43" font-family="Arial">$</text></svg>',
   coin:'<svg viewBox="-20 -20 40 40" width="28" height="28"><circle r="18" fill="#ffcf3a" stroke="#a86b00" stroke-width="3"/><circle r="12" fill="none" stroke="#e0a100" stroke-width="2"/><text y="6.5" font-size="18" font-weight="900" text-anchor="middle" fill="#a86b00" font-family="Arial">$</text></svg>',
   gem:'<svg viewBox="-22 -20 44 40" width="28" height="26"><path d="M-20-6 -11-18H11L20-6 0 19Z" fill="#5fe6ff" stroke="#e8fdff" stroke-width="2" stroke-linejoin="round"/></svg>',
+  bar:'<svg viewBox="-24 -12 48 24" width="38" height="19"><path d="M-22 9-16-9H16L22 9Z" fill="#ffcf3a" stroke="#a86b00" stroke-width="2"/><path d="M-14-5H14" stroke="#fff3b0" stroke-width="2"/></svg>',
   star:'<svg viewBox="-20 -20 40 40" width="24" height="24"><path d="M0-19C2-6 6-2 19 0 6 2 2 6 0 19-2 6-6 2-19 0-6-2-2-6 0-19Z" fill="#fff3a6" stroke="#ffcf3a" stroke-width="1.5"/></svg>' };
 const PAPER = ["#ffcf3a","#ff3ea5","#3ef0ff","#7dff6b","#ffffff","#ff8a1a"];
 function burst(root, x, y, n){ for (let i=0;i<n;i++){ const s=document.createElement("i"), a=Math.random()*6.283, r=70+Math.random()*160, c=PAPER[i%PAPER.length]; s.className="fw"; s.style.cssText=`left:${x}px;top:${y}px;background:${c};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;box-shadow:0 0 10px ${c}`; root.appendChild(s); setTimeout(()=>s.remove(),1300); } }
-function drop(root){ const k=Math.random(), s=document.createElement("span"); s.className="cf";
-  s.innerHTML = k<.32 ? ICON.bill : k<.5 ? ICON.coin : k<.58 ? ICON.gem : k<.66 ? ICON.star : `<i style="display:block;width:${8+Math.random()*7}px;height:${13+Math.random()*9}px;border-radius:2px;background:${PAPER[Math.floor(Math.random()*PAPER.length)]}"></i>`;
+function drop(root, lv){ const k=Math.random(), s=document.createElement("span"); s.className="cf";
+  s.innerHTML = k<.3 ? ICON.bill : k<.46 ? ICON.coin : k<.54+.04*lv ? ICON.gem : (lv>1 && k<.64+.04*lv) ? ICON.bar : k<.72+.04*lv ? ICON.star : `<i style="display:block;width:${8+Math.random()*7}px;height:${13+Math.random()*9}px;border-radius:2px;background:${PAPER[Math.floor(Math.random()*PAPER.length)]}"></i>`;
   s.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;animation-duration:${(2.6+Math.random()*2.2).toFixed(2)}s;--sw:${(Math.random()*120-60).toFixed(0)}px;--r:${(Math.random()*900-450).toFixed(0)}deg`;
   root.appendChild(s); setTimeout(()=>s.remove(),5200); }
-function party(){
+const TIERS = {
+  1:{t:"MILLIONAIRE!", amt:1e6, sub:"You did it. Seven figures, from a hundred bucks. Welcome to the club.", go:"Let's get richer", fw:520, fwN:26, rain:90, rainN:1, ready:3400, roll:2300, rings:2, shake:0, fs:"clamp(26px,8.6vw,52px)", cfs:"clamp(26px,8.5vw,40px)"},
+  2:{t:"BILLIONAIRE!!", amt:1e9, sub:"Ten figures. You're not rich anymore, you're a different species.", go:"Keep climbing", fw:300, fwN:34, rain:60, rainN:2, ready:4600, roll:3200, rings:3, shake:2, fs:"clamp(24px,7.6vw,48px)", cfs:"clamp(20px,6.6vw,36px)"},
+  3:{t:"TRILLIONAIRE!!!", amt:1e12, sub:"Thirteen figures. Elon is on the phone. Let it ring.", go:"Rule the world", fw:170, fwN:40, rain:40, rainN:3, ready:6200, roll:4200, rings:5, shake:4, rainbow:1, strobe:1, crown:1, fs:"clamp(21px,6.7vw,44px)", cfs:"clamp(16px,5.2vw,32px)"},
+  4:{t:"QUADRILLIONAIRE!!!!", amt:1e15, sub:"Sixteen figures. Money is just a very, very long number now. There is nothing left to buy except the sun.", go:"Is there more?", fw:45, fwN:40, rain:12, rainN:4, ready:9000, roll:6000, rings:12, shake:7, rainbow:1, strobe:1, crown:1, fs:"clamp(16px,5.3vw,36px)", cfs:"clamp(13px,4.2vw,28px)"} };
+const CROWN = '<svg class="crown" viewBox="0 0 84 60"><path d="M6 52 2 14l20 16L42 4l20 26 20-16-4 38Z" fill="#ffcf3a" stroke="#a86b00" stroke-width="3" stroke-linejoin="round"/><rect x="6" y="46" width="72" height="9" rx="3" fill="#e0a100" stroke="#a86b00" stroke-width="2"/><circle cx="42" cy="28" r="5" fill="#ff3ea5"/><circle cx="22" cy="34" r="4" fill="#3ef0ff"/><circle cx="62" cy="34" r="4" fill="#7dff6b"/></svg>';
+function party(lv){
+  lv = TIERS[lv] ? lv : 1; const T = TIERS[lv];
   if (document.getElementById("mmp")) return;
   if (!document.getElementById("mmpcss")){ const st=document.createElement("style"); st.id="mmpcss"; st.textContent=css; document.head.appendChild(st); }
-  const d = document.createElement("div"); d.id = "mmp";
-  d.innerHTML = `<div class="rays"></div><div class="flash"></div><i class="ring"></i><i class="ring r2"></i>
-    <div class="mid"><div class="sign"><div class="bulbs"></div><div class="t1">MILLIONAIRE!</div><div class="cnt" id="mmpc">$0</div></div>
-    <div class="sub">You did it. Seven figures, from a hundred bucks. Welcome to the club.</div>
-    <button class="go">Let's get richer</button></div>`;
+  const d = document.createElement("div"); d.id = "mmp"; if (T.rainbow) d.classList.add("rainbow"); d.style.setProperty("--fs", T.fs); d.style.setProperty("--cfs", T.cfs); d.style.setProperty("--sh", T.shake + "px");
+  let rings = ""; for (let i=0;i<T.rings;i++) rings += `<i class="ring${i%2?" r2":""}" style="animation-delay:${(i*.18).toFixed(2)}s"></i>`;
+  d.innerHTML = `<div class="rays"></div>${T.strobe?'<div class="strobe"></div>':""}<div class="flash"></div>${rings}
+    <div class="mid">${T.crown?CROWN:""}<div class="sign"><div class="bulbs"></div><div class="t1">${T.t}</div><div class="cnt" id="mmpc">$0</div></div>
+    <div class="sub" style="animation-delay:${(T.roll/1000+.4).toFixed(1)}s">${T.sub}</div>
+    <button class="go" style="animation-delay:${(T.ready/1000).toFixed(1)}s">${T.go}</button></div>`;
   document.body.appendChild(d);
-  /* the counter rolls from $0 to $1,000,000, easing in like a slot machine */
-  const c = d.querySelector("#mmpc"), t0 = performance.now(), dur = 2300;
-  const roll = now => { const f = Math.min(1, (now - t0 - 350) / dur), e = f <= 0 ? 0 : 1 - Math.pow(1-f, 3); c.textContent = "$" + Math.round(1e6*e).toLocaleString("en-US"); if (f < 1) requestAnimationFrame(roll); else { c.textContent = "$1,000,000"; burst(d, innerWidth/2, innerHeight*.42, 40); } };
+  if (T.shake){ d.classList.add("shake"); setTimeout(() => d.classList.remove("shake"), 900 + lv*500); }
+  /* the counter rolls from $0 up to the milestone, easing in like a slot machine */
+  const c = d.querySelector("#mmpc"), t0 = performance.now(), dur = T.roll;
+  const roll = now => { const f = Math.min(1, (now - t0 - 350) / dur), e = f <= 0 ? 0 : 1 - Math.pow(1-f, 3); c.textContent = "$" + Math.round(T.amt*e).toLocaleString("en-US"); if (f < 1) requestAnimationFrame(roll);
+    else { c.textContent = "$" + T.amt.toLocaleString("en-US"); for (let b=0;b<lv;b++) setTimeout(() => burst(d, innerWidth*(.5+(b-(lv-1)/2)*.18), innerHeight*.42, 40), b*160);
+      if (T.shake){ d.classList.add("shake"); setTimeout(() => d.classList.remove("shake"), 700); } } };
   requestAnimationFrame(roll);
-  const W = innerWidth, Hh = innerHeight; burst(d, W/2, Hh*.42, 46);
-  const fw = setInterval(() => { if (!d.isConnected) return clearInterval(fw); burst(d, W*(.12+.76*Math.random()), Hh*(.1+.3*Math.random()), 26); }, 520);
-  for (let i=0;i<34;i++) setTimeout(() => d.isConnected && drop(d), i*30);
-  const rain = setInterval(() => { if (!d.isConnected) return clearInterval(rain); drop(d); if (Math.random() < .6) drop(d); }, 90);
-  setTimeout(() => d.classList.add("ready"), 3400);
+  const W = innerWidth, Hh = innerHeight; for (let b=0;b<lv;b++) setTimeout(() => burst(d, W/2, Hh*.42, 46), b*120);
+  const fw = setInterval(() => { if (!d.isConnected) return clearInterval(fw); burst(d, W*(.08+.84*Math.random()), Hh*(.06+.5*Math.random()), T.fwN); }, T.fw);
+  for (let i=0;i<34*T.rainN;i++) setTimeout(() => d.isConnected && drop(d, lv), i*30/T.rainN);
+  const rain = setInterval(() => { if (!d.isConnected) return clearInterval(rain); for (let n=0;n<T.rainN;n++) drop(d, lv); if (Math.random() < .6) drop(d, lv); }, T.rain);
+  setTimeout(() => d.classList.add("ready"), T.ready);
   d.querySelector(".go").onclick = () => { clearInterval(fw); clearInterval(rain); d.style.transition = "opacity .45s"; d.style.opacity = "0"; setTimeout(() => d.remove(), 470); };
 }
 window.mmParty = party;
-/* hitting $1M runs the party; the billion and trillion celebrations stay as they were */
+/* every money milestone runs its party: 1 million, 2 billion, 3 trillion, 4 quadrillion */
 const baseCel = celebrate;
-celebrate = function(k){ if (k === 1) return party(); return baseCel.apply(this, arguments); };
+celebrate = function(k){ if (k >= 1 && k <= 4) return party(k); return baseCel.apply(this, arguments); };
 })();
 </script>
 </body>
