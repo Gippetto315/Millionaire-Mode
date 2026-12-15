@@ -3181,7 +3181,7 @@ const LIVE = {
   acctearn: () => money(acctEarned()),
   offp: lid => { const q=(S.offp||[]).find(x=>x.lid===lid); return q ? dur(Math.max(0,q.due-Date.now())) : ""; },
   debtloans: () => { const L = loansOf().slice().sort((a,b) => a.at-b.at); if (L.length < 2 || overdrawn()) return ""; const nx = dur((S.dueAt||0)-Date.now()); return L.map((l,i) => `Loan ${i+1}: ${money(l.d)} (${Math.max(0,Math.min(100,Math.floor((1-l.p/Math.max(.01,l.o))*100)))}% paid)\n${loanNextTxt(l,"Due next")}`).join("\n"); },
-  debtsub: () => S.debt > .005 ? (overdrawn() ? "OVERDRAWN" : loansOf().length > 1 ? "" : loanNextTxt(loansOf()[0],"Loan next")) : (mortDebt() > .005 ? "No loans" : "Tap for the bank"),
+  debtsub: () => S.debt > .005 ? (overdrawn() ? "OVERDRAWN" : loansOf().length > 1 ? "" : loanNextTxt(loansOf()[0],"Loan next")) : (mortDebt() > .005 ? "No loans" : ""),
   crewl: k => { const j = crewJob(k); return j ? money(j.left) : ""; }, crewc: k => { const j = crewJob(k); return j ? String(j.n) : ""; }, crews: k => { const j = crewJob(k); return j ? money(j.spent) : ""; }, crewk: k => { const j = crewJob(k); return j ? money(j.cut||0) : ""; },
   crewn: k => { const j = crewJob(k); return j ? dur(Math.max(0,j.next-Date.now())) : ""; },
   crew: k => { const j = crewJob(k); return j ? `${money(j.left)} left · next ${dur(Math.max(0,j.next-Date.now()))}` : ""; },
@@ -3932,7 +3932,7 @@ const GUIDE = [
   {tab:"home",e:"🏠",c:"#2ecc8f",t:"Home",p:"Your empire at a glance.",l:[
     ["👑","<b>Net worth</b> turns more gold the richer you get. Under your name is your age and which generation of your family you are. Once you become one of the 400 richest people in the world, it also shows your rank."],
     ["💵","<b>Cash</b> shows what you make per hour and per second. <b>Passive income</b> is what you earn without lifting a finger."],
-    ["🏦","<b>Debt</b> lists each loan, what's paid and the next payment. Tap it for the bank: loans, savings and VIP perks."],
+    ["🏦","<b>Bank</b> lists each loan, what's paid and the next payment. Tap it for the bank: loans, savings and VIP perks."],
     ["💼","<b>Side hustle</b> pays once a minute. Your job title climbs as you get richer, and your rides multiply the pay. Tap <b>More</b> for your job ladder."],
     ["📊","<b>Wealth</b> charts your net worth over 24 hours, 72 hours or 7 days."]]},
   {tab:"market",e:"🛍️",c:"#f39c3d",t:"Market",p:"Where you buy things that make money.",l:[
