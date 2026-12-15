@@ -1231,6 +1231,12 @@ function wob(id,t){const h=(t+MO())/H,p1=8+r01(id,"p1")*20,p2=2+r01(id,"p2")*5;r
 let S;
 /* What's new: add one entry per hike, newest first. Players see every entry they haven't seen, once, and must tap Okay. */
 const WHATS_NEW = [
+  {id:"2026-12-15bank", fun:1, items:[
+    ["🏦","Debt is now your Bank","That box on your home screen got a new name. Same loans, savings and perks inside. Tap it and run the show."],
+    ["📈","Watch your money breathe","Tap your Cash box, then Net per second history. See your earnings on a chart, slide through it, and find out exactly why they jumped or dipped."],
+    ["⏱","Zoom in on your wealth","The Wealth chart now does 6h and 12h, with clean dollar marks down the side."],
+    ["🚗","Your cars rack up miles","Every car comes with real miles for its year and condition, and the ones you drive keep adding up. Push one too far and it dies. Buy smart."],
+    ["🫡","Keep stacking","Every update is built for you. Now get back out there. — Big Daddy Cheese"]]},
   {id:"2026-12-08a", fun:1, items:[["🔄","A brand new start","Everyone's back to $100. Same dream, new rules. Build it your way."],["📈","Money works like real life now","Businesses, rentals and homes earn closer to the real thing."],["✈️","Jets boost your businesses","Big jets boost the most. They're pricey to keep, so buy what you can afford."],["🚗","Rentals get real bookings","Rides earn when they're actually booked."],["🏡","Real estate is the long game","Steady rent, and values keep climbing."],["👑","Your Family Name still counts","It helps your heirs, but each generation has to earn it."],["💛","Thanks for playing","Seriously, it means a lot. Now go get rich. — Big Daddy Cheese"]]},
   {id:"2026-12-07e", items:[["🏎️","Over 1,000 real rides just dropped!","JDM legends, Lambos, Paganis, superyachts, private jets and a $52M Ferrari 250 GTO. Grab a classic and watch it climb!"],["🏪","Your empire has a name!","Build your own chain and buy up local legends. Meet Paige, your new assistant, with all the juicy gossip from your businesses!"],["💼","125 side hustles!","Start on a paper route and work your way up to Master of the Universe. Yes, $1 quadrillion is on the table!"],["💎","Smart money wins","Prices are on the move! Collectibles have winners and duds, and the market keeps climbing. Buy early, cash in big!"],["🏦","Loans, leveled up","See exactly which cash is borrowed and what every loan has cost you. No surprises, just strategy!"],["⌨️","Type like a tycoon","A brand-new keypad with k, M, B, T and Q. Drop $2.5B in four taps!"]]},
   {id:"2026-12-07d", items:[["🏍️","Motorcycles","Nine bikes, from naked bikes and baggers to hypersports and a carbon superbike."],["💎","Real collectibles","Over 200 real pieces across 13 categories: watches, art, cards, guitars, fossils and more. One-of-a-kind pieces are yours alone once you buy them."],["💼","Bigger side hustles","29 jobs now, all the way up to Moon Base Commander."],["🎨","Colored alerts","Green when money comes in, gold when it goes out, red for debt, blue for loans."]]},
@@ -3070,7 +3076,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797374085";
+const BUILD = "1797374187";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
