@@ -3076,7 +3076,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797374187";
+const BUILD = "1797378420";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3132,7 +3132,7 @@ let nwRollUntil = 0;
   setInterval(() => { const p = document.getElementById("cashpop"); if (!p) return; if (p.dataset.sy === undefined) p.dataset.sy = scrollY; else if (Math.abs(scrollY - p.dataset.sy) > 8) kill(); }, 150); }
 const fxRow = (k,v,c) => `<div class="r"><span>${k}</span><b class="num ${c||""}">${v}</b></div>`;
 function fxGo(el){ const k = el.dataset.fx, t = Date.now(); fxBounce(el);
-  if (k === "nw"){ let v = netWorth(), vAt = 0; const num = el.querySelector("[data-live=nw]"), W = 0, t0 = performance.now() + W, tEnd = (() => { let e = (tickPerf || t0) + 1000; while (e < t0 + 1400) e += 1000; return e; })(), D = tEnd - t0 - 40; /* finishes just as the ticker ticks, so the tick takes over with no gap */ nwRollUntil = t + (tEnd - t0) - 20; if (num) num.textContent = nwMoney(0);
+  if (k === "nw"){ let v = netWorth(), vAt = 0; const num = el.querySelector("[data-live=nw]"), W = 0, t0 = performance.now() + W, tEnd = (() => { let e = (tickPerf || t0) + 1000; while (e < t0 + 3500) e += 1000; /* at least 3.5s, ending on a tick */ return e; })(), D = tEnd - t0 - 40; /* finishes just as the ticker ticks, so the tick takes over with no gap */ nwRollUntil = t + (tEnd - t0) - 20; if (num) num.textContent = nwMoney(0);
     /* net worth is always gold; a tap restarts the count in white and it turns gold as it climbs */
     const mix = (a,b,f) => a.map((x,i) => Math.round(x + (b[i]-x)*f)), rgb = c => `rgb(${c.join(",")})`;
     const gold = f => num && (num.style.backgroundImage = nwGrad(f*nwGoldF(v)));
