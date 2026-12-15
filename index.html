@@ -3070,7 +3070,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797367652";
+const BUILD = "1797368284";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -5074,5 +5074,72 @@ const iv = setInterval(() => { try { if (!due()) return; clearInterval(iv);
 })();
 </script>
 
+<script>
+/* ================= the MILLIONAIRE party: a full-screen blowout the first time you hit $1,000,000 ================= */
+(function(){
+"use strict";
+const css = `#mmp{position:fixed;inset:0;z-index:99;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#2b1f05 0%,#0d0a02 55%,#000 100%);color:#fff;font-family:var(--body);display:grid;place-items:center;animation:mmpIn .25s ease-out both}
+@keyframes mmpIn{from{opacity:0}to{opacity:1}}
+#mmp .rays{position:absolute;left:50%;top:42%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;background:repeating-conic-gradient(from 0deg,rgba(255,207,58,.13) 0 7deg,transparent 7deg 18deg);animation:mmpSpin 14s linear infinite;pointer-events:none}
+@keyframes mmpSpin{to{transform:rotate(360deg)}}
+#mmp .flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 42%,#fff 0,#fff6c8 18%,transparent 60%);animation:mmpFlash .9s ease-out both;pointer-events:none}
+@keyframes mmpFlash{0%{opacity:1}100%{opacity:0}}
+#mmp .ring{position:absolute;left:50%;top:42%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:6px solid #ffcf3a;box-shadow:0 0 40px #ffcf3a;animation:mmpRing 1.1s ease-out both;pointer-events:none}
+#mmp .ring.r2{border-color:#fff;animation-delay:.15s;border-width:3px}
+@keyframes mmpRing{0%{transform:scale(.2);opacity:1}100%{transform:scale(9);opacity:0}}
+#mmp .fw{position:absolute;width:8px;height:8px;border-radius:50%;animation:mmpFw 1.2s ease-out forwards;pointer-events:none}
+@keyframes mmpFw{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+#mmp .cf{position:absolute;z-index:1;top:-70px;pointer-events:none;animation:mmpFall linear forwards}
+@keyframes mmpFall{to{transform:translate(var(--sw),112vh) rotate(var(--r)) rotateY(900deg)}}
+#mmp .mid{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px;text-align:center}
+#mmp .sign{position:relative;padding:22px 18px 18px;border-radius:24px;background:linear-gradient(180deg,#4a2a06,#1d1002);border:4px solid #ffcf3a;box-shadow:0 0 50px #ffcf3a99,0 0 140px #ff9d1a55;animation:mmpSlam .8s cubic-bezier(.2,1.7,.4,1) both .35s,mmpWob 1.8s ease-in-out infinite 1.2s}
+@keyframes mmpSlam{0%{transform:scale(3.2) rotate(-14deg);opacity:0}60%{transform:scale(.92) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes mmpWob{0%,100%{transform:rotate(-1.5deg) scale(1)}50%{transform:rotate(1.5deg) scale(1.035)}}
+#mmp .bulbs{position:absolute;inset:-14px;border-radius:32px;background:radial-gradient(circle,#fff7c2 0 3px,transparent 4px) 0 0/22px 22px;-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);padding:6px;animation:mmpBulb .3s steps(2) infinite}
+@keyframes mmpBulb{50%{background-position:11px 11px}}
+#mmp .t1{font:900 clamp(26px,8.6vw,52px)/1 var(--display);white-space:nowrap;letter-spacing:-.02em;background:linear-gradient(180deg,#fffbe0,#ffd84a 45%,#ff8a1a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #6b3500)}
+#mmp .cnt{font:900 clamp(26px,8.5vw,40px)/1 var(--display);color:#7dff9b;text-shadow:0 0 18px #1fc983,0 0 40px #1fc983;font-variant-numeric:tabular-nums;margin-top:10px}
+#mmp .sub{font-weight:700;font-size:16px;color:#ffe9b8;max-width:320px;opacity:0;animation:mmpUp .5s ease-out both 2.6s}
+#mmp .go{min-height:56px;padding:0 30px;border-radius:16px;background:linear-gradient(180deg,#ffe28a,#e4b95b);color:#1d1504;font-weight:900;font-size:18px;box-shadow:0 8px 30px #e4b95b77;opacity:0;pointer-events:none;animation:mmpUp .5s ease-out both 3.4s}
+#mmp.ready .go{pointer-events:auto}
+@keyframes mmpUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#mmp *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}`;
+const ICON = {
+  bill:'<svg viewBox="-30 -16 60 32" width="46" height="25"><rect x="-29" y="-15" width="58" height="30" rx="3" fill="#2fbf6a" stroke="#c9ffd9" stroke-width="2"/><rect x="-24" y="-10" width="48" height="20" rx="2" fill="none" stroke="#1b7a43" stroke-width="2"/><circle r="8" fill="#c9ffd9"/><text y="5.5" font-size="14" font-weight="900" text-anchor="middle" fill="#1b7a43" font-family="Arial">$</text></svg>',
+  coin:'<svg viewBox="-20 -20 40 40" width="28" height="28"><circle r="18" fill="#ffcf3a" stroke="#a86b00" stroke-width="3"/><circle r="12" fill="none" stroke="#e0a100" stroke-width="2"/><text y="6.5" font-size="18" font-weight="900" text-anchor="middle" fill="#a86b00" font-family="Arial">$</text></svg>',
+  gem:'<svg viewBox="-22 -20 44 40" width="28" height="26"><path d="M-20-6 -11-18H11L20-6 0 19Z" fill="#5fe6ff" stroke="#e8fdff" stroke-width="2" stroke-linejoin="round"/></svg>',
+  star:'<svg viewBox="-20 -20 40 40" width="24" height="24"><path d="M0-19C2-6 6-2 19 0 6 2 2 6 0 19-2 6-6 2-19 0-6-2-2-6 0-19Z" fill="#fff3a6" stroke="#ffcf3a" stroke-width="1.5"/></svg>' };
+const PAPER = ["#ffcf3a","#ff3ea5","#3ef0ff","#7dff6b","#ffffff","#ff8a1a"];
+function burst(root, x, y, n){ for (let i=0;i<n;i++){ const s=document.createElement("i"), a=Math.random()*6.283, r=70+Math.random()*160, c=PAPER[i%PAPER.length]; s.className="fw"; s.style.cssText=`left:${x}px;top:${y}px;background:${c};--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r}px;box-shadow:0 0 10px ${c}`; root.appendChild(s); setTimeout(()=>s.remove(),1300); } }
+function drop(root){ const k=Math.random(), s=document.createElement("span"); s.className="cf";
+  s.innerHTML = k<.32 ? ICON.bill : k<.5 ? ICON.coin : k<.58 ? ICON.gem : k<.66 ? ICON.star : `<i style="display:block;width:${8+Math.random()*7}px;height:${13+Math.random()*9}px;border-radius:2px;background:${PAPER[Math.floor(Math.random()*PAPER.length)]}"></i>`;
+  s.style.cssText=`left:${(Math.random()*100).toFixed(1)}%;animation-duration:${(2.6+Math.random()*2.2).toFixed(2)}s;--sw:${(Math.random()*120-60).toFixed(0)}px;--r:${(Math.random()*900-450).toFixed(0)}deg`;
+  root.appendChild(s); setTimeout(()=>s.remove(),5200); }
+function party(){
+  if (document.getElementById("mmp")) return;
+  if (!document.getElementById("mmpcss")){ const st=document.createElement("style"); st.id="mmpcss"; st.textContent=css; document.head.appendChild(st); }
+  const d = document.createElement("div"); d.id = "mmp";
+  d.innerHTML = `<div class="rays"></div><div class="flash"></div><i class="ring"></i><i class="ring r2"></i>
+    <div class="mid"><div class="sign"><div class="bulbs"></div><div class="t1">MILLIONAIRE!</div><div class="cnt" id="mmpc">$0</div></div>
+    <div class="sub">You did it. Seven figures, from a hundred bucks. Welcome to the club.</div>
+    <button class="go">Let's get richer</button></div>`;
+  document.body.appendChild(d);
+  /* the counter rolls from $0 to $1,000,000, easing in like a slot machine */
+  const c = d.querySelector("#mmpc"), t0 = performance.now(), dur = 2300;
+  const roll = now => { const f = Math.min(1, (now - t0 - 350) / dur), e = f <= 0 ? 0 : 1 - Math.pow(1-f, 3); c.textContent = "$" + Math.round(1e6*e).toLocaleString("en-US"); if (f < 1) requestAnimationFrame(roll); else { c.textContent = "$1,000,000"; burst(d, innerWidth/2, innerHeight*.42, 40); } };
+  requestAnimationFrame(roll);
+  const W = innerWidth, Hh = innerHeight; burst(d, W/2, Hh*.42, 46);
+  const fw = setInterval(() => { if (!d.isConnected) return clearInterval(fw); burst(d, W*(.12+.76*Math.random()), Hh*(.1+.3*Math.random()), 26); }, 520);
+  for (let i=0;i<34;i++) setTimeout(() => d.isConnected && drop(d), i*30);
+  const rain = setInterval(() => { if (!d.isConnected) return clearInterval(rain); drop(d); if (Math.random() < .6) drop(d); }, 90);
+  setTimeout(() => d.classList.add("ready"), 3400);
+  d.querySelector(".go").onclick = () => { clearInterval(fw); clearInterval(rain); d.style.transition = "opacity .45s"; d.style.opacity = "0"; setTimeout(() => d.remove(), 470); };
+}
+window.mmParty = party;
+/* hitting $1M runs the party; the billion and trillion celebrations stay as they were */
+const baseCel = celebrate;
+celebrate = function(k){ if (k === 1) return party(); return baseCel.apply(this, arguments); };
+})();
+</script>
 </body>
 </html>
