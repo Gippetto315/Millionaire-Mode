@@ -3018,10 +3018,17 @@ const PX_HR = 34;
 let chartScroll = null;
 let wR = 48;
 function wealthAll(){ const h0 = S.hist[0] ? S.hist[0][0] : Date.now(), old = (S.histL||[]).filter(h => h[0] < h0), P = old.concat(S.hist).concat([[Date.now(), netWorth()]]); return {ts:P.map(p=>p[0]), hv:P.map(p=>p[1])}; }
+/* dollar marks up the left side of the wealth chart, lined up with its gridlines, so you can read the line at a glance */
+const mShort = v => { const a = Math.abs(v), s = v < 0 ? "-" : "", u = a>=1e15?[1e15,"Q"]:a>=1e12?[1e12,"T"]:a>=1e9?[1e9,"B"]:a>=1e6?[1e6,"M"]:a>=1e3?[1e3,"K"]:[1,""], n = a/u[0];
+  return s + "$" + (n >= 10 ? Math.round(n) : n.toFixed(1).replace(/\.0$/,"")) + u[1]; }; /* big numbers drop their decimals: $164M, $1.2B */
+function yLabs(vals){ if (!vals || !vals.length) return ""; const Hh = 120, pad = 6, mn = Math.min(...vals), mx = Math.max(...vals), rg = (mx-mn) || Math.max(1, mx*.02);
+  const L = [.25,.5,.75].map(f => [f, mShort(mn + (Hh - pad - Hh*f)/(Hh - 2*pad)*rg)]), w = Math.ceil(Math.max(...L.map(x => x[1].length)) * 5.9);
+  return `<div style="position:relative;height:120px;width:${w}px">${L.map(([f,s]) => `<span class="num" style="position:absolute;right:0;top:${f*100}%;transform:translateY(-50%);font:700 9.5px var(--body);color:var(--muted);white-space:nowrap">${s}</span>`).join("")}</div>`; }
+const yWrap = (vals, chart) => `<div style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px;align-items:start">${yLabs(vals)}<div style="min-width:0">${chart}</div></div>`;
 function wealthChartAll(){ const {ts, hv} = wealthAll(), t0 = ts[0], span = Math.max(1, ts[ts.length-1]-t0), pad = 6/320, days = span/(24*H);
   let labs = ""; for (let i = 1; i <= 4; i++){ const t = t0 + span*i/5, dt = new Date(t), x = (pad + i/5*(1-2*pad))*100; labs += `<span class="hl" style="left:${x.toFixed(2)}%">${days < 5 ? dt.toLocaleString("en-US",{weekday:"short",hour:"numeric"}) : dt.toLocaleDateString("en-US",{month:"short",day:"numeric"})}</span>`; }
   chartData = {ts, hv, t0, span, pad, vmn: Math.min(...hv), vmx: Math.max(...hv)};
-  return `<div class="cscroll" id="cscroll"><div class="cwide" style="width:100%">${sparkSvg(hv,"#1fc983",ts,t0,true)}<i class="cur" id="ccur"></i><i class="curd" id="ccurd"></i><div class="hrlabs">${labs}</div></div></div>
+  return yWrap(hv, `<div class="cscroll" id="cscroll"><div class="cwide" style="width:100%">${sparkSvg(hv,"#1fc983",ts,t0,true)}<i class="cur" id="ccur"></i><i class="curd" id="ccurd"></i><div class="hrlabs">${labs}</div></div></div>`) + `
   <div class="wsl"><div class="wread" id="wread">Touch the line to see your net worth at any moment</div></div>`; }
 function wealthChart(){ if (!wR) return wealthChartAll(); const hrs = wR, now = Date.now(), c = now - hrs*H; let {ts, hv} = wealthAll();
   let i = ts.findIndex(t => t >= c); if (i < 0) i = ts.length - 1;
@@ -3032,7 +3039,7 @@ function wealthChart(){ if (!wR) return wealthChartAll(); const hrs = wR, now = 
     const lab = h === 0 ? dt.toLocaleDateString("en-US",{weekday:"short"}) : (h%12||12) + (h<12?"a":"p");
     labs += `<span class="hl${h===0?" day":" six"}" style="left:${x.toFixed(2)}%">${lab}</span>`; }
   chartData = {ts, hv, t0, span, pad, vmn: Math.min(...hv), vmx: Math.max(...hv)};
-  return `<div class="cscroll" id="cscroll"><div class="cwide" style="width:100%">${sparkSvg(hv,"#1fc983",ts,t0,hrs>48)}<i class="cur" id="ccur"></i><i class="curd" id="ccurd"></i><div class="hrlabs">${labs}</div></div></div>
+  return yWrap(hv, `<div class="cscroll" id="cscroll"><div class="cwide" style="width:100%">${sparkSvg(hv,"#1fc983",ts,t0,hrs>48)}<i class="cur" id="ccur"></i><i class="curd" id="ccurd"></i><div class="hrlabs">${labs}</div></div></div>`) + `
   <div class="wsl"><div class="wread" id="wread">Touch the line to see your net worth at any moment</div></div>`; }
 let chartData = null, chartCur = null, sliding = false, pressing = false, pressT = 0;
 document.addEventListener("pointerdown", () => { pressing = true; clearTimeout(pressT); pressT = setTimeout(() => { pressing = false; }, 1500); }, true);
@@ -3063,7 +3070,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797366124";
+const BUILD = "1797367652";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
