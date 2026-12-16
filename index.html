@@ -3076,7 +3076,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797379387";
+const BUILD = "1797385817";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -4742,8 +4742,8 @@ function breakDown(i, t){ const v = itemVal(i, t), nm = i.name || ITEMM[i.id].n;
 function mileStep(t){ let ch = false; const on = new Set(drivenNow().map(i => i.uid));
   (S.items||[]).forEach(i => { const M = miOf(i); if (!M || i.dead) return;
     if (i.miV !== 2){ i.mi = (i.mi||0) + miStart(i.id, i.cm, i.uid); i.miV = 2; ch = true; }
-    if (!on.has(i.uid) || !i.miT){ i.miT = t; return; }
-    let rem = (t - i.miT)/H; i.miT = t; if (!(rem > 0)) return; /* adding miles alone doesn't redraw the screen every second (that made the app skip); a breakdown does */ const rate = M[0]*miK(i);
+    const rk = on.has(i.uid) ? 1 : i.rent ? rentOcc(i, t) : 0; /* rented out: miles follow how booked it is (45-72% of the time, same as its rental pay) */ if (!rk || !i.miT){ i.miT = t; return; }
+    let rem = (t - i.miT)/H; i.miT = t; if (!(rem > 0)) return; /* adding miles alone doesn't redraw the screen every second (that made the app skip); a breakdown does */ const rate = M[0]*miK(i)*rk;
     i.mi += rate*rem; if (i.mi >= miDie(i)){ i.mi = i.miD; breakDown(i, t); ch = true; } });
   if (ch) needRender = true; }
 function tick(){ tickPerf = performance.now();
