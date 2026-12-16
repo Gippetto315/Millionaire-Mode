@@ -3025,7 +3025,7 @@ function sparkSvg(vals, color, times, tStart, noGrid){
 
 const PX_HR = 34;
 let chartScroll = null;
-let wR = 48;
+let wR = 24;
 function wealthAll(){ const h0 = S.hist[0] ? S.hist[0][0] : Date.now(), old = (S.histL||[]).filter(h => h[0] < h0), P = old.concat(S.hist).concat([[Date.now(), netWorth()]]); return {ts:P.map(p=>p[0]), hv:P.map(p=>p[1])}; }
 /* dollar marks up the left side of the wealth chart, lined up with its gridlines, so you can read the line at a glance */
 const mShort = v => { const a = Math.abs(v), s = v < 0 ? "-" : "", u = a>=1e15?[1e15,"Q"]:a>=1e12?[1e12,"T"]:a>=1e9?[1e9,"B"]:a>=1e6?[1e6,"M"]:a>=1e3?[1e3,"K"]:[1,""], n = a/u[0];
@@ -3042,10 +3042,10 @@ function wealthChartAll(){ const {ts, hv} = wealthAll(), t0 = ts[0], span = Math
 function wealthChart(){ if (!wR) return wealthChartAll(); const hrs = wR, now = Date.now(), c = now - hrs*H; let {ts, hv} = wealthAll();
   let i = ts.findIndex(t => t >= c); if (i < 0) i = ts.length - 1;
   if (i > 0){ const f = (c - ts[i-1]) / Math.max(1, ts[i] - ts[i-1]); ts = [c].concat(ts.slice(i)); hv = [hv[i-1] + (hv[i] - hv[i-1])*f].concat(hv.slice(i)); }
-  const t0 = c, span = Math.max(1, now - t0), pad = 6/320, step = {6:1,12:2,24:3,48:6,72:12,168:24}[hrs] || 6;
-  let labs = ""; const d = new Date(t0); d.setMinutes(0,0,0);
-  for (let t = d.getTime() + H, g = 0; t < t0 + span && g < 400; t += H, g++){ const dt = new Date(t), h = dt.getHours(); if (h % step) continue; const x = (pad + (t-t0)/span*(1-2*pad))*100; if (x < 5 || x > 95) continue;
-    const lab = h === 0 ? dt.toLocaleDateString("en-US",{weekday:"short"}) : (h%12||12) + (h<12?"a":"p");
+  const t0 = c, span = Math.max(1, now - t0), pad = 6/320, step = {2:1,6:1,12:2,24:3,48:6,72:12,168:24}[hrs] || 6, iv = hrs <= 2 ? H/2 : H; /* 2h gets a mark every half hour */
+  let labs = ""; const d = new Date(t0); d.setMinutes(iv < H && d.getMinutes() >= 30 ? 30 : 0,0,0);
+  for (let t = d.getTime() + iv, g = 0; t < t0 + span && g < 400; t += iv, g++){ const dt = new Date(t), h = dt.getHours(), mi = dt.getMinutes(); if (h % step) continue; const x = (pad + (t-t0)/span*(1-2*pad))*100; if (x < 5 || x > 95) continue;
+    const lab = h === 0 && !mi ? dt.toLocaleDateString("en-US",{weekday:"short"}) : (h%12||12) + (mi ? ":"+String(mi).padStart(2,"0") : "") + (h<12?"a":"p");
     labs += `<span class="hl${h===0?" day":" six"}" style="left:${x.toFixed(2)}%">${lab}</span>`; }
   chartData = {ts, hv, t0, span, pad, vmn: Math.min(...hv), vmx: Math.max(...hv)};
   return yWrap(hv, `<div class="cscroll" id="cscroll"><div class="cwide" style="width:100%">${sparkSvg(hv,"#1fc983",ts,t0,hrs>48)}<i class="cur" id="ccur"></i><i class="curd" id="ccurd"></i><div class="hrlabs">${labs}</div></div></div>`) + `
@@ -3079,7 +3079,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797389748";
+const BUILD = "1797390275";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3433,7 +3433,7 @@ function viewHome(){
     <div style="grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap"><button class="chip" data-act="hsSave" style="padding:6px 12px;font-size:12px;background:#2b2e34;border-color:#3a3e46;color:${S.hsOn?"#d9dce2":"#8b909b"}">${S.hsOn?"Shifts to savings: On":"Shifts to savings: Off"}</button>${hsDebtTarget()?`<button class="chip" data-act="hsPay" style="padding:6px 12px;font-size:12px;background:#2b2e34;border-color:#3a3e46;color:${S.hsPay?"#d9dce2":"#8b909b"}">Shifts to ${hsDebtTarget()}: ${S.hsPay?"On":"Off"}</button>`:""}<button class="chip" data-act="hustleinfo" style="padding:6px 12px;font-size:12px;background:#2b2e34;border-color:#3a3e46;color:#d9dce2">More</button></div>
     <div class="lines" style="grid-column:1/-1"><div><span>Current savings</span><b class="num" data-live="acctbal"></b></div></div></div></section>
   <section class="sec"><div class="sechead"><h2>Wealth</h2><small>${!wR?"Since the beginning":wR===168?"Last 7 days":"Last "+wR+"h"}</small></div>
-    <div class="card chart">${(()=>{ const c = wealthChart(hv), v = chartData.hv; return c+`<div class="chartfoot" style="align-items:center"><span>${money(Math.min(...v))}</span><span>${money(Math.max(...v))}</span></div><div style="display:flex;justify-content:center;gap:6px;margin-top:8px">${[["6h",6],["12h",12],["24h",24],["48h",48],["72h",72],["7d",168],["All",0]].map(([n,a])=>`<button class="chip ${wR===a?"on":""}" data-act="wrange" data-arg="${a}" style="min-height:0;padding:4px 8px;font-size:12px">${n}</button>`).join("")}</div>`; })()}</div></section>
+    <div class="card chart">${(()=>{ const c = wealthChart(hv), v = chartData.hv; return c+`<div class="chartfoot" style="align-items:center"><span>${money(Math.min(...v))}</span><span>${money(Math.max(...v))}</span></div><div style="display:flex;justify-content:center;gap:6px;margin-top:8px">${[["2h",2],["6h",6],["12h",12],["24h",24],["72h",72],["7d",168],["All",0]].map(([n,a])=>`<button class="chip ${wR===a?"on":""}" data-act="wrange" data-arg="${a}" style="min-height:0;padding:4px 8px;font-size:12px">${n}</button>`).join("")}</div>`; })()}</div></section>
   ${deals.length?`<section class="sec"><div class="sechead"><h2>Opportunities</h2><small>Below market value</small></div><div class="list">${deals.map(l=>{const d=ITEMM[l.id];return rowHtml({e:d.e,title:d.n,sub:`Ask ${money(l.ask)} · worth ${money(l.val)}`,right:`<span class="pill">${Math.round((1-l.ask/l.val)*100)}% off</span>`,act:"openListing",arg:d.c+"|"+l.lid,gold:d.c==="col"});}).join("")}</div></section>`:""}
   ${bnewsCard()}
   <section class="sec"><div class="sechead"><h2>Active businesses</h2><small>${owned.length} owned</small></div>
@@ -3457,7 +3457,7 @@ function viewMarket(){
     ${S.props.length?`<div class="card" style="padding:12px 14px;margin:12px 0 0;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>🕶️ Dex Calloway · Property manager</b><p class="note" style="margin:4px 0 0">${S.pm?"Fixes broken parts and move-outs for you, even while you're away. Takes "+Math.round(PM_FEE*100)+"% of rent."+`<br><br>Cost you:<br>Last month <b>${money(pmCost(H))}</b>`+(Date.now()-(S.pmAt||Date.now()) >= 12*H ? `<br>Last year <b>${money(pmCost(12*H))}</b>` : ""):"Takes "+Math.round(PM_FEE*100)+"% of rent and fixes things for you while you're away."}</p></div><button class="btn ${S.pm?"ghost":"gold"}" style="height:auto;padding:8px 14px" data-act="pmHire">${S.pm?"Let go":"Hire"}</button></div>`:""}
     ${grp("Properties",null,"No properties yet.",ownPropList(p=>{const d=PROPM[p.type],reno=p.renoUntil>t;return rowHtml({e:d.e,title:p.name,sub:reno?`<span data-live="reno:${p.uid}"></span>`:`${isHome(p.uid)?`<span class="pill g">Your Home</span> `:""}${p.ls?`<span class="pill g">For sale</span> `:""}${propCond(p.cond)} · ${isHome(p.uid)?"You live here":rentLbl(p)}`,right:`<b class="num" data-live="pv:${p.uid}"></b><span>value</span>`,act:"openProp",arg:p.uid});}))}
     ${grp("Vehicles",null,"No vehicles yet.",ownVehList(veh,i=>{const d=ITEMM[i.id],ch=itemVal(i)/i.paid-1;return rowHtml({e:d.e,title:i.name||d.n,sub:`${i===bestCar()?`<span class="pill g">Driving</span> `:""}${i===topAir()?`<span class="pill g">Flying</span> `:""}${i.ls?`<span class="pill g">For sale</span> `:""}${i.rent?`<span class="pill g">Rented +${money(carRent(i,Date.now()))}/h</span> `:""}Paid ${money(i.paid)} · <span class="${ch>=0?"up":"down"}">${pct(ch)}</span>`,right:`<b class="num" data-live="iv:${i.uid}"></b><span>value</span>`,act:"openItem",arg:i.uid});}))}
-    ${grp("Collectibles",col.map(i=>{const d=ITEMM[i.id],ch=itemVal(i)/i.paid-1;return rowHtml({e:d.e,gold:true,title:i.name||d.n,sub:`${i.ls?`<span class="pill g">For sale</span> `:""}${i.rent?`<span class="pill g">Rented +${money(carRent(i,Date.now()))}/h</span> `:""}Paid ${money(i.paid)} · <span class="${ch>=0?"up":"down"}">${pct(ch)}</span>`,right:`<b class="num" data-live="iv:${i.uid}"></b><span>value</span>`,act:"openItem",arg:i.uid});}),"No collectibles yet.")}
+    ${(()=>{ const cRow = i=>{const d=ITEMM[i.id],ch=itemVal(i)/i.paid-1;return rowHtml({e:d.e,gold:true,title:i.name||d.n,sub:`${i.ls?`<span class="pill g">For sale</span> `:""}${i.rent?`<span class="pill g">Rented +${money(carRent(i,Date.now()))}/h</span> `:""}Paid ${money(i.paid)} · <span class="${ch>=0?"up":"down"}">${pct(ch)}</span>`,right:`<b class="num" data-live="iv:${i.uid}"></b><span>value</span>`,act:"openItem",arg:i.uid});}; return grp("Collectibles",col.map(cRow),"No collectibles yet.",ownColList(col,cRow)); })()}
     <p class="note">Stocks and crypto you own are on the Invest tab.</p>`;
   } else if (mcat==="biz"){
     const pb = b => unitCost(b.id)/Math.max(1e-9,newLocNet(b.id)), open_ = BIZ.filter(b=>b.t<=S.lvl&&(S.biz[b.id]?S.biz[b.id].n:0)<bizCap(b.id)&&newLocNet(b.id)>0), rank_ = open_.filter(b=>!(S.advSkip||[]).includes(b.id)&&advScopeOk(b.id)).sort((a,b)=>pb(a)-pb(b)), bestB = rank_[0]||null, secondB = rank_[1]||null, thirdB = rank_[2]||null, fourthB = rank_[3]||null;
@@ -3889,13 +3889,40 @@ function npsApply(){ const c = document.getElementById("ncur"), d = document.get
   document.addEventListener("touchmove", e => { if (npsSlide && e.cancelable) e.preventDefault(); }, {passive:false, capture:true}); })();
 const npsFmt = v => { const a = Math.abs(v), s = v < 0 ? "-" : ""; return a >= 1e3 ? s + mShort(a).slice(0) : a >= 10 ? s+"$"+Math.round(a) : s+"$"+a.toFixed(2); };
 const npsTxt = v => (v < 0 ? "−" : "+") + "$" + (Math.abs(v) >= 1000 ? Math.round(Math.abs(v)).toLocaleString() : Math.abs(v).toFixed(2)) + "/s";
+/* the net per second history only explains things that change your earning rate, not one-off cash like shift pay or routine loan payments */
+const NPS_SKIP = /^(Side hustle shift|Loan payment|Paid the next loan payment|Paid toward one loan|Overdraft fee|Savings account (deposit|withdrawal)|Savings deposit|Auction entry fee|Listed |.*scratch-off)/i, npsWhy = w => (w||[]).filter(x => !NPS_SKIP.test(String(x)));
+/* what your net per second is made of, so the history can say which piece moved and why */
+const NP = [["b","Your businesses"],["r","Rent from your properties"],["c","Vehicle rentals"],["u","Property upkeep and taxes"],["m","Mortgage payments"],["v","Vehicle insurance and upkeep"],["a","Marv, your accountant"],["d","Rideshare fees"],["x","Income tax"],["l","Loan payments"]];
+function npsParts(t){ t = t||Date.now(); const o = {}, s = k => v => { o[k] = (o[k]||0) + v; };
+  Object.keys(S.biz).forEach(id => s("b")(bizNetAt(id,t)));
+  S.props.forEach(p => { if (p.rented && t >= p.renoUntil) s("r")(propRent(p,t)); s("u")(-propCost(p,t)); });
+  (S.mort||[]).forEach(m => s("m")(-mortRate(m,t))); S.items.forEach(i => s("v")(-itemCarry(i,t))); s("c")(rentAll(t)); s("a")(-acctH()); s("d")(-uberH());
+  s("x")(-taxFor(perHourPre(t), t)); if ((S.debt||0) > .005) s("l")(-loanDueNow()/LOAN_EVERY_H);
+  Object.keys(o).forEach(k => { o[k] = Math.round(o[k]/3600*1e5)/1e5; if (!o[k]) delete o[k]; }); return o; }
+const NP_CAUSE = {b:/^(Opened|Upgraded|Sold)|business/i, r:/^(Bought|Sold|Renovat)|tenant|lease|moved/i, c:/Rented out|back from rental|broke down/i, u:/^(Bought|Sold)|Renovat/i, m:/mortgage/i, v:/^(Bought|Sold|Won auction)|broke down/i, a:/accountant|Marv/i, d:/^(Bought|Sold)/i, x:/Foundation|donation|Holding|Tax/i, l:/loan/i};
+function npsReason(k, dd, cur, tx){ const up = dd > 0; /* up = better for you */
+  if (tx) return "It started with: " + tx + ".";
+  return ({b: up ? "An income boost kicked in, or a bad event wore off." : "An income event started hurting, or a boost wore off.",
+    r: up ? "A new tenant signed, or a lease renewed higher." : "A tenant moved out, or a place went in for repairs.",
+    c: up ? "Your rental cars are getting booked more often this game year." : "Your rental cars are getting booked less this game year, or one came back.",
+    u: up ? "Your properties are worth a little less, so upkeep and property taxes eased." : "Upkeep and property taxes follow what your properties are worth, and they're worth more now.",
+    m: up ? "A mortgage got paid down or eased." : "Your mortgage payments went up.",
+    v: up ? "Your vehicles are worth less now, and insurance and upkeep follow that value." : "Insurance and upkeep follow what your vehicles are worth, and they're worth more now.",
+    a: up ? "Marv costs less now." : "Marv's pay is 3% of what you make, so he costs more as you earn more.",
+    d: up ? "You have your own ride now, so fewer rideshare fees." : "No car you can drive, so rideshare takes a cut of your business income.",
+    x: up ? "You're earning less before tax, or a write-off kicked in, so less goes to tax." : "Tax rises as you earn more, and more of each new dollar lands in a higher bracket.",
+    l: up ? "Your side hustle shifts prepaid part of the next payment, or a loan got smaller." : "Your next loan payment got bigger. Loans cost more the longer they run."})[k] || ""; }
+function npsDiff(pa, pb, txs){ if (!pa || !pb) return null; const out = []; NP.forEach(([k,n]) => { const a = pa[k]||0, b = pb[k]||0, dd = b - a; if (Math.abs(dd) < .0005) return;
+    const tx = (txs||[]).find(x => NP_CAUSE[k] && NP_CAUSE[k].test(x)); out.push({k, n, b, dd, why: npsReason(k, dd, b, tx)}); });
+  return out.sort((x,y) => Math.abs(y.dd) - Math.abs(x.dd)); }
+const NP_COST = "umvadxl", npsAmt = x => npsTxt(Math.abs(x)).replace(/^[+−-]/,""), npsPartTxt = r => { const s1 = "rxa".includes(r.k) ? "s" : ""; return `<b>${r.n}</b> now ${NP_COST.includes(r.k) ? (Math.abs(r.b) < .005 ? "cost"+s1+" nothing" : "cost"+s1+" " + npsAmt(r.b)) : (Math.abs(r.b) < .005 ? "bring"+s1+" in nothing" : "bring"+s1+" in " + npsAmt(r.b))} <span class="${r.dd>=0?"up":"down"}">(${r.dd>=0?"▲":"▼"} ${npsAmt(r.dd)})</span>. ${esc(r.why)}`; };
 function npsSample(t){ const L = S.npsH || (S.npsH = []), v = netHour()/3600, last = L[L.length-1];
   if (last && t - last[0] < MIN) return; /* at most one point a minute */
   if (last && Math.abs(v - last[1]) <= Math.abs(last[1])*.001 && t - last[0] < 10*MIN) return; /* flat stretches only need a point every 10 minutes */
   const since = last ? last[0] : t - MIN, why = [];
-  (S.tx||[]).forEach(x => { if (x.t > since && x.t <= t && why.length < 3) why.push(String(x.desc||"")); });
+  (S.tx||[]).forEach(x => { if (x.t > since && x.t <= t && why.length < 3 && !NPS_SKIP.test(String(x.desc||""))) why.push(String(x.desc||"")); });
   (S.mods||[]).forEach(m => { if (m.from > since && m.from <= t && why.length < 4) why.push((m.why||"An income event") + " (started)"); if (m.until > since && m.until <= t && why.length < 4) why.push((m.why||"An income event") + " (ended)"); });
-  L.push(why.length ? [t, v, why] : [t, v]); while (L.length > 2 && L[0][0] < t - 49*H) L.shift(); if (L.length > 3000) L.shift(); }
+  L.push([t, v, why.length ? why : 0, npsParts(t)]); while (L.length > 2 && L[0][0] < t - 49*H) L.shift(); if (L.length > 3000) L.shift(); }
 function sheetNps(){ return () => { const now = Date.now(), cur = netHour()/3600, pts = (S.npsH||[]).filter(p => p[0] >= now - npsR*H).concat([[now, cur]]);
   const chips = `<div style="display:flex;justify-content:center;gap:6px;margin:8px 0 4px">${[["6h",6],["12h",12],["24h",24],["48h",48]].map(([n,a])=>`<button class="chip ${npsR===a?"on":""}" data-act="npsR" data-arg="${a}" style="min-height:0;padding:4px 8px;font-size:12px">${n}</button>`).join("")}</div>`;
   const head = `<div class="shead"><div class="tile gold">📈</div><div><h3>Net per second</h3><p>What you keep each second, over time</p></div></div>`;
@@ -3909,14 +3936,16 @@ function sheetNps(){ return () => { const now = Date.now(), cur = netHour()/3600
   const col = cur >= first ? "#1fc983" : "#ff6b62", cp = npsCurPos();
   const chart = yWrap(vals, `<div class="cscroll" id="ncs"><div class="cwide" style="width:100%">${sparkSvg(vals, col, ts, t0, npsR > 24)}<i class="cur" id="ncur"${cp?` style="display:block;left:${cp.x}%"`:""}></i><i class="curd" id="ncurd" style="box-shadow:0 0 0 2px ${col}${cp&&cp.y!=null?`;display:block;left:${cp.x}%;top:${cp.y}px`:""}"></i><div class="hrlabs">${labs}</div></div></div>`, npsFmt) + `<div class="wread" id="nread" style="margin-top:8px">${cp ? cp.txt : "Touch the line to see your net per second at any moment"}</div>`;
   /* the biggest single moves in this window, with what was happening when they hit */
-  const mv = []; for (let i = 1; i < pts.length; i++){ const a = pts[i-1][1], b = pts[i][1], dd = b - a; if (Math.abs(dd) > Math.max(.005, Math.abs(a)*.01)) mv.push({t: pts[i][0], dd, p: a ? dd/Math.abs(a)*100 : 0, why: pts[i][2]}); }
+  const mv = []; for (let i = 1; i < pts.length; i++){ const a = pts[i-1][1], b = pts[i][1], dd = b - a; if (Math.abs(dd) > Math.max(.005, Math.abs(a)*.01)) mv.push({t: pts[i][0], dd, p: a ? dd/Math.abs(a)*100 : 0, why: npsWhy(pts[i][2]), parts: npsDiff(pts[i-1][3], pts[i][3], pts[i][2]||[])}); }
   mv.sort((x,y) => Math.abs(y.dd) - Math.abs(x.dd)); const top = mv.slice(0,6).sort((x,y) => y.t - x.t);
   const when = x => new Date(x).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}) + (now - x > 20*H ? " · " + new Date(x).toLocaleDateString("en-US",{weekday:"short"}) : "");
   const moves = top.map(m => `<div data-act="npsJump" data-arg="${m.t}" style="cursor:pointer;padding:10px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><b class="${m.dd>=0?"up":"down"}">${m.dd>=0?"▲ Jumped":"▼ Dipped"} ${npsTxt(m.dd).replace("/s","")}/s${Math.abs(m.p)>=.5?` (${m.dd>=0?"+":"−"}${Math.abs(m.p).toFixed(Math.abs(m.p)<10?1:0)}%)`:""}</b><small style="color:var(--muted);white-space:nowrap">${when(m.t)}</small></div>
-    <div style="font-size:13px;margin-top:4px;line-height:1.4">${m.why && m.why.length ? m.why.map(w => "• " + esc(w)).join("<br>") : `<span style="color:var(--muted)">Nothing you did right then. Moves like this come from a loan payment coming due, rent and prices drifting, or an income event wearing off.</span>`}</div></div>`).join("");
+    <div style="font-size:13px;margin-top:4px;line-height:1.4">${m.parts && m.parts.length ? m.parts.slice(0,3).map(r => "• " + npsPartTxt(r)).join("<br>") : m.why && m.why.length ? m.why.map(w => "• " + esc(w)).join("<br>") : `<span style="color:var(--muted)">Nothing you did right then. Moves like this come from a loan payment coming due, rent and prices drifting, or an income event wearing off.</span>`}</div></div>`).join("");
   return head + `<div style="display:flex;justify-content:space-between;align-items:flex-end;margin:4px 2px 10px"><div><div class="lbl" style="margin:0">Right now</div><div class="num" style="font:900 28px var(--display);color:${cur>=0?"var(--em)":"var(--red)"}">${npsTxt(cur)}</div></div>
     <div style="text-align:right"><small style="color:var(--muted)">vs ${npsR}h ago</small><div class="num ${ch>=0?"up":"down"}" style="font-weight:800">${ch>=0?"▲":"▼"} ${npsTxt(ch)}${first?` · ${ch>=0?"+":"−"}${Math.abs(pct).toFixed(Math.abs(pct)<10?1:0)}%`:""}</div></div></div>
   <div class="card chart" style="padding:10px">${chart}</div>${chips}
+  ${(() => { const p0 = pts.find(p => p[3]); if (!p0) return ""; const txs = (S.tx||[]).filter(x => x.t > p0[0]).map(x => String(x.desc||"")).filter(x => !NPS_SKIP.test(x)), D = npsDiff(p0[3], npsParts(now), txs);
+    if (!D || !D.length) return ""; return `<div class="lbl" style="margin-top:12px">Why it moved since ${new Date(p0[0]).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}</div><div class="card" style="padding:10px 12px;font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:8px">${D.slice(0,5).map(r => `<div>${npsPartTxt(r)}</div>`).join("")}</div>`; })()}
   <div class="lbl" style="margin-top:12px">Biggest jumps and dips</div>
   ${top.length ? `<div style="display:flex;flex-direction:column;gap:8px">${moves}</div>` : `<p class="note">Smooth sailing. No big jumps or dips in the last ${npsR} hours.</p>`}`; }; }
 function sheetCash(){ return () => {
