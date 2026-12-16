@@ -1231,6 +1231,7 @@ function wob(id,t){const h=(t+MO())/H,p1=8+r01(id,"p1")*20,p2=2+r01(id,"p2")*5;r
 let S;
 /* What's new: add one entry per hike, newest first. Players see every entry they haven't seen, once, and must tap Okay. */
 const WHATS_NEW = [
+  {id:"2026-12-15aucfee", items:[["🔨","Auctions now cost $14 to enter","Every auction, storage units included, takes a $14 entry fee when you walk in. Win or lose, the house keeps it."]]},
   {id:"2026-12-15bank", fun:1, items:[
     ["🏦","Debt is now your Bank","That box on your home screen got a new name. Same loans, savings and perks inside. Tap it and run the show."],
     ["📈","Watch your money breathe","Tap your Cash box, then Net per second history. See your earnings on a chart, slide through it, and find out exactly why they jumped or dipped."],
@@ -2598,8 +2599,10 @@ function appraise(id){
   if (!spend(L.fee,"buy",`Appraisal: ${lotName(L)}`)) return;
   L.appr = true; L.lo = nice(L.val*(.93+.05*Math.random())); L.hi = nice(L.val*(1.02+.06*Math.random()));
 }
+const AUC_FEE = 14;
 function enterRoom(id){
   const L = S.lots.find(x => x.id===id); if (!L || S.room) return; const t = Date.now();
+  if (!spend(AUC_FEE, "spend", "Auction entry fee")) return; /* every auction, storage units included, costs $14 to get in */
   S.lots = S.lots.filter(x => x.id!==id);
   S.room = Object.assign({}, L, {cur:L.open, top:null, stage:0, quiet:t, npcAt:t+2500+Math.random()*2000, bids:0, done:null,
     rivals:L.rivals.map(r => ({k:r.k, max:r.max, out:false})), log:[`Bidding opens at ${money(L.open)}.`]});
@@ -3076,7 +3079,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797385817";
+const BUILD = "1797389748";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
