@@ -3076,7 +3076,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797378420";
+const BUILD = "1797379299";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -4724,17 +4724,17 @@ function acctRenew(t){ const T = S.tax; if (!T || !T.sal) return;
 const MILE = {"Cars":[1100,200000,300000], "Trucks, SUVs & RVs":[1250,200000,300000], "Motorcycles & ATVs":[320,70000,100000]}; /* [miles a month, earliest breakdown, latest breakdown] */
 /* each one gets its breakdown mileage rolled once: anywhere in the range, rarer near the low end and more common near the high end, and once in a while one goes a little early, in the 190s */
 const miDie = i => { const M = miOf(i); if (i.miD == null) { const lo = M[1]*.95; i.miD = Math.round(lo + (M[2]-lo)*Math.sqrt(Math.random())); } return i.miD; };
-const miOf = i => MILE[vCat(i.id)] || null;
+const miCat = id => ITEMM[id] && ITEMM[id].c === "veh" ? MILE[vCat(id)] : null; /* only vehicles get miles, never watches or other collectibles */ const miOf = i => miCat(i.id) || null;
 const miK = i => .8 + ([...String(i.uid)].reduce((a,c)=>a+c.charCodeAt(0),0) % 41)/100; /* each car is driven a bit more or less: 80% to 120% */
 /* every car comes with miles on it, matching its condition: Mint is nearly new, Fair has been around the block (cheaper, and may not have long left) */
 const MI_BY_COND = [[1.1,0,8000],[1,15000,60000],[.9,60000,120000],[.78,120000,185000]];
-const miStart = (id, cm, key) => { const M = MILE[vCat(id)]; if (!M) return 0; const r = MI_BY_COND.find(c => cm >= c[0]-.001) || MI_BY_COND[3], h = ([...String(key)].reduce((a,c)=>(a*31 + c.charCodeAt(0)) % 100003, 7) % 1000)/1000;
+const miStart = (id, cm, key) => { const M = miCat(id); if (!M) return 0; const r = MI_BY_COND.find(c => cm >= c[0]-.001) || MI_BY_COND[3], h = ([...String(key)].reduce((a,c)=>(a*31 + c.charCodeAt(0)) % 100003, 7) % 1000)/1000;
   /* a car with a model year gets miles for its age (about 12,000 a year), more if it's in rough shape and fewer if it's mint; this year's models are brand new */
   const y = +((/\((\d{4})\)/.exec((ITEMM[id]||{}).n||"")||[])[1]), age = y ? new Date().getFullYear() - y : null;
   if (age != null){ if (age <= 0) return Math.round((5 + h*45) * M[1]/200000); const f = {1.1:.35, 1:.7, .9:1, .78:1.35}[r[0]] || 1;
     return Math.round(Math.min(185000, age*12000*f*(.8 + .4*h)) * M[1]/200000); }
   return Math.round((r[1] + (r[2]-r[1])*h) * M[1]/200000); };
-const miTag = l => MILE[vCat(l.id)] ? ` · ${miStart(l.id, l.cm, l.lid).toLocaleString()} mi` : "";
+const miTag = l => miCat(l.id) ? ` · ${miStart(l.id, l.cm, l.lid).toLocaleString()} mi` : "";
 const drivenNow = () => [...new Set([...topCars(), ...topRides()])].filter(i => miOf(i) && !i.dead);
 function breakDown(i, t){ const v = itemVal(i, t), nm = i.name || ITEMM[i.id].n; i.scrap = Math.max(50, Math.round(v * .04)); i.dead = t; i.rent = false; delete i.ls;
   tx("buy", `${nm} broke down at ${Math.round(i.mi).toLocaleString()} miles`, 0); S.offNotes = S.offNotes || [];
@@ -4743,8 +4743,8 @@ function mileStep(t){ let ch = false; const on = new Set(drivenNow().map(i => i.
   (S.items||[]).forEach(i => { const M = miOf(i); if (!M || i.dead) return;
     if (i.miV !== 2){ i.mi = (i.mi||0) + miStart(i.id, i.cm, i.uid); i.miV = 2; ch = true; }
     if (!on.has(i.uid) || !i.miT){ i.miT = t; return; }
-    let rem = (t - i.miT)/H; i.miT = t; if (!(rem > 0)) return; ch = true; const rate = M[0]*miK(i);
-    i.mi += rate*rem; if (i.mi >= miDie(i)){ i.mi = i.miD; breakDown(i, t); } });
+    let rem = (t - i.miT)/H; i.miT = t; if (!(rem > 0)) return; /* adding miles alone doesn't redraw the screen every second (that made the app skip); a breakdown does */ const rate = M[0]*miK(i);
+    i.mi += rate*rem; if (i.mi >= miDie(i)){ i.mi = i.miD; breakDown(i, t); ch = true; } });
   if (ch) needRender = true; }
 function tick(){ tickPerf = performance.now();
   const t = Date.now(), gap = t - S.last;
