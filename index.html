@@ -66,7 +66,7 @@ body.kp-num #kpad .kp-suf{display:none}
 <link rel="manifest" href="manifest.webmanifest">
 <title>Millionaire Mode</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Cinzel+Decorative:wght@700;900&family=Rye&family=Manrope:wght@500;600;700;800&family=Megrim&family=Righteous&family=Caveat:wght@700&family=Cormorant+Garamond:wght@600;700&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Cinzel+Decorative:wght@700;900&family=Rye&family=Manrope:wght@500;600;700;800&family=Megrim&family=Righteous&family=Caveat:wght@700&family=Cormorant+Garamond:wght@600;700&family=Share+Tech+Mono&family=Anton&display=swap">
 <style>
 /* Layout: one phone-width column, sticky cash bar on top, five-tab dock fixed to the bottom, bottom sheets for details */
 .stodoor{position:relative;height:190px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 75%,#6b5530 0,#1a1610 55%,#0b0a08 100%);margin:6px 0 12px}
@@ -1742,7 +1742,7 @@ function leaseV(p,t){ t = t||Date.now(); if (!p.uid || !p.rented || (PROPM[p.typ
   return (PROPM[p.type]||{}).c === "Commercial" ? L.v*Math.pow(1.03, Math.floor((t-L.at)/LEASE_Y)) : L.v; }
 function leaseTxt(p){ const L = p.lease; if (!L || !p.rented) return ""; const t = Date.now(), end = L.at + L.y*LEASE_Y, c = (PROPM[p.type]||{}).c === "Commercial";
   return c ? `${L.y}-year lease · next raise in ${dur(Math.min(end, L.at + (Math.floor((t-L.at)/LEASE_Y)+1)*LEASE_Y) - t)} · ends in ${dur(end-t)}` : `Lease renews in ${dur(end-t)}`; }
-function propRentFull(p,t){ return leaseV(p,t)*.00559*pprof(p).r*tm("land",1.2)*(1+(p.prem||0))*(S&&S.pm ? 1-PM_FEE : 1)*(isHome(p.uid) && UNITS[p.type] ? 1-1/UNITS[p.type] : 1); }
+function propRentFull(p,t){ return leaseV(p,t)*.0089*pprof(p).r /* raised so rentals earn back in about 110 hours on rent alone (was about 190-265) */*tm("land",1.2)*(1+(p.prem||0))*(S&&S.pm ? 1-PM_FEE : 1)*(isHome(p.uid) && UNITS[p.type] ? 1-1/UNITS[p.type] : 1); }
 function propRentAvg(p,t){ return propRentFull(p,t)*occAt(p,t); }
 function propRent(p,t){ t=t||Date.now(); return propRentFull(p,t)*occAt(p,t); }
 function propCost(p,t){ return p.base*.0012 + p.base*.0006; }
@@ -2389,8 +2389,10 @@ function propListings(){
 function spend(amt, type, desc){ if (amt > S.cash + 1e-6) { toast("Not enough cash"); return false; } S.cash -= amt; if (S.lb > 0) S.lb = Math.max(0, S.lb - amt); /* borrowed money gets spent first, wherever it goes */ tx(type, desc, -amt); return true; }
 function gain(amt, type, desc){ S.cash += amt; tx(type, desc, amt); }
 const A = {
-  scrBuy(k){ k = +k; const t = SCR[k]; if (!t || scrLeft() <= 0 || (S.scrCur && !S.scrCur.done)) return; if (!spend(t.c,"spend",`${t.n} scratch-off`)) return; const d = scrDay(); S.scr = (S.scr && S.scr.d === d) ? S.scr : {d, n:0}; S.scr.n++; S.scrCur = scrMake(k); },
-  scrDone(){ const T = S.scrCur; if (!T || T.done) return; T.done = true; if (T.w >= 0){ const t = SCR[T.k], p = t.c*SCR_X[T.w]; gain(p,"income",`${t.n} scratch-off win`); if (S.scr && S.scr.d === scrDay()){ S.scr.w = (S.scr.w||0) + 1; if (S.scr.w % 3 === 0){ S.scr.b = (S.scr.b||0) + 1; toast("🎁 3 winners! You earned a bonus ticket", true); } } if (SCR_X[T.w] >= 20) toast(`🎟️ ${money(p)} on a ${t.n}!`, true); } },
+  scrBuy(k){ k = +k; const t = SCR[k]; if (!t || scrLeft() <= 0 || (S.scrCur && !S.scrCur.done)) return; if (!spend(t.c,"spend",`${t.n} scratch-off`)) return; const d = scrDay(); S.scr = (S.scr && S.scr.d === d) ? S.scr : {d, n:0}; S.scr.n++; const T = S.scrCur = scrMake(k);
+    if (window.MMjp && window.MMjp.on()){ T.pend = true; const done = r => { if (!T.pend) return; T.pend = false; if (r && r.tier){ const st = SCR_STY[k] || "numbers", sn = T.sn; T.jp = {tier:r.tier, amt:+r.amount}; T.w = -1; Object.assign(T, st === "numbers" ? scrLayout(-1) : st === "symbols" ? scrSymLayout(-1) : {cells: scrNoWin()}); if (sn) T.sn = sn; } /* a jackpot ticket shows the jackpot, not a regular prize too */ save(); if (sheetFn && sheetFn.scr) drawSheet(); };
+      setTimeout(() => done(null), 6000); window.MMjp.play(SCR[k].c, T.w < 0).then(done, () => done(null)); } },
+  scrDone(){ const T = S.scrCur; if (!T || T.done || T.pend) return; T.done = true; if (T.jp){ const t = SCR[T.k]; gain(T.jp.amt,"income",`${t.n}: ${T.jp.tier} jackpot`); if (window.MMjp) window.MMjp.refresh(); toast(`🏆 ${T.jp.tier.toUpperCase()} JACKPOT! ${money(T.jp.amt)} on a ${t.n}!`, true); } if (T.w >= 0){ const t = SCR[T.k], p = t.c*SCR_X[T.w]; gain(p,"income",`${t.n} scratch-off win`); if (S.scr && S.scr.d === scrDay()){ S.scr.w = (S.scr.w||0) + 1; if (S.scr.w % 3 === 0){ S.scr.b = (S.scr.b||0) + 1; toast("🎁 3 winners! You earned a bonus ticket", true); } } if (SCR_X[T.w] >= 20) toast(`🎟️ ${money(p)} on a ${t.n}!`, true); } },
   carRent(u){ const i=S.items.find(x=>x.uid===u); if (!i || ITEMM[i.id].c!=="veh") return; if (i.dead){ toast("It broke down. Nobody will rent it."); return; } const t=Date.now(); if (i.rent){ i.rh=rentedH(i,t); i.rent=false; tx("income",`${ITEMM[i.id].n} back from rental`,0); } else { if (i.ls){ toast("Take it off the market first"); return; } i.rent=true; i.rentAt=t; tx("income",`Rented out ${ITEMM[i.id].n}`,0);; } },
   loanTake(a){ if (trusteeBlock()) return; a = Math.min(+a, loanRoom()); if (!(a >= .01)) return; loanMigrate(); const nowT = Date.now(); if (!S.loans.length || !S.dueAt) S.dueAt = nowT + LOAN_EVERY; const c = BANK_CUT[bankTier()]; S.loans.push({p:a, d:a*(1+LOAN_FEE*(1-c)), i:LOAN_PART*a, pp:0, at:nowT, o:a, g:1, c, v:2}); S.cash += a; loanSync(); S.lb = (S.lb||0) + a; tx("loan","Took out a loan",a); },
   projPut(arg){ if (trusteeBlock()) return; const [id,a0]=String(arg).split("|"), L=projListings().find(x=>x.id===id); if (!L) return; S.proj=S.proj||[]; if (S.proj.length>=PROJ_MAX){ toast(`You can run ${PROJ_MAX} projects at once`); return; }
@@ -3079,7 +3081,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797397226";
+const BUILD = "1797400147";
 let lastUpd = 0;
 function checkUpdate(){ const now = Date.now(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3557,40 +3559,126 @@ function lotCard(L){
     <div class="btns"><button class="btn ghost" data-act="lotAppr" data-arg="${L.id}" ${L.appr||L.mystery||L.fee>S.cash?"disabled":""}>${L.mystery?"Can't appraise":L.appr?"Appraised":"Appraise "+money(L.fee)}</button><button class="btn${L.open>S.cash?" ghost":""}" data-act="lotEnter" data-arg="${L.id}">${L.open>S.cash?"Need "+money(L.open):"Enter the room"}</button></div></div>`;
 }
 /* scratch-off tickets: real lottery math (about 1 in 3.6 wins, about 62% back on average), a few a day */
-const SCR = [{n:"Lucky 7s",c:5,e:"🍀",g:"#2f9e5b,#1b6b3c"},{n:"Hundred Dollar Hit",c:100,e:"💯",g:"#e5484d,#9b1c22"},{n:"Cash Blast",c:500,e:"💵",g:"#3b82f6,#1e4fae"},{n:"Gold Rush",c:1000,e:"🪙",g:"#f59e0b,#b45309"},{n:"High Roller",c:10000,e:"🎰",g:"#14b8a6,#0f766e"},{n:"Diamond Rush",c:50000,e:"💎",g:"#a855f7,#6b21a8"},{n:"Billionaire's Gold",c:5e6,e:"👑",g:"#e3b341,#a8741a"},{n:"Millionaire Maker",c:1e6,e:"🏆",g:"#ec4899,#9d174d"}], SCR_DAY = 10, SCR_X = [1,2,5,20,100,1000], SCR_P = [.17,.075,.026,.004,.0006,.00003], SCR_D = [1,2,3,4,5,6,8,10,12,15,20,25,30,40,50,75,100,150,200,250,500,750,1000];
+const SCR = [{n:"Lucky 7s",c:5,e:"🍀",g:"#2f9e5b,#1b6b3c"},{n:"Hundred Dollar Hit",c:100,e:"💯",g:"#e5484d,#9b1c22"},{n:"Cash Blast",c:500,e:"💵",g:"#3b82f6,#1e4fae"},{n:"Gold Rush",c:1000,e:"🪙",g:"#f59e0b,#b45309"},{n:"High Roller",c:10000,e:"🎰",g:"#14b8a6,#0f766e"},{n:"Diamond Rush",c:50000,e:"💎",g:"#a855f7,#6b21a8"},{n:"Billionaire's Gold",c:5e6,e:"👑",g:"#e3b341,#a8741a"},{n:"Millionaire Maker",c:1e6,e:"🏆",g:"#ec4899,#9d174d"},{n:"Platinum Payday",c:250000,e:"💠",g:"#94a3b8,#475569"}], SCR_DAY = 10, SCR_X = [1,2,5,20,100,1000], SCR_P = [.17,.075,.026,.004,.0006,.00009] /* 1,000x is 1 in 11,111 */, SCR_D = [1,2,3,4,5,6,8,10,12,15,20,25,30,40,50,75,100,150,200,250,500,750,1000];
 const scrDay = () => new Date().toDateString(), scrToday = () => (S.scr && S.scr.d === scrDay()) ? S.scr : {n:0,w:0,b:0}, scrMax = () => SCR_DAY + (scrToday().b||0), scrLeft = () => scrMax() - scrToday().n;
 const scrAmt = v => v >= 1e6 ? money(v).replace(/\.00(?=[A-Za-z])/,"") : wholeMoney(v);
 function scrMake(k){ const r = Math.random(); let a = 0, w = -1; for (let i = 0; i < SCR_P.length; i++){ a += SCR_P[i]; if (r < a){ w = i; break; } }
   const cells = [], cnt = {}; if (w >= 0){ for (let i = 0; i < 3; i++) cells.push(SCR_X[w]); cnt[SCR_X[w]] = 3; }
+  scrPairs(cells, cnt); /* near misses: most tickets show a pair or two, like real ones */
   while (cells.length < 9){ const x = SCR_D[Math.floor(Math.random()*SCR_D.length)]; if ((cnt[x]||0) >= 2) continue; cnt[x] = (cnt[x]||0)+1; cells.push(x); }
   for (let i = cells.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [cells[i],cells[j]] = [cells[j],cells[i]]; }
-  return {k, cells, w, done:false, id:Date.now()+"-"+Math.floor(Math.random()*1e6)}; }
+  const st = SCR_STY[k] || "numbers"; return Object.assign({k, cells, w, done:false, id:Date.now()+"-"+Math.floor(Math.random()*1e6)}, st === "numbers" ? scrLayout(w) : st === "symbols" ? scrSymLayout(w) : {}); }
+/* real-ticket layout: 4 winning numbers, 12 of your numbers with a prize under each, and a bonus spot. The prize is rolled first (same odds as always), then the ticket is printed to show it */
+function scrPairs(cells, cnt){ const np = Math.random() < .88 ? (Math.random() < .45 ? 2 : 1) : 0; for (let j = 0; j < np && cells.length <= 7; j++){ let x, g = 0; do { x = SCR_D[Math.floor(Math.random()*SCR_D.length)]; } while ((cnt[x]||0) > 0 && g++ < 30); cnt[x] = 2; cells.push(x, x); } }
+function scrNoWin(){ const cells = [], cnt = {}; scrPairs(cells, cnt); while (cells.length < 9){ const x = SCR_D[Math.floor(Math.random()*SCR_D.length)]; if ((cnt[x]||0) >= 2) continue; cnt[x] = (cnt[x]||0)+1; cells.push(x); } for (let i = cells.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [cells[i],cells[j]] = [cells[j],cells[i]]; } return cells; }
+function scrLayout(w){ const R = n => Math.floor(Math.random()*n), pool = []; for (let i = 1; i <= 40; i++) pool.push(i);
+  for (let i = pool.length-1; i > 0; i--){ const j = R(i+1); [pool[i],pool[j]] = [pool[j],pool[i]]; }
+  const win = pool.slice(0,4), rest = pool.slice(4), your = [], dec = () => SCR_D[R(SCR_D.length)];
+  for (let i = 0; i < 12; i++) your.push([rest[i], dec()]);
+  let bonus = 0; if (w >= 0){ if (Math.random() < .25) bonus = SCR_X[w]; else { const k = R(12); your[k] = [win[R(4)], SCR_X[w]]; } }
+  return {win, your, bonus, sn: String(1000 + R(8999)) + "-" + String(R(999999)).padStart(6,"0")}; }
 function A_out(){ cfm={act:"close",arg:"",info:{e:"🎟️",t:"Out of scratch-offs",sub:"You've used all "+scrMax()+" today",l:[["Tickets today",SCR_DAY+(scrToday().b?" + "+scrToday().b+" bonus":"")+" used"],["Wins today",String(scrToday().w||0)]],n:(scrToday().b?"You earned "+scrToday().b+" bonus ticket"+(scrToday().b>1?"s":"")+" by hitting "+(scrToday().b*3)+" winning tickets. Every 3 winners earns 1 more. ":"Every 3 winning tickets earns a bonus ticket. ")+"The store restocks tomorrow.",yes:"Got it"}}; if (!sheetFn) sheetFn=()=>null; drawSheet(); }
+/* each ticket gets its own store-style print: argyle diamonds, sun rays or holographic glitter, with a matching foil icon */
+const SCR_GLIT = (() => { const s = `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150"><filter id="a"><feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="1" seed="7"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 14 -10.6"/></filter><filter id="b"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="1" seed="21"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 .85 0 0 0 0 .45 0 0 0 12 -9.4"/></filter><rect width="150" height="150" filter="url(#a)"/><rect width="150" height="150" filter="url(#b)"/></svg>`; return `url('data:image/svg+xml,${encodeURIComponent(s)}')`; })();
+const argyle = (a, b) => `conic-gradient(from 45deg,${a} 25%,${b} 0 50%,${a} 0 75%,${b} 0)`, rays = (a, b, y) => `repeating-conic-gradient(from 0deg at 50% ${y||"24%"},${a} 0 6deg,${b} 6deg 12deg)`;
+const SCR_TH = [
+  {bg: argyle("#1f7a45","#16603a"), bs:"44px 44px", rib:["#2fa45f","#14532d"], ic:"7", gl:.45},                       /* Lucky 7s */
+  {bg: `radial-gradient(circle at 50% 22%,rgba(255,215,120,.55),transparent 55%),${rays("#5b2a91","#4a1f7a")}`, rib:["#7c3aed","#3b1366"], ic:"$", gl:.5},  /* Hundred Dollar Hit */
+  {bg: `radial-gradient(circle at 50% 24%,rgba(255,255,255,.5),transparent 50%),${rays("#1f6fd6","#1554ad")}`, rib:["#2b8af0","#0c3a7a"], ic:"$", gl:.6},   /* Cash Blast */
+  {bg: argyle("#c9952c","#b07d1c"), bs:"48px 48px", rib:["#b8441c","#7a240a"], ic:"coin", gl:.55},                    /* Gold Rush */
+  {bg: `linear-gradient(150deg,#0f766e,#14b8a6 45%,#0e5f59)`, rib:["#0f766e","#053b37"], ic:"7", gl:.9},                /* High Roller */
+  {bg: `linear-gradient(150deg,#6b21a8,#c084fc 45%,#4c1180 75%,#a855f7)`, rib:["#9333ea","#3b0764"], ic:"gem", gl:.95},  /* Diamond Rush */
+  {bg: `linear-gradient(150deg,#9aa5b1,#e6ebef 30%,#b7c1cb 55%,#eef2f5 75%,#8d98a4)`, rib:["#c02626","#6e0d0d"], ic:"coin", gl:1}, /* Billionaire's Gold */
+  {bg: `radial-gradient(circle at 50% 24%,rgba(255,230,150,.55),transparent 55%),${rays("#c0266d","#9d174d")}`, rib:["#db2777","#6b0f37"], ic:"star", gl:.6},  /* Millionaire Maker */
+  {bg: `${argyle("#5b6b80","#4a586b")}`, bs:"40px 40px", rib:["#1e293b","#020617"], ic:"gem", gl:.85}                  /* Platinum Payday */
+];
+/* every ticket plays its own game, all with the same odds: match numbers, match 3 amounts, or find the star */
+const SCR_STY = ["match3","numbers","symbols","numbers","match3","symbols","numbers","symbols","numbers"];
+function scrSymLayout(w){ const R = n => Math.floor(Math.random()*n), NO = ["🍒","🔔","🍋","🍀","🎲","💎","🧲","🎈","🍉","🪙"], sym = [];
+  for (let i = 0; i < 12; i++) sym.push([NO[R(NO.length)], SCR_D[R(SCR_D.length)]]);
+  if (w >= 0) sym[R(12)] = ["⭐", SCR_X[w]]; return {sym}; }
 function sheetScratchList(){ return () => { const L = scrLeft();
   return `<div class="shead"><div class="tile gold">🎟️</div><div><h3>Scratch-offs</h3><p>${L} of ${scrMax()} left today${scrToday().b?` · ${scrToday().b} bonus`:""}</p></div></div>
-  <p class="note" style="margin:-4px 0 12px">Scratch the foil with your finger. Match 3 amounts and you win that amount. Every 3 winning tickets earns you a bonus ticket. The odds are against you, like the real thing.</p>
-  ${S.scrCur&&!S.scrCur.done?`<button class="btn gold" data-act="scrOpen" style="margin-bottom:10px">Finish your ${SCR[S.scrCur.k].n} ticket</button>`:""}
-  <div class="list">${SCR.map((t,i)=>[t,i]).sort((a,b)=>a[0].c-b[0].c).map(([t,i])=>rowHtml({e:t.e,title:t.n,sub:`Top prize ${money(t.c*1000)} · 1 in ${Math.round(1/(SCR_P.reduce((a,p)=>a+p,0)))} wins something`,right:`<b class="num ${t.c>S.cash?"down":""}">${money(t.c)}</b>`,act:(L>0&&t.c<=S.cash&&!(S.scrCur&&!S.scrCur.done))?"scrBuy":"",arg:String(i)})).join("")}</div>
+  ${(() => { const J = window.MMjp && window.MMjp.state(); if (!J) return `<p class="note" style="margin:-4px 0 10px">Sign in on the Profile tab to play for the shared jackpot.</p>`;
+    return `<div style="text-align:center;padding:14px 12px;border-radius:16px;background:linear-gradient(160deg,#3a2508,#120b02);box-shadow:0 0 0 2px #e7bd52,inset 0 0 30px rgba(255,200,80,.25);margin-bottom:12px"><div style="font:400 15px Anton,Impact,sans-serif;letter-spacing:3px;color:#ffe69a">🏆 SHARED JACKPOT 🏆</div><div class="num" style="font:900 34px var(--display);background:linear-gradient(180deg,#fff6cf,#e8b43c 55%,#b57a12);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:2px">${J.pool != null ? money(J.pool) : "…"}</div><div style="font:600 11.5px var(--body);color:#e9d9a8;margin-top:3px">Grows every time anyone's ticket loses</div>${J.wins && J.wins.length ? `<div style="margin-top:9px;font:600 12px/1.5 var(--body);color:#fff3cc">${J.wins.slice(0,3).map(w => `🏆 ${esc(w.name)} hit a ${w.tier} for <b>${money(+w.amount)}</b> on a ${scrAmt(+w.ticket)} ticket`).join("<br>")}</div>` : ""}</div>`; })()}
+  <p class="note" style="margin:-2px 0 12px">Scratch the foil with your finger. Every ticket plays its own game, and every ticket has a JACKPOT spot. Reveal 🏆 and you win a share of the shared jackpot. Bigger tickets win bigger shares. Every 3 winning tickets earns you a bonus ticket.</p>
+  ${S.scrCur&&!S.scrCur.done&&!S.scrCur.pend?`<button class="btn gold" data-act="scrOpen" style="margin-bottom:10px">Finish your ${SCR[S.scrCur.k].n} ticket</button>`:""}
+  <div class="list">${SCR.map((t,i)=>[t,i]).sort((a,b)=>a[0].c-b[0].c).map(([t,i])=>rowHtml({e:t.e,title:t.n,sub:`${({numbers:"Match numbers",match3:"Match 3",symbols:"Find the ⭐"})[SCR_STY[i]]} · Top prize ${money(t.c*1000)} + jackpot`,right:`<b class="num ${t.c>S.cash?"down":""}">${money(t.c)}</b>`,act:(L>0&&t.c<=S.cash&&!(S.scrCur&&!S.scrCur.done))?"scrBuy":"",arg:String(i)})).join("")}</div>
   ${L<=0?`<p class="note">That's all for today. New tickets tomorrow.</p>`:""}`; }; }
 function sheetScratch(){ const f = () => { const T = S.scrCur; if (!T) return null; const t = SCR[T.k];
-  return `<div class="scrtk" style="background:linear-gradient(150deg,${t.g});border-radius:18px;padding:14px 14px 16px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b style="font:800 20px var(--display);color:#fff;letter-spacing:.5px">${t.e} ${t.n.toUpperCase()}</b><b class="num" style="color:#fff">${money(t.c)}</b></div>
-    <div style="color:rgba(255,255,255,.85);font:600 12px var(--body);margin-bottom:10px">Match 3 amounts, win that amount · Top prize ${money(t.c*1000)}</div>
-    <div style="position:relative;border-radius:12px;overflow:hidden">
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#fbf7ea;padding:8px">${T.cells.map(x=>`<div style="background:#fff;border-radius:8px;height:62px;display:flex;align-items:center;justify-content:center;font:800 ${scrAmt(t.c*x).length>7?14:17}px var(--display);white-space:nowrap;overflow:hidden;color:${T.done&&T.w>=0&&x===SCR_X[T.w]?"#0f9d63":"#1a1a1a"};${T.done&&T.w>=0&&x===SCR_X[T.w]?"box-shadow:inset 0 0 0 3px #1fc983;":""}">${scrAmt(t.c*x)}</div>`).join("")}</div>
-      <canvas id="scrcv" data-tk="${T.id||""}" ${T.done?'data-done="1"':""} style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer"></canvas>
-    </div></div>
-  ${T.done?`<div style="text-align:center;margin:16px 0 6px"><div style="font:800 24px var(--display);color:${T.w>=0?"var(--em)":"var(--muted)"}">${T.w>=0?(SCR_X[T.w]===1?"Free ticket! "+money(t.c):"You won "+money(t.c*SCR_X[T.w])+"!"):"No match"}</div><p class="note" style="margin:4px 0 0">${T.w>=0?(SCR_X[T.w]>=100?"That one's going on the fridge.":"Paid to your cash."):"Better luck next ticket."}</p></div>
+  if (T.pend) return `<div class="card" style="text-align:center;padding:40px 18px"><div style="font-size:40px">🖨️</div><div style="font:800 18px var(--display);margin-top:8px">Printing your ticket…</div><p class="note" style="margin-top:6px">Checking it against the shared jackpot</p></div>`;
+  const st = SCR_STY[T.k] || "numbers"; if (st === "numbers" && !T.your) Object.assign(T, scrLayout(T.w)); if (st === "symbols" && !T.sym) Object.assign(T, scrSymLayout(T.w)); if (!T.sn) T.sn = String(1000 + Math.floor(Math.random()*8999)) + "-" + String(Math.floor(Math.random()*999999)).padStart(6,"0");
+  const th = SCR_TH[T.k] || SCR_TH[0], top = t.c*1000, W = T.done && T.w >= 0, hitN = W && st === "numbers" && !T.bonus ? T.win.find(n => T.your.some(y => y[0] === n)) : null;
+  const words = t.n.toUpperCase().split(" "); let half = 1, bst = 1e9; for (let i = 1; i <= words.length; i++){ const m = Math.max(words.slice(0,i).join(" ").length, words.slice(i).join(" ").length); if (m < bst){ bst = m; half = i; } } const lines = [words.slice(0, half).join(" "), words.slice(half).join(" ")].filter(Boolean); /* two balanced title lines */
+  const uid = "t" + (T.id||"x").replace(/\W/g,""), F = "Anton,Impact,'Arial Narrow Bold',sans-serif";
+  /* 3D foil-stamped gold title: dark extrusion, two outlines and a shine, squeezed to fit like a printed ticket */
+  const ttl = (txt, y, h, w) => { let s = ""; for (let d = 7; d >= 1; d--) s += `<text x="180" y="${y+d}" text-anchor="middle" font-family="${F}" font-size="${h}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="${d>4?"#2b1802":"#5a3a06"}" stroke="#2b1802" stroke-width="7" stroke-linejoin="round">${txt}</text>`;
+    return s + `<text x="180" y="${y}" text-anchor="middle" font-family="${F}" font-size="${h}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#2b1802" stroke-width="7" stroke-linejoin="round">${txt}</text>
+      <text x="180" y="${y}" text-anchor="middle" font-family="${F}" font-size="${h}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#fff4c8" stroke-width="3" stroke-linejoin="round">${txt}</text>
+      <text x="180" y="${y}" text-anchor="middle" font-family="${F}" font-size="${h}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="url(#${uid}g)">${txt}</text>
+      <text x="180" y="${y}" text-anchor="middle" font-family="${F}" font-size="${h}" textLength="${w}" lengthAdjust="spacingAndGlyphs" fill="url(#${uid}s)">${txt}</text>`; };
+  const L1 = lines[0], L2 = lines[1], fit = s => Math.min(340, 40 + s.length*31), hgt = lines.length > 1 ? 74 : 96;
+  const head = `<svg viewBox="0 0 360 ${lines.length>1?226:178}" style="display:block;width:100%;margin:-2px 0 0">
+    <defs><linearGradient id="${uid}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe2"/><stop offset=".22" stop-color="#ffe17a"/><stop offset=".48" stop-color="#e0a52a"/><stop offset=".52" stop-color="#b9780f"/><stop offset=".72" stop-color="#f6cf5c"/><stop offset="1" stop-color="#a86b0c"/></linearGradient>
+      <linearGradient id="${uid}s" x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".55"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="${uid}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${th.rib[0]}"/><stop offset="1" stop-color="${th.rib[1]}"/></linearGradient></defs>
+    <path d="M38 10 H322 L340 30 L322 50 H38 L20 30 Z" fill="url(#${uid}r)" stroke="#2b1802" stroke-width="3"/><path d="M42 14 H318 L334 30 L318 46 H42 L26 30 Z" fill="none" stroke="#ffe9a6" stroke-width="1.5"/>
+    <text x="180" y="40" text-anchor="middle" font-family="${F}" font-size="27" textLength="${Math.min(270, 120 + scrAmt(top).length*12)}" lengthAdjust="spacingAndGlyphs" fill="#fff8d6" stroke="#2b1802" stroke-width="4" paint-order="stroke">WIN UP TO ${scrAmt(top)}!</text>
+    ${ttl(L1, lines.length>1?128:146, hgt, fit(L1))}${L2 ? ttl(L2, 206, hgt, fit(L2)) : ""}</svg>`;
+  const spot = (inner, hl, foil) => `<div class="sc"${foil?` data-f="${foil}"`:""} style="position:relative;background:linear-gradient(180deg,#fffef6,#f3ecd2);border-radius:7px;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3px 2px;${hl?"box-shadow:inset 0 0 0 3px #11a865,0 0 10px rgba(31,201,131,.7);":"box-shadow:inset 0 0 0 1px rgba(90,70,20,.25);"}">${inner}</div>`;
+  const plaque = s => `<div style="grid-column:1/-1;display:flex;justify-content:center;margin:5px 0 1px"><span style="background:linear-gradient(180deg,#3a2a08,#1c1303);color:#ffe69a;font:400 12.5px ${F};letter-spacing:1.6px;padding:2px 12px;border-radius:4px;box-shadow:0 0 0 1.5px #d9a92e">${s}</span></div>`;
+  const amt = v => `<span style="font:400 ${scrAmt(v).length>8?10:11.5}px ${F};color:#7a1e14;letter-spacing:.3px;white-space:nowrap">${scrAmt(v)}</span>`;
+  const n2 = n => String(n).padStart(2,"0"), JPN = {mini:"MINI", major:"MAJOR", grand:"GRAND"};
+  /* every ticket has a JACKPOT spot tied to the shared pool */
+  const jpSpot = `<div style="grid-column:1/-1">${spot(T.jp ? `<span style="font:400 15px ${F};color:#b45309;letter-spacing:1px">🏆 ${JPN[T.jp.tier]} JACKPOT</span>${amt(T.jp.amt)}` : `<span style="font:400 13px ${F};color:#8a7a4a;letter-spacing:1px">NO JACKPOT</span>`, T.done && T.jp, "🏆 JACKPOT 🏆")}</div>`;
+  let cols = 4, rule = "", play = "";
+  if (st === "numbers"){
+    play = `${plaque("★ BONUS ★")}<div style="grid-column:2/4">${spot(T.bonus ? `<span style="font:400 14px ${F};color:#0f8a52">💰 WIN</span>${amt(t.c*T.bonus)}` : `<span style="font:400 14px ${F};color:#8a7a4a;letter-spacing:1px">TRY AGAIN</span>`, W && T.bonus, "★ BONUS ★")}</div>
+      ${plaque("WINNING NUMBERS")}${T.win.map(n => spot(`<span style="font:400 25px ${F};color:#1a1a1a">${n2(n)}</span>`, n === hitN)).join("")}
+      ${plaque("YOUR NUMBERS")}${T.your.map(([n,x]) => spot(`<span style="font:400 21px ${F};color:#1a1a1a;line-height:1">${n2(n)}</span>${amt(t.c*x)}`, n === hitN)).join("")}`;
+    rule = "Match any of YOUR NUMBERS to any of the WINNING NUMBERS, win the prize shown below that number. Reveal a 💰 in the BONUS spot, win that prize instantly!";
+  } else if (st === "match3"){
+    cols = 3; const hx = W ? SCR_X[T.w] : null;
+    play = `${plaque("MATCH 3 LIKE AMOUNTS")}${T.cells.map(x => spot(`<span style="font:400 ${scrAmt(t.c*x).length>7?17:21}px ${F};color:${x===hx?"#0f8a52":"#1a1a1a"};white-space:nowrap">${scrAmt(t.c*x)}</span>`, x === hx)).join("")}`;
+    rule = "Uncover 3 like amounts, win that amount!";
+  } else {
+    play = `${plaque("YOUR SPOTS")}${T.sym.map(([s,x]) => spot(`<span style="font-size:22px;line-height:1.1">${s}</span>${amt(t.c*x)}`, W && s === "⭐")).join("")}`;
+    rule = "Reveal a ⭐ in any spot, win the prize shown below it!";
+  }
+  return `<div class="scrtk" style="position:relative;border-radius:16px;padding:10px 11px 9px;background:${th.bg};background-size:${th.bs||"auto"};box-shadow:0 0 0 2px #2b1802,0 0 0 5px #e7bd52,0 0 0 7px #7a5410,0 10px 28px rgba(0,0,0,.5);margin:7px;overflow:hidden">
+    <div style="position:absolute;inset:0;background:${SCR_GLIT};background-size:150px 150px;mix-blend-mode:screen;opacity:${th.gl};pointer-events:none"></div>
+    <div style="position:relative">
+    <div style="position:absolute;left:-2px;top:-2px;z-index:2;background:radial-gradient(circle at 35% 30%,#fff,#e8e8e8 60%,#bdbdbd);color:#111;border-radius:50%;width:50px;height:50px;display:flex;align-items:center;justify-content:center;font:400 ${scrAmt(t.c).length>4?13:17}px ${F};box-shadow:0 0 0 2.5px #2b1802,0 0 0 4px #e7bd52,0 3px 6px rgba(0,0,0,.45)">${scrAmt(t.c)}</div>
+    ${head}
+    <div style="position:relative;margin-top:2px">
+      <div id="scrplay" style="display:grid;grid-template-columns:repeat(${cols},1fr);gap:5px;background:linear-gradient(180deg,rgba(255,250,230,.96),rgba(236,226,196,.96));border-radius:10px;padding:6px 8px 8px;box-shadow:0 0 0 2px #2b1802,0 0 0 4px #d9a92e,inset 0 2px 6px rgba(0,0,0,.15)">
+        ${plaque("JACKPOT")}${jpSpot}${play}
+      </div>
+      <canvas id="scrcv" data-tk="${T.id||""}" data-ic="${th.ic}" ${T.done?'data-done="1"':""} style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer"></canvas>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:7px"><span style="background:#fff;color:#222;font:600 10px 'Share Tech Mono',monospace;padding:3px 6px;border-radius:3px;box-shadow:0 0 0 1px #2b1802">${T.sn}</span></div>
+    <div style="font:700 9.5px/1.3 var(--body);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.8);text-align:center;margin-top:4px">${rule} Reveal 🏆 in the JACKPOT spot, win a share of the shared jackpot. Overall odds 1 in ${(1/SCR_P.reduce((a,p)=>a+p,0)).toFixed(2)}.</div>
+  </div></div>
+  ${T.done?`<div style="text-align:center;margin:16px 0 6px"><div style="font:800 24px var(--display);color:${T.jp?"var(--gold)":T.w>=0?"var(--em)":"var(--muted)"}">${T.jp?`🏆 ${T.jp.tier.toUpperCase()} JACKPOT! ${money(T.jp.amt)}`:T.w>=0?(SCR_X[T.w]===1?"Free ticket! "+money(t.c):"You won "+money(t.c*SCR_X[T.w])+"!"):"Not a winner"}</div><p class="note" style="margin:4px 0 0">${T.jp?"Paid to your cash. Everyone who plays will see your name on the winners list.":T.w>=0?(SCR_X[T.w]>=100?"That one's going on the fridge.":"Paid to your cash."):"Better luck next ticket."}</p></div>
   <div style="display:flex;gap:8px"><button class="btn gold" data-act="scrBuy" data-arg="${T.k}" style="flex:1" ${scrLeft()<=0||t.c>S.cash?"disabled":""}>Another · ${money(t.c)}</button><button class="btn ghost" data-act="scrList" style="flex:1">All tickets</button></div>`
   :`<button class="btn ghost" data-act="scrReveal" style="margin-top:12px">Reveal all</button>`}`; }; f.scr = 1; return f; }
 function scrHook(){ const cv = document.getElementById("scrcv"); if (!cv || cv.dataset.on) return; if (cv.dataset.done){ cv.remove(); return; } cv.dataset.on = 1;
   const r = cv.getBoundingClientRect(), dp = window.devicePixelRatio||1; cv.width = r.width*dp; cv.height = r.height*dp; const x = cv.getContext("2d"); x.scale(dp,dp);
-  const gr = x.createLinearGradient(0,0,r.width,r.height); gr.addColorStop(0,"#d9dde2"); gr.addColorStop(.45,"#9aa3ad"); gr.addColorStop(.55,"#c3c9d0"); gr.addColorStop(1,"#7f8892"); x.fillStyle = gr; x.fillRect(0,0,r.width,r.height);
-  for (let i = 0; i < 900; i++){ x.fillStyle = `rgba(255,255,255,${Math.random()*.25})`; x.fillRect(Math.random()*r.width, Math.random()*r.height, 1.5, 1.5); }
-  x.fillStyle = "rgba(60,66,74,.55)"; x.font = "800 18px system-ui"; x.textAlign = "center"; x.fillText("SCRATCH HERE", r.width/2, r.height/2+6); x.font = "700 11px system-ui"; x.fillText("✦  match 3 to win  ✦", r.width/2, r.height/2+26);
+  const spots = cv.previousElementSibling ? [...cv.previousElementSibling.querySelectorAll(".sc")] : [], ic = cv.dataset.ic || "$";
+  const goldG = (y0, y1) => { const g = x.createLinearGradient(0,y0,0,y1); g.addColorStop(0,"#fff6cf"); g.addColorStop(.45,"#e8b43c"); g.addColorStop(.55,"#b57a12"); g.addColorStop(1,"#f1c95a"); return g; };
+  spots.forEach(el => { const b = el.getBoundingClientRect(), sx = b.left-r.left, sy = b.top-r.top, w = b.width, h = b.height, cx = sx+w/2, cy = sy+h/2; /* silver foil over each spot with a gold icon printed on it, like a store ticket */
+    const gr = x.createLinearGradient(sx,sy,sx+w,sy+h); gr.addColorStop(0,"#eef0f2"); gr.addColorStop(.42,"#a7b0ba"); gr.addColorStop(.5,"#dde1e5"); gr.addColorStop(.58,"#a2abb5"); gr.addColorStop(1,"#c9ced4"); x.fillStyle = gr;
+    x.beginPath(); if (x.roundRect) x.roundRect(sx,sy,w,h,7); else x.rect(sx,sy,w,h); x.fill();
+    for (let i = 0; i < w*h/10; i++){ x.fillStyle = `rgba(255,255,255,${Math.random()*.45})`; x.fillRect(sx+Math.random()*w, sy+Math.random()*h, 1.2, 1.2); }
+    for (let i = 0; i < w*h/40; i++){ x.fillStyle = `rgba(70,80,95,${Math.random()*.25})`; x.fillRect(sx+Math.random()*w, sy+Math.random()*h, 1, 1); }
+    const lb = el.dataset.f; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round";
+    if (lb){ x.font = `400 ${Math.min(h*.5,20)}px Anton,Impact,system-ui`; x.lineWidth = 3; x.strokeStyle = "#3a2604"; x.strokeText(lb, cx, cy+1); x.fillStyle = goldG(sy+h*.2, sy+h*.8); x.fillText(lb, cx, cy+1); return; }
+    if (ic === "coin"){ const rw = Math.min(w*.26, 13), rh = rw*.42; for (let k = 3; k >= 0; k--){ const yy = cy + h*.16 - k*rh*1.05; x.beginPath(); x.ellipse(cx, yy, rw, rh, 0, 0, 7); x.fillStyle = goldG(yy-rh, yy+rh); x.fill(); x.lineWidth = 1.2; x.strokeStyle = "#6b4508"; x.stroke(); } return; }
+    const g = ic === "gem" ? "◆" : ic === "star" ? "★" : ic, fs = Math.min(h*.7, 30); x.font = `400 ${fs}px Anton,Impact,system-ui`; x.lineWidth = 3.2; x.strokeStyle = "#3a2604"; x.strokeText(g, cx, cy+1); x.fillStyle = goldG(sy+h*.15, sy+h*.85); x.fillText(g, cx, cy+1); });
+
   x.globalCompositeOperation = "destination-out"; x.lineCap = x.lineJoin = "round"; x.lineWidth = 30;
   let dn = false, lx = 0, ly = 0, mv = 0; const pt = e => { const b = cv.getBoundingClientRect(); return [e.clientX-b.left, e.clientY-b.top]; };
-  const chk = () => { if (!S.scrCur || S.scrCur.done) return; const cb = cv.getBoundingClientRect(), cells = cv.previousElementSibling ? [...cv.previousElementSibling.children] : [];
+  const chk = () => { if (!S.scrCur || S.scrCur.done) return; const cb = cv.getBoundingClientRect(), cells = cv.previousElementSibling ? [...cv.previousElementSibling.querySelectorAll(".sc")] : [];
     const all = cells.length && cells.every(el => { const rg = document.createRange(); rg.selectNodeContents(el); const b = rg.getBoundingClientRect(), x0 = Math.max(0,Math.round((b.left-cb.left-2)*dp)), y0 = Math.max(0,Math.round((b.top-cb.top-2)*dp)), w = Math.min(cv.width-x0,Math.round((b.width+4)*dp)), h = Math.min(cv.height-y0,Math.round((b.height+4)*dp)); if (w < 2 || h < 2) return true; const d = x.getImageData(x0,y0,w,h).data; let c = 0, n = 0; for (let i = 3; i < d.length; i += 4*23){ n++; if (d[i] < 40) c++; } return c/n >= .95; });
     if (all){ clearTimeout(cv._wt); cv._wt = setTimeout(() => { if (dn || !S.scrCur || S.scrCur.done) return; A.scrDone(); save(); needRender = true; drawSheet(); }, 1000); } };
   cv.addEventListener("pointerdown", e => { dn = true; clearTimeout(cv._wt); [lx,ly] = pt(e); x.beginPath(); x.arc(lx,ly,15,0,7); x.fill(); cv.setPointerCapture(e.pointerId); e.preventDefault(); });
@@ -4854,6 +4942,12 @@ const rerender = () => { try { if (tab === "profile" && !sheetOpen()) render(); 
 const ago = t => { if (!t) return "not yet"; const s = Math.round((Date.now()-t)/1000); return s < 60 ? "just now" : s < 3600 ? Math.round(s/60)+" min ago" : Math.round(s/3600)+" hr ago"; };
 
 function lib(){ return new Promise((ok, no) => { if (window.supabase) return ok(); const s = document.createElement("script"); s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+/* shared scratch-off jackpot: the server rolls it, pays it and keeps the pool */
+let jpS = null, jpAt = 0;
+async function jpRefresh(){ if (DEMO){ jpS = window.MM_JP_DEMO || {pool:1000000, wins:[]}; return; } if (!sb || !user) return; try { const a = await sb.from("jackpot").select("pool").eq("id",1).maybeSingle(), b = await sb.from("jp_wins").select("name,tier,ticket,amount,at").order("at",{ascending:false}).limit(3); jpS = {pool: a.data ? +a.data.pool : null, wins: b.data || []}; jpAt = Date.now(); } catch(e){} try { if (sheetFn && !sheetFn.scr) drawSheet(); } catch(e){} }
+window.MMjp = { on: () => DEMO ? !!window.MM_JP_DEMO : !!(sb && user), state: () => { if ((sb && user) || DEMO){ if (Date.now() - jpAt > 30000){ jpAt = Date.now(); jpRefresh(); } return jpS || {pool:null, wins:[]}; } return null; },
+  refresh: () => { jpAt = 0; jpRefresh(); },
+  play: async (price, lost) => { if (DEMO) return (window.MM_JP_DEMO && window.MM_JP_DEMO.next) || null; const {data, error} = await sb.rpc("scr_play", {price, lost, pname: pname()}); if (error) throw error; if (data && data.pool != null) jpS = Object.assign(jpS||{wins:[]}, {pool:+data.pool}); return data; } };
 async function init(){
   if (DEMO){ user = {id:"me", user_metadata:{player:"James"}}; lastUp = Date.now() - 40000; ready = true; board = window.MM_CLOUD_DEMO.board; boardAt = Date.now(); rerender(); return; }
   try {
