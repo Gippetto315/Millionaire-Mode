@@ -3086,7 +3086,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797471856";
+const BUILD = "1797514923";
 let lastUpd = 0;
 function checkUpdate(){ const now = (window.__realNow||Date.now)(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3564,7 +3564,7 @@ function lotCard(L){
     <div class="btns"><button class="btn ghost" data-act="lotAppr" data-arg="${L.id}" ${L.appr||L.mystery||L.fee>S.cash?"disabled":""}>${L.mystery?"Can't appraise":L.appr?"Appraised":"Appraise "+money(L.fee)}</button><button class="btn${L.open>S.cash?" ghost":""}" data-act="lotEnter" data-arg="${L.id}">${L.open>S.cash?"Need "+money(L.open):"Enter the room"}</button></div></div>`;
 }
 /* scratch-off tickets: real lottery math (about 1 in 3.6 wins, about 62% back on average), a few a day */
-const SCR = [{n:"Lucky 7s",c:5,e:"🍀",g:"#2f9e5b,#1b6b3c"},{n:"Hundred Dollar Hit",c:100,e:"💯",g:"#e5484d,#9b1c22"},{n:"Cash Blast",c:500,e:"💵",g:"#3b82f6,#1e4fae"},{n:"Gold Rush",c:1000,e:"🪙",g:"#f59e0b,#b45309"},{n:"High Roller",c:10000,e:"🎰",g:"#14b8a6,#0f766e"},{n:"Diamond Rush",c:50000,e:"💎",g:"#a855f7,#6b21a8"},{n:"Billionaire's Gold",c:5e6,e:"👑",g:"#e3b341,#a8741a"},{n:"Millionaire Maker",c:1e6,e:"🏆",g:"#ec4899,#9d174d"},{n:"Platinum Payday",c:250000,e:"💠",g:"#94a3b8,#475569"}], SCR_DAY = 10, SCR_X = [1,2,5], SCR_P = [.1858,.075,.026] /* small printed prizes only; the big ones are the Mini, Major and Grand jackpots. Overall odds with jackpots: 1 in 3.40 */, SCR_JP = [["grand",1000,1/15000],["major",100,1/1500],["mini",10,1/150]] /* 1,000x is 1 in 11,111 */, SCR_D = [1,2,3,4,5,6,8,10,12,15,20,25,30,40,50,75,100,150,200,250,500,750,1000];
+const SCR = [{n:"Lucky 7s",c:5,e:"🍀",g:"#2f9e5b,#1b6b3c"},{n:"Hundred Dollar Hit",c:100,e:"💯",g:"#e5484d,#9b1c22"},{n:"Cash Blast",c:500,e:"💵",g:"#3b82f6,#1e4fae"},{n:"Gold Rush",c:1000,e:"🪙",g:"#f59e0b,#b45309"},{n:"High Roller",c:10000,e:"🎰",g:"#14b8a6,#0f766e"},{n:"Diamond Rush",c:50000,e:"💎",g:"#a855f7,#6b21a8"},{n:"Billionaire's Gold",c:5e6,e:"👑",g:"#e3b341,#a8741a"},{n:"Millionaire Maker",c:1e6,e:"🏆",g:"#ec4899,#9d174d"},{n:"Platinum Payday",c:250000,e:"💠",g:"#94a3b8,#475569"}], SCR_DAY = 25, SCR_X = [1,2,5], SCR_P = [.1858,.075,.026] /* small printed prizes only; the big ones are the Mini, Major and Grand jackpots. Overall odds with jackpots: 1 in 3.40 */, SCR_JP = [["grand",1000,1/15000],["major",100,1/1500],["mini",10,1/150]] /* 1,000x is 1 in 11,111 */, SCR_D = [1,2,3,4,5,6,8,10,12,15,20,25,30,40,50,75,100,150,200,250,500,750,1000];
 const scrDay = () => new Date().toDateString(), scrToday = () => (S.scr && S.scr.d === scrDay()) ? S.scr : {n:0,w:0,b:0}, scrMax = () => SCR_DAY + (scrToday().b||0), scrLeft = () => scrMax() - scrToday().n;
 const scrAmt = v => v >= 1e6 ? money(v).replace(/\.00(?=[A-Za-z])/,"") : wholeMoney(v);
 function scrMake(k){ const r = Math.random(); let a = 0, w = -1; for (let i = 0; i < SCR_P.length; i++){ a += SCR_P[i]; if (r < a){ w = i; break; } }
@@ -3574,7 +3574,7 @@ function scrMake(k){ const r = Math.random(); let a = 0, w = -1; for (let i = 0;
   for (let i = cells.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [cells[i],cells[j]] = [cells[j],cells[i]]; }
   const st = SCR_STY[k] || "numbers"; return Object.assign({k, cells, w, done:false, id:Date.now()+"-"+Math.floor(Math.random()*1e6)}, st === "numbers" ? scrLayout(w) : st === "symbols" ? scrSymLayout(w) : {}); }
 /* real-ticket layout: 4 winning numbers, 12 of your numbers with a prize under each, and a bonus spot. The prize is rolled first (same odds as always), then the ticket is printed to show it */
-function scrPairs(cells, cnt){ const np = Math.random() < .88 ? (Math.random() < .45 ? 2 : 1) : 0; for (let j = 0; j < np && cells.length <= 7; j++){ let x, g = 0; do { x = SCR_D[Math.floor(Math.random()*SCR_D.length)]; } while ((cnt[x]||0) > 0 && g++ < 30); cnt[x] = 2; cells.push(x, x); } }
+function scrPairs(cells, cnt){ const r = Math.random(), np = r < .12 ? 1 : r < .62 ? 2 : 3; /* most tickets show two or three doubles */ for (let j = 0; j < np && cells.length <= 7; j++){ let x, g = 0; do { x = SCR_D[Math.floor(Math.random()*SCR_D.length)]; } while ((cnt[x]||0) > 0 && g++ < 30); cnt[x] = 2; cells.push(x, x); } }
 function scrNoWin(){ const cells = [], cnt = {}; scrPairs(cells, cnt); while (cells.length < 9){ const x = SCR_D[Math.floor(Math.random()*SCR_D.length)]; if ((cnt[x]||0) >= 2) continue; cnt[x] = (cnt[x]||0)+1; cells.push(x); } for (let i = cells.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [cells[i],cells[j]] = [cells[j],cells[i]]; } return cells; }
 function scrLayout(w){ const R = n => Math.floor(Math.random()*n), pool = []; for (let i = 1; i <= 40; i++) pool.push(i);
   for (let i = pool.length-1; i > 0; i--){ const j = R(i+1); [pool[i],pool[j]] = [pool[j],pool[i]]; }
@@ -4994,8 +4994,12 @@ window.MMjp = { on: () => DEMO ? !!window.MM_JP_DEMO : !!(sb && user), state: ()
   play: async (price, lost) => { if (DEMO) return (window.MM_JP_DEMO && window.MM_JP_DEMO.next) || null; const {data, error} = await sb.rpc("scr_play", {price, lost, pname: pname()}); if (error) throw error; if (data && data.pool != null) jpS = Object.assign(jpS||{wins:[]}, {pool:+data.pool}); return data; } };
 const RN = () => (window.__realNow||Date.now)();
 const HOLD = ["6da19ab3-85e0-4a59-b637-3f18ce1477db"];
+/* each time a closed-off player opens the game, note it and send it up, so the developer's board shows her recent attempts */
+const holdTries = () => { try { return JSON.parse(localStorage.getItem("mm-tries") || "[]"); } catch(e){ return []; } };
+function holdTry(){ try { const L = holdTries(), n = RN(); if (!L.length || n - L[0] > 2*60000){ L.unshift(n); localStorage.setItem("mm-tries", JSON.stringify(L.slice(0,10))); push(true); } } catch(e){} }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && window.__hold && user) holdTry(); });
 function holdCheck(){ try { const on = !!(user && HOLD.includes(user.id)), f = localStorage.getItem("mm-closed") ? 1 : 0;
-  if (on){ localStorage.setItem("mm-closed", "1"); window.__hold = true; holdSign(); } /* her game keeps running underneath; she just can't get past the splash */
+  if (on){ localStorage.setItem("mm-closed", "1"); window.__hold = true; holdSign(); holdTry(); } /* her game keeps running underneath; she just can't get past the splash */
   else if (f > 0){ window.__hold = false; { const cs = document.getElementById("closedsign"); if (cs) cs.remove(); } localStorage.removeItem("mm-closed"); } /* released: pick up from now, no catch-up pay for the held time */ } catch(e){} }
 async function init(){
   if (DEMO){ user = {id:"me", user_metadata:{player:"James"}}; lastUp = RN() - 40000; ready = true; board = window.MM_CLOUD_DEMO.board; boardAt = RN(); rerender(); return; }
@@ -5024,14 +5028,14 @@ async function push(force){
     S.cs = (S.cs||0) + 1; save();
     const now = new Date().toISOString();
     const a = await sb.from("saves").upsert({user_id:user.id, data:S, updated_at:now}); if (a.error) throw a.error;
-    const b = await sb.from("leaderboard").upsert({user_id:user.id, name:pname(), net_worth:Math.round(netWorth()*100)/100, level:rankIdx()+1, generation:(S.life && S.life.gen)||1, updated_at:now}); if (b.error) throw b.error;
+    const b = await sb.from("leaderboard").upsert({user_id:user.id, name:pname(), net_worth:Math.round(netWorth()*100)/100, level:rankIdx()+1, generation:(S.life && S.life.gen)||1, updated_at:now, ...(window.__hold ? {tries: holdTries()} : {})}); if (b.error) throw b.error;
     lastUp = RN(); err = "";
   } catch(e){ err = "Couldn't save online. Trying again soon."; }
   upBusy = false;
 }
 async function fetchBoard(){
   if (DEMO || !sb || !user || boardBusy) return; boardBusy = true;
-  try { const {data, error} = await sb.from("leaderboard").select("user_id,name,net_worth,level,generation,updated_at").order("net_worth", {ascending:false}).limit(25); if (!error){ board = data || []; track(); } } catch(e){}
+  try { const {data, error} = await sb.from("leaderboard").select("user_id,name,net_worth,level,generation,updated_at,tries").order("net_worth", {ascending:false}).limit(25); if (!error){ board = data || []; track(); } } catch(e){}
   boardAt = RN(); boardBusy = false; rerender();
 }
 
@@ -5065,7 +5069,7 @@ function rel(r){ const me = netWorth(), them = +r.net_worth||0; if (!(me > 0) ||
   } else L.push(`<span style="color:var(--muted)">Trend starts in an hour. The game logs the gap every hour you check the board.</span>`);
   if (need) L.push(need);
   const lv = (+r.level||1) - (rankIdx()+1); L.push(lv > 0 ? `${nm} is ${lv} level${lv>1?"s":""} above you.` : lv < 0 ? `You're ${-lv} level${lv<-1?"s":""} above ${nm}.` : `You're both level ${+r.level||1}.`);
-  if (r.updated_at){ const ago = now - Date.parse(r.updated_at); const sd = new Date(Date.parse(r.updated_at)), st = sd.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}), sday = new Date().toDateString() === sd.toDateString() ? "" : sd.toLocaleDateString("en-US",{weekday:"short", month:"short", day:"numeric"}) + " "; if (user && user.id === "718fb0ca-3d5d-4011-89be-f246b780647d") L.push(`<span style="color:var(--muted)">Most recently seen: ${sday}${st}${ago > 3*3600000 ? `. ${nm} hasn't played in a while` : ""}.</span>`); /* only the developer sees the clock time */ else L.push(`<span style="color:var(--muted)">${nm}'s numbers are from ${ago < 90000 ? "just now" : ago < 3600000 ? Math.round(ago/60000) + " min ago" : since(ago)}${ago > 3*3600000 ? `, so ${nm} hasn't played in a while` : ""}.</span>`); }
+  if (r.updated_at){ const ago = now - Date.parse(r.updated_at); const sd = new Date(Date.parse(r.updated_at)), st = sd.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}), sday = new Date().toDateString() === sd.toDateString() ? "" : sd.toLocaleDateString("en-US",{weekday:"short", month:"short", day:"numeric"}) + " "; if (user && user.id === "718fb0ca-3d5d-4011-89be-f246b780647d"){ L.push(`<span style="color:var(--muted)">Most recently seen: ${sday}${st}${ago > 3*3600000 ? `. ${nm} hasn't played in a while` : ""}.</span>`); if (Array.isArray(r.tries) && r.tries.length){ const fm = x => { const d = new Date(+x); return (new Date().toDateString() === d.toDateString() ? "" : d.toLocaleDateString("en-US",{weekday:"short"}) + " ") + d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}); }; L.push(`<span style="color:var(--muted)">Most recent attempts: ${r.tries.slice(0,5).map(fm).join(" · ")}</span>`); } } /* only the developer sees the clock time */ else L.push(`<span style="color:var(--muted)">${nm}'s numbers are from ${ago < 90000 ? "just now" : ago < 3600000 ? Math.round(ago/60000) + " min ago" : since(ago)}${ago > 3*3600000 ? `, so ${nm} hasn't played in a while` : ""}.</span>`); }
   return {big, line: L.join("<br>"), col}; }
 
 const REL_ONLY = ["718fb0ca-3d5d-4011-89be-f246b780647d"]; /* accounts that see rivals as a % of themselves instead of dollars (Gipetto315) */
