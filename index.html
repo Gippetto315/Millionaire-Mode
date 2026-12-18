@@ -3086,7 +3086,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797557049";
+const BUILD = "1797557151";
 let lastUpd = 0;
 function checkUpdate(){ const now = (window.__realNow||Date.now)(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -4942,7 +4942,7 @@ addEventListener("pagehide", () => { advance(Date.now()); save(); });
 (function(){
   const sp = $("splash"); if (!sp) return;
   /* after an update reload the splash is skipped, unless the leaderboard ride is still to come: that first experience always opens on the splash */
-  let lbDue = true; try { const s0 = JSON.parse(localStorage.getItem(KEY)); lbDue = !(s0 && s0.lbIntro); } catch(e){}
+  let lbDue = false; /* ride retired */
   if (/[?&]v=\d/.test(location.search) && !lbDue){ sp.remove(); return; }
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const fitT = () => { const b = sp.querySelector(".ss-t b"); if (!b) return; b.style.fontSize = "40px"; const w = b.scrollWidth, t = Math.min(innerWidth * .8, 330); b.style.fontSize = Math.max(20, Math.min(64, 40 * t / w)) + "px"; };
@@ -5301,7 +5301,7 @@ function ride(onDone){
   d.querySelector(".go").onclick = () => { d.style.transition = "opacity .4s"; d.style.opacity = "0"; setTimeout(() => { cancelAnimationFrame(fxRaf); d.remove(); }, 420); onDone(); };
 }
 /* it gets built behind the splash the moment the game loads, so the two play as one long intro with nothing in between */
-function due(){ return typeof S !== "undefined" && S && !S.lbIntro && !document.getElementById("newera") && !document.getElementById("party"); }
+function due(){ return false; } /* the leaderboard countdown and ride are retired: nobody gets them anymore */
 const iv = setInterval(() => { try { if (!due()) return; clearInterval(iv);
   ride(() => { S.lbIntro = 1; save(); if (window.__afterLb){ const f = window.__afterLb; window.__afterLb = null; f(); return; } tab = "profile"; try { localStorage.setItem("mm-tab", tab); } catch(e){} render();
     setTimeout(() => { const h = [...document.querySelectorAll(".sechead h2")].find(x => x.textContent === "Leaderboard"); if (h) h.scrollIntoView({behavior:"smooth", block:"start"}); }, 80); });
