@@ -3086,7 +3086,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1797557151";
+const BUILD = "1798094543";
 let lastUpd = 0;
 function checkUpdate(){ const now = (window.__realNow||Date.now)(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -4401,8 +4401,11 @@ function kpBuild(){ if (document.getElementById("kpad")) return; const d = docum
   d.addEventListener("pointerdown", e => { e.preventDefault(); const b = e.target.closest("[data-kp]"); if (!b) return; b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 110); kpPress(b.dataset.kp); });
   d.addEventListener("click", e => e.stopPropagation()); }
 function kpSplit(v){ const m = /^([0-9.]*)([kmbtq]?)$/i.exec(String(v).replace(/[^0-9.kmbtqKMBTQ]/g,"")); return m ? [m[1], m[2] ? KP_SUF.find(s => s[0].toLowerCase() === m[2].toLowerCase())[0] : ""] : ["", ""]; }
+/* Done closes the keypad on the finger-down, so the finger-up would land on whatever button sits under it (like Upgrade). Swallow that one tap. */
+let kpEatUntil = 0; function kpEat(){ kpEatUntil = Date.now() + 600; }
+["click","touchend","mouseup"].forEach(ev => document.addEventListener(ev, e => { if (Date.now() < kpEatUntil){ e.preventDefault(); e.stopPropagation(); if (ev === "click") kpEatUntil = 0; } }, {capture:true, passive:false}));
 function kpPress(k){ const el = kpEl(); if (!el){ kpClose(); return; }
-  if (k === "done"){ kpClose(); return; }
+  if (k === "done"){ kpClose(); kpEat(); return; }
   let [n, s] = kpSplit(el.value);
   if (k === "del"){ if (s) s = ""; else n = n.slice(0,-1); }
   else if (k === "clr"){ n = ""; s = ""; }
