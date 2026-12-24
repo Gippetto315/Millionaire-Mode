@@ -3086,7 +3086,7 @@ function chartCursorApply(scroll){ const cur = document.getElementById("ccur"), 
 function chartRestore(){ const el = document.getElementById("cscroll"); if (!el) return; el.scrollLeft = chartScroll == null ? el.scrollWidth : chartScroll; }
 document.addEventListener("scroll", e => { if (e.target && e.target.id === "cscroll"){ const el = e.target; chartScroll = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 ? null : el.scrollLeft; } }, true);
 
-const BUILD = "1798094543";
+const BUILD = "1798095569";
 let lastUpd = 0;
 function checkUpdate(){ const now = (window.__realNow||Date.now)(); if (now - lastUpd < 60000) return; lastUpd = now;
   fetch(location.pathname + "?chk=" + now, {cache:"no-store"}).then(r => r.ok ? r.text() : "").then(t => { const m = /const BUILD = "(\d+)"/.exec(t); if (m && m[1] !== BUILD && !location.search.includes("v=" + m[1])){ const go = () => { if ((document.getElementById("splash")||document.getElementById("newera")||document.getElementById("lbx"))) return setTimeout(go, 300); try { save(); } catch(e){} location.replace(location.pathname + "?v=" + m[1]); }; go(); } }).catch(()=>{}); }
@@ -3841,7 +3841,7 @@ function propUpkeep(p){ const t = Date.now(); if (p.renoUntil > t) return ""; en
 function sheetProp(u){ return () => {
   const p=S.props.find(x=>x.uid===u); if (!p) return null; const d=PROPM[p.type], reno=p.renoUntil>Date.now(), v=propVal(p), into=p.paid+p.reno;
   return `<div class="shead"><div class="tile">${d.e}</div><div><h3>${p.name}</h3><p>${d.n} · ${propCond(p.cond)} · ${rentLbl(p)}</p><p style="color:var(--gold);margin-top:2px">${pprof(p).tag}</p>${leaseTxt(p)?`<p style="margin-top:2px">${leaseTxt(p)}</p>`:""}</div></div>
-  ${kv([["Market value",`<span data-live="pv:${u}"></span><br><small>${mktTag(hm(p,Date.now())-1)}</small>`],["You put in",pm(into)],["Rent ("+Math.round(occAt(p,Date.now())*100)+"% occupied)",pm(propRent(p))+"/h<br><small>"+payH(into,propRent(p)-propCost(p),(p.rentTot||0)-(p.upTot||0))+"</small>"],["Upkeep & taxes",pm(propCost(p))+"/h"],["Condition",Math.round(p.cond)+" / 100"],["Gain",`<span class="${v-into>=0?"up":"down"}">${psigned(v-into)}</span>`]])}
+  ${kv([["Market value",`<span data-live="pv:${u}"></span><br><small>${mktTag(hm(p,Date.now())-1)}</small>`],["You put in",pm(into)],["Rent ("+Math.round(occAt(p,Date.now())*100)+"% occupied)",pm(propRent(p))+"/h<br><small>"+payH(into,propRent(p)-propCost(p),(p.rentTot||0)-(p.upTot||0))+"</small>"],["Upkeep & taxes",pm(propCost(p))+`/h<br><small><span class="down">${pm(p.upTot||0)}</span> paid so far</small>`],["Condition",Math.round(p.cond)+" / 100"],["Gain",`<span class="${v-into>=0?"up":"down"}">${psigned(v-into)}</span>`]])}
   ${propUpkeep(p)}
   ${whyBtn(u)}${whyOpen[u]?whyProp(p):""}
   ${(()=>{const m=mortOf(u), re=p.rentTot||0, up=p.upTot||0, rn=re-up, dn=p.down!=null?p.down:(m?Math.max(0,p.paid-m.p0):p.paid), cin=dn+p.reno, mp=m?(m.pp||0)+mortPaid(m,m.at,Date.now()):(p.mdone||0), out=cin+mp, net=out-rn; return `<div class="lbl">What it's cost you so far</div>${kv([[m?"Down payment":"Purchase price",pm(dn)],["Renovations",pm(p.reno)],["Mortgage payments",pm(mp)],["Total paid in",pm(out)],["Rent earned (after upkeep)",`<span class="${rn>=0?"up":"down"}">${psigned(rn)}</span>`],[net>0?"Still to earn back":"Ahead by",`<span class="${net>0?"down":"up"}">${pm(Math.abs(net))}</span>`]])}<p class="note">${net<=0?"It has paid for itself. Everything from here is profit.":"Rent counts from the day this update went live."}</p>`;})()}
